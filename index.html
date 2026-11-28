@@ -1447,6 +1447,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .find-tags { font-size: 9px; color: #3f6f8f; padding: 2px 8px 0; }
   .find-acts { display: flex; gap: 4px; padding: 6px 8px 8px; flex-wrap: wrap; }
   .find-acts .admin-btn { padding: 6px 8px; }
+  .coll-row { border-top: 1px solid #161616; padding: 12px 0; }
+  .coll-head b { color: #ccc; font-weight: normal; font-size: 11px; letter-spacing: .04em; }
+  .coll-badge { font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: #777; border: 1px solid #333; padding: 2px 6px; margin: 0 6px; }
+  .coll-badge.on { color: #7fc48a; border-color: #2f5a36; }
+  .coll-thumbs { display: flex; gap: 4px; }
+  .coll-thumbs img { width: 56px; height: 56px; object-fit: cover; background: #111; }
   .bulk-input { width: 100%; background: #111; border: 1px solid #1c1c1c; color: #fff; font-family: var(--mono); font-size: 11px; padding: 10px 12px; outline: none; letter-spacing: .04em; }
   .bulk-input:focus { border-color: #444; }
   .bulk-checks { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -6027,6 +6033,65 @@ async function dropPublishAll(btn) {
   loadDropInbox();
 }
 
+// ══ ADMIN: SMART COLLECTIONS (2026-11-28) ══
+// Topic collections (public.collections) filled from smart tags by refresh_collection();
+// a photo can be in any number of them. Drafts are private. "Go live" makes the row public,
+// and the next feed rebuild (every 6 h, or Actions > Rebuild shop feeds) writes the static
+// SEO page /collections/<slug>. Unpublish takes it down on the next rebuild.
+function collectionsSectionHTML() {
+  return `
+      <div class="admin-section" id="coll-section">
+        <div class="admin-section-title">Collections <span style="color:#2a2a2a;">· smart sets with their own search pages</span></div>
+        <p class="find-note">Filled from Claude's tags and refreshed every hour, so new photos join on their own. A photo can sit in many collections. Drafts are private; Go live publishes the page at the next shop rebuild.</p>
+        <div id="coll-list"></div>
+      </div>`;
+}
+async function loadCollections() {
+  var el = document.getElementById('coll-list'); if (!el) return;
+  var r = await sb.from('collections').select('id,slug,name,h1,seo_title,meta_description,status,photo_ids,refreshed_at').order('sort');
+  if (r.error) { el.innerHTML = '<div class="find-note">could not load: ' + bulkEsc(r.error.message) + '</div>'; return; }
+  var ids = []; (r.data || []).forEach(function (c) { ids = ids.concat((c.photo_ids || []).slice(0, 6)); });
+  var srcs = {};
+  if (ids.length) { var p = await sb.from('photos').select('id,src').in('id', ids); (p.data || []).forEach(function (x) { srcs[x.id] = x.src; }); }
+  el.innerHTML = (r.data || []).map(function (c) {
+    var n = (c.photo_ids || []).length, live = c.status === 'live';
+    return '<div class="coll-row">' +
+      '<div class="coll-head"><b>' + bulkEsc(c.h1 || c.name) + '</b> <span class="coll-badge' + (live ? ' on' : '') + '">' + (live ? 'live' : 'draft') + '</span> <span class="find-note" style="margin:0;">' + n + ' photos · /collections/' + bulkEsc(c.slug) + '</span></div>' +
+      '<div class="find-note" style="margin:2px 0 6px;">' + bulkEsc(c.meta_description || '') + '</div>' +
+      '<div class="coll-thumbs">' + (c.photo_ids || []).slice(0, 6).map(function (id) { return srcs[id] ? '<img loading="lazy" src="' + bulkEsc(findThumb(srcs[id])) + '" alt="" title="#' + id + '">' : ''; }).join('') + '</div>' +
+      '<div class="find-acts" style="padding:6px 0 0;">' +
+        '<button class="admin-btn" onclick="collRefresh(this,\'' + c.id + '\')">Refresh</button>' +
+        '<button class="admin-btn" onclick="collShow(\'' + c.id + '\')">See all</button>' +
+        '<button class="admin-btn" onclick="collToggle(this,\'' + c.id + '\',' + (live ? 'false' : 'true') + ')">' + (live ? 'Unpublish' : 'Go live') + '</button>' +
+        (live ? '<a class="admin-btn" style="text-decoration:none;" target="_blank" href="/collections/' + bulkEsc(c.slug) + '">Page ↗</a>' : '') +
+      '</div></div>';
+  }).join('') || '<div class="find-note">No collections yet.</div>';
+}
+async function collRefresh(btn, id) {
+  btn.disabled = true; btn.textContent = '…';
+  var r = await sb.rpc('admin_refresh_collection', { cid: id });
+  btn.textContent = r.error ? 'failed' : r.data + ' photos'; setTimeout(loadCollections, 900);
+}
+async function collToggle(btn, id, goLive) {
+  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = goLive ? 'sure? go live' : 'sure? unpublish'; setTimeout(function () { btn.dataset.armed = '0'; btn.textContent = goLive ? 'Go live' : 'Unpublish'; }, 3000); return; }
+  btn.disabled = true;
+  var r = await sb.from('collections').update({ status: goLive ? 'live' : 'draft', updated_at: new Date().toISOString() }).eq('id', id);
+  if (r.error) { btn.textContent = 'failed'; return; }
+  loadCollections();
+}
+async function collShow(id) {
+  var r = await sb.from('collections').select('name,photo_ids').eq('id', id).single();
+  if (r.error || !r.data) return;
+  var ids = r.data.photo_ids || [];
+  var p = await sb.from('photos').select('id,src,title,hidden,for_sale').in('id', ids.length ? ids : [0]);
+  var t = await sb.from('photo_smart_tags').select('photo_id,palette,series').in('photo_id', ids.length ? ids : [0]);
+  var tm = {}; (t.data || []).forEach(function (x) { tm[x.photo_id] = x; });
+  var byId = {}; (p.data || []).forEach(function (x) { byId[x.id] = Object.assign(x, tm[x.id] || {}); });
+  document.getElementById('find-summary').textContent = r.data.name + ': ' + ids.length + ' photos, best first';
+  document.getElementById('find-results').innerHTML = ids.map(function (i) { return byId[i] ? findCardHTML(byId[i]) : ''; }).join('');
+  document.getElementById('find-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 // ══ ADMIN ══
 let adminAuthed = false;
 function getAdminPanelHTML(fullpage) {
@@ -6036,7 +6101,7 @@ function getAdminPanelHTML(fullpage) {
   const colsOpen  = fullpage ? '<div class="admin-cols"><div class="admin-col-left">' : '';
   const colsSplit = fullpage ? '</div><div class="admin-col-right">' : '';
   const colsClose = fullpage ? '</div></div>' : '';
-  return colsOpen + bulkSectionHTML() + dropSectionHTML() + findSectionHTML() + setsSectionHTML() + `
+  return colsOpen + bulkSectionHTML() + dropSectionHTML() + findSectionHTML() + collectionsSectionHTML() + setsSectionHTML() + `
       <div class="admin-section">
         <div class="admin-section-title">Manage Photos <span id="photo-count" style="color:#2a2a2a;"></span></div>
         <div id="admin-camera-picker" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
@@ -6117,7 +6182,7 @@ function showAdminPanel() {
   panel.innerHTML = getAdminPanelHTML(fullpage);
   panel.style.display = 'block';
   document.getElementById('admin-login').style.display = 'none';
-  initBulkUploader(); loadSets(); loadDropInbox(); loadFindSeries();
+  initBulkUploader(); loadSets(); loadDropInbox(); loadFindSeries(); loadCollections();
   adminCamera = 'fujifilm-xt5';
   addHover('#admin-camera-picker .cam-btn');
   loadAdminPhotos();

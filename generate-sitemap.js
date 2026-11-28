@@ -59,7 +59,16 @@ const printRoutes = printSlugs.map(slug => ({
   loc: `${SITE}/print/${slug}`, priority: '0.8', changefreq: 'monthly',
 }));
 
-const all = [...topRoutes, ...printRoutes];
+// Live smart collections (collections/index.json, written by generate-collection-pages.js).
+let collectionRoutes = [];
+try {
+  const cmap = JSON.parse(fs.readFileSync(path.join(__dirname, 'collections', 'index.json'), 'utf8'));
+  const slugs = Object.keys(cmap);
+  if (slugs.length) collectionRoutes = [{ loc: `${SITE}/collections`, priority: '0.8', changefreq: 'weekly' },
+    ...slugs.map(slug => ({ loc: `${SITE}/collections/${slug}`, priority: '0.8', changefreq: 'weekly' }))];
+} catch (e) { /* no collections yet */ }
+
+const all = [...topRoutes, ...collectionRoutes, ...printRoutes];
 
 const urlXml = all.map(r =>
   `  <url>\n    <loc>${r.loc}</loc>\n    <lastmod>${today}</lastmod>\n` +
