@@ -8,13 +8,16 @@
 //   folder    'web' | 'print'   which Photo Dump folder it came from ('print' = mark for sale)
 //   filename, sha256 (of master if sent, else of preview), w, h (preview), mw, mh (master),
 //   camera_model (EXIF model string), taken_at (ISO)
+//   match_only '1'  name-matching pass: never creates a photo. If the file matches a site photo
+//                   (same bytes or perceptual hash), store its filename/capture time on that photo.
 // Returns { id } for a new draft, or { duplicate: <photo id> } if the same file (SHA-256) or a near
 // copy (perceptual hash within 5 bits) is already on the site; near copies also say whether that
 // photo already has a print master, so Claude can list high-res swaps for Stuart.
 //
 // After saving it pokes auto-title-photos and smart-tag-photos for the new id, so title,
-// description, place and smart tags fill in within a minute or two. Nothing goes public:
-// Stuart publishes from the Drop inbox in /mr.manager.
+// description, place and smart tags fill in within a minute or two. Cron publish-titled-drops
+// then unhides each drop once it has a title (Stuart, 2026-11-28: drops are finished edits).
+// The original filename and capture time are kept on photos (source_filename, captured_at).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { decode } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
@@ -61,6 +64,13 @@ async function dhash(publicUrl: string): Promise<string | null> {
   } catch { return null; }
 }
 
+// Fill in the original filename / capture time on a site photo that doesn't have them yet
+// (match files later with match_photo_file(filename, captured_at); camera numbers restart).
+async function nameIt(id: number, filename: string, takenAt: string | null) {
+  await admin.from('photos').update({ source_filename: filename }).eq('id', id).is('source_filename', null);
+  if (takenAt) await admin.from('photos').update({ captured_at: takenAt }).eq('id', id).is('captured_at', null);
+}
+
 async function poke(fn: string, tokenName: string, id: number) {
   const t = await admin.from('app_job_tokens').select('token').eq('name', tokenName).maybeSingle();
   if (!t.data) return;
@@ -87,11 +97,14 @@ Deno.serve(async (req) => {
   const cameraModel = String(form.get('camera_model') || '').slice(0, 80);
   const takenRaw = String(form.get('taken_at') || '');
   const takenAt = takenRaw && !isNaN(Date.parse(takenRaw)) ? new Date(takenRaw).toISOString() : null;
+  const matchOnly = String(form.get('match_only') || '') === '1';
 
   // duplicate? (same bytes already on the site, as print master or web image)
   if (sha) {
     const d = await admin.from('photo_assets').select('photo_id').eq('sha256', sha).limit(1).maybeSingle();
     if (d.data) {
+      await nameIt(d.data.photo_id, filename, takenAt);
+      if (matchOnly) return json({ matched: d.data.photo_id, exact: true });
       await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: d.data.photo_id });
       return json({ duplicate: d.data.photo_id });
     }
@@ -115,18 +128,29 @@ Deno.serve(async (req) => {
       const d = hamming(ph, String(r.phash));
       if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
     }
+    if (matchOnly) {
+      await admin.storage.from(bucket).remove([path]);
+      if (!best) return json({ matched: null });
+      await nameIt(best.id, filename, takenAt);
+      const m = await admin.from('photo_assets').select('id').eq('photo_id', best.id).eq('variant', 'print-master').limit(1);
+      return json({ matched: best.id, distance: best.d, existing_has_master: !!(m.data && m.data.length), this_long_edge: Math.max(mw || 0, mh || 0) });
+    }
     if (best) {
       await admin.storage.from(bucket).remove([path]);
       const m = await admin.from('photo_assets').select('id').eq('photo_id', best.id).eq('variant', 'print-master').limit(1);
       const hasMaster = !!(m.data && m.data.length);
+      await nameIt(best.id, filename, takenAt);
       await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: best.id });
       return json({ duplicate: best.id, near: true, distance: best.d, existing_has_master: hasMaster, this_long_edge: Math.max(mw || 0, mh || 0) });
     }
   }
 
+  if (matchOnly) { await admin.storage.from(bucket).remove([path]); return json({ matched: null, note: 'no hash' }); }
+
   const span = w && h ? (h > w ? 'tall' : w / h >= 2 ? 'span-2' : '') : '';
   const ins = await admin.from('photos').insert({
     src, tags: null, span, camera: cam, for_sale: folder === 'print', hidden: true, img_w: w, img_h: h, phash: ph,
+    source_filename: filename, captured_at: takenAt,
   }).select('id').single();
   if (ins.error) return json({ error: 'save photo: ' + ins.error.message }, 500);
   const id = ins.data.id as number;

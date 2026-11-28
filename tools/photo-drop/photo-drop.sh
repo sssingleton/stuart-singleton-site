@@ -16,6 +16,10 @@
 #
 #   zsh photo-drop.sh             send everything new
 #   zsh photo-drop.sh --dry-run   list what would be sent, send nothing
+#   zsh photo-drop.sh --match-names   one-off: for every file in Master Photo Files For Print, tell
+#       the site its filename + capture time IF it matches a photo already there (same bytes or
+#       perceptual hash). Creates nothing, uploads no masters, ignores the ledger.
+#       Log: Photo Dump/_name-match-log.txt
 #
 # How it runs (Stuart, 2026-11-28): ON REQUEST. Stuart says "I dropped photos"; Claude runs this on
 # the MacBook in a Remote Control session. Token: $PHOTO_DROP_TOKEN or Keychain service photo-drop-token.
@@ -29,6 +33,7 @@ LOCK="/tmp/photo-drop.lock"
 STATE="$HOME/Library/Application Support/photo-drop"
 LEDGER="$STATE/sent.tsv"   # path <tab> size <tab> mtime <tab> result
 DRY=0; [[ "${1:-}" == "--dry-run" ]] && DRY=1
+MATCH=0; [[ "${1:-}" == "--match-names" ]] && MATCH=1
 mkdir -p "$STATE"; touch "$LEDGER"
 TOKEN=${PHOTO_DROP_TOKEN:-$(security find-generic-password -s photo-drop-token -w 2>/dev/null)}
 
@@ -68,7 +73,8 @@ for entry in "${queue[@]}"; do
   [[ -f "$f" ]] || continue
   fsize=$(stat -f %z "$f"); fmtime=$(stat -f %m "$f")
   k="$f|$fsize|$fmtime"   # build the key first: a bare | inside the subscript is not a literal
-  [[ $mode == keep && -n "${SENT[$k]:-}" ]] && continue
+  (( MATCH )) && [[ $mode != keep ]] && continue   # name matching only looks at the master folder
+  (( MATCH == 0 )) && [[ $mode == keep && -n "${SENT[$k]:-}" ]] && continue
   # still being written?
   (( $(date +%s) - fmtime < 30 )) && continue
   newcount=$((newcount + 1))
@@ -106,10 +112,18 @@ for entry in "${queue[@]}"; do
     --form-string "folder=$kind" --form-string "filename=$name" --form-string "sha256=$sha"
     --form-string "w=$pw" --form-string "h=$ph" --form-string "mw=$mw" --form-string "mh=$mh"
     --form-string "camera_model=$model" --form-string "taken_at=$taken")
-  (( mw >= 2400 || mh >= 2400 )) && args+=(-F "master=@$master;type=image/jpeg")
+  if (( MATCH )); then
+    args+=(--form-string "match_only=1")
+  else
+    (( mw >= 2400 || mh >= 2400 )) && args+=(-F "master=@$master;type=image/jpeg")
+  fi
 
   resp=$(curl "${args[@]}" -w '\n%{http_code}' "$URL" 2>&1)
   code=${resp##*$'\n'}; body=${resp%$'\n'*}
+  if (( MATCH )); then
+    print -r -- "$(date '+%Y-%m-%d %H:%M:%S')  $code  $name  $taken  ${body[1,120]}" >> "$DUMP/_name-match-log.txt"
+    continue
+  fi
   if [[ $code == 200 ]]; then
     if [[ $mode == move ]]; then
       dest="${f:h}/Sent to site/$(date +%Y-%m-%d)"
