@@ -2925,8 +2925,13 @@ function printPageURL(photoId) {
   return slug ? ('/print/' + slug) : null;
 }
 
+// People tags (names in the "people" tag group) stay in photos.tags for Stuart's own
+// use but are never shown or filterable on the public site. The admin tag editor
+// reads photos.tags directly, so they're still editable there.
 function getTagsArray(photo) {
-  return (photo.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+  const all = (photo.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+  if (typeof TAG_GROUP_OF === 'undefined') return all;
+  return all.filter(t => TAG_GROUP_OF[t.toLowerCase()] !== 'people');
 }
 
 
@@ -7253,7 +7258,7 @@ async function openProductFast(photoId) {
 // Static /print/<slug> pages cover non-JS agents. Pricing is read, never changed.
 function applyProductSeo(photo) {
   if (!photo) return;
-  var tags = (photo.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+  var tags = getTagsArray(photo); // public: people tags left out
   var cam = (typeof photoCamera === 'function') ? photoCamera(photo) : null;
   var titleTags = tags.filter(function (t) { return t !== cam; }).slice(0, 3);
   var title = titleTags.length ? titleTags.join(' · ') : 'Fine art print';
