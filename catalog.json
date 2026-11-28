@@ -11,8 +11,8 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "All-in pricing with free shipping to most countries. Unframed prints $29 to $115. Framed prints $119 to $245. Canvas $89 to $219, float framed canvas $139 to $319. Posters (170gsm satin) $35 to $45. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-11-28T20:40:25.254Z",
-  "count": 390,
+  "generatedAt": "2026-11-28T20:45:29.204Z",
+  "count": 389,
   "products": [
     {
       "id": 646,
@@ -51085,71 +51085,6 @@
         "nature",
         "saint jean cap ferrat",
         "day",
-        "outdoor"
-      ],
-      "camera": "fujifilm-xt5",
-      "aspectRatio": "1365:2048",
-      "aspectRatioDecimal": 1.5004,
-      "pixelWidth": 1365,
-      "pixelHeight": 2048,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 29,
-        "max": 139
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 29
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 35
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 89
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 139
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 35
-        }
-      ]
-    },
-    {
-      "id": 102,
-      "title": "Mountain View Through a Stone Arch, Eze",
-      "description": "Hillside villas and mountains framed through a stone archway in Eze. South of France travel photography",
-      "url": "https://stuartsingleton.com/p?id=102",
-      "printPage": "https://stuartsingleton.com/print/eze-europe-france-102",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1775247181534.jpg?width=1200&quality=80&resize=contain",
-      "tags": [
-        "day",
-        "color",
-        "eze",
-        "europe",
-        "france",
-        "travel",
         "outdoor"
       ],
       "camera": "fujifilm-xt5",
