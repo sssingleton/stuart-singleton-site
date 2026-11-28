@@ -52,7 +52,7 @@ for d in /Volumes/*/"Master Photo Files For Print"(N/) /Volumes/*/*/"Master Phot
 [[ -z "$MASTER_DIR" ]] && log "NOTE Master Photo Files For Print not found under /Volumes (drive not plugged in?)"
 
 typeset -A SENT
-while IFS=$'\t' read -r lp ls lm lr; do SENT[$lp|$ls|$lm]=1; done < "$LEDGER"
+while IFS=$'\t' read -r lp ls lm lr; do k="$lp|$ls|$lm"; SENT[$k]=1; done < "$LEDGER"
 newcount=0
 
 queue=()   # entries: kind<TAB>mode<TAB>path   mode = move | keep
@@ -67,7 +67,8 @@ for entry in "${queue[@]}"; do
   kind=${entry%%	*}; rest=${entry#*	}; mode=${rest%%	*}; f=${rest#*	}
   [[ -f "$f" ]] || continue
   fsize=$(stat -f %z "$f"); fmtime=$(stat -f %m "$f")
-  [[ $mode == keep && -n "${SENT[$f|$fsize|$fmtime]:-}" ]] && continue
+  k="$f|$fsize|$fmtime"   # build the key first: a bare | inside the subscript is not a literal
+  [[ $mode == keep && -n "${SENT[$k]:-}" ]] && continue
   # still being written?
   (( $(date +%s) - fmtime < 30 )) && continue
   newcount=$((newcount + 1))
