@@ -5997,7 +5997,7 @@ async function loadFindSeries() {
 
 async function loadDropInbox() {
   var el = document.getElementById('drop-list'); if (!el) return;
-  var r = await sb.from('photo_drops').select('id,photo_id,filename,folder,received_at,photos(id,src,title,hidden,for_sale)').eq('status', 'review').order('received_at', { ascending: false }).limit(200);
+  var r = await sb.from('photo_drops').select('id,photo_id,filename,folder,status,duplicate_of,received_at,photos(id,src,title,hidden,for_sale)').in('status', ['review', 'possible_duplicate']).order('received_at', { ascending: false }).limit(200);
   if (r.error) { el.innerHTML = '<div class="find-note">could not load: ' + bulkEsc(r.error.message) + '</div>'; return; }
   var rows = (r.data || []).filter(function (d) { return d.photos; });
   var ids = rows.map(function (d) { return d.photo_id; });
@@ -6010,9 +6010,11 @@ async function loadDropInbox() {
   document.getElementById('drop-actions').style.display = rows.length > 1 ? '' : 'none';
   el.innerHTML = rows.length ? rows.map(function (d) {
     var p = Object.assign({}, d.photos, tags[d.photo_id] || {});
+    var dup = d.status === 'possible_duplicate';
     var extra = '<div class="find-meta" style="color:#3a3a3a;">' + bulkEsc(d.filename) + ' · ' + d.folder + '</div>' +
-      '<div class="find-acts"><button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'published\')">Publish</button>' +
-      '<button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'rejected\')" title="keeps it hidden and off this list">Not this one</button></div>';
+      (dup ? '<div class="find-meta" style="color:#b5651d;">Possible duplicate of <a href="/photos?photo=' + d.duplicate_of + '" target="_blank" rel="noopener">#' + d.duplicate_of + '</a>, kept hidden</div>' : '') +
+      '<div class="find-acts"><button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'published\')">' + (dup ? 'Not a duplicate, publish' : 'Publish') + '</button>' +
+      '<button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'rejected\')" title="keeps it hidden and off this list">' + (dup ? 'Duplicate, hide it' : 'Not this one') + '</button></div>';
     return findCardHTML(p, extra);
   }).join('') : '<div class="find-note">Empty. Export or drag photos into Photo Dump/Web or Photo Dump/Print on the MacBook.</div>';
 }

@@ -136,3 +136,11 @@ create policy "admin read smart tag failures" on public.smart_tag_failures for s
 -- photo when a drop is a duplicate; photo-drop.sh --match-names backfills the back catalog (match_only=1).
 -- match_photo_file(fname, shot): same base name (any extension, ignores -2 suffix), capture day within 36h.
 -- Camera file numbers restart, so always match on filename AND capture date.
+
+-- ── migration photo_drops_possible_duplicate ── (Stuart: "figure out a rule to fix duplicating")
+-- photo_drops.status adds 'possible_duplicate'. publish_titled_drops() only publishes 'review' drops and
+-- skips (and flags) any whose filename + capture day already belongs to another photo.
+-- Intake v5 rule: same bytes / same filename + capture day / dHash <= 5 = same photo -> never create,
+-- attach the master to the existing photo if bigger. Weaker hint (same name, unknown date; dHash <= 10)
+-- -> create hidden, status possible_duplicate, Drop Inbox asks. master_only=1 (+ attach_to) attaches a
+-- print master to an existing photo and never creates one.
