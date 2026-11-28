@@ -16,6 +16,8 @@
     { "source": "/returns", "destination": "/returns.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/privacy-policy", "destination": "/privacy-policy.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/terms", "destination": "/terms.html" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/camera-gear", "destination": "/camera-gear.html" },
     { "source": "/guides", "destination": "/guides/index.html" },
