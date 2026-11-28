@@ -126,3 +126,13 @@ create policy "admin read smart tag failures" on public.smart_tag_failures for s
 -- ── migration smart_tag_cron ──
 -- Cron job "smart-tag-photos": every 5 min, {"limit":12}, only while photos_needing_smart_tags_count() > 0.
 -- Check runs: select status_code, left(content,300) from net._http_response order by id desc limit 5;
+
+-- ── migration photo_drops_auto_publish ── (Stuart approved "Send and auto-publish")
+-- publish_titled_drops(): unhides drop photos once titled, marks photo_drops published. Cron publish-titled-drops */5.
+
+-- ── migration photos_source_filename ──
+-- photos.source_filename (original export name, e.g. DSCF6837.jpg) + photos.captured_at (EXIF capture time).
+-- Backfilled from photo_drops and photo_geo.taken_at. Intake fills them for new drops and for the existing
+-- photo when a drop is a duplicate; photo-drop.sh --match-names backfills the back catalog (match_only=1).
+-- match_photo_file(fname, shot): same base name (any extension, ignores -2 suffix), capture day within 36h.
+-- Camera file numbers restart, so always match on filename AND capture date.
