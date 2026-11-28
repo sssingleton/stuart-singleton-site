@@ -1426,6 +1426,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .bulk-drop .bulk-pick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .bulk-field { margin-top: 14px; }
   .bulk-field label.bulk-lbl { display: block; font-size: 9px; letter-spacing: .2em; color: #444; text-transform: uppercase; margin-bottom: 6px; }
+  /* drop inbox + smart find (2026-11-28) */
+  .find-note { font-size: 10px; color: #555; letter-spacing: .04em; line-height: 1.6; margin: 0 0 10px; }
+  .find-note b { color: #888; font-weight: normal; }
+  .find-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+  .find-sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #2a2a2a; padding: 0; cursor: none; }
+  .find-sw.on, .find-pick.on { outline: 2px solid #fff; outline-offset: 2px; }
+  .find-pick { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: #555; letter-spacing: .12em; text-transform: uppercase; border-radius: 12px; }
+  .find-pick input { width: 24px; height: 22px; border: 0; padding: 0; background: none; }
+  .find-clear { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; background: none; border: 0; color: #555; cursor: none; }
+  .find-hid { font-size: 9px; color: #555; letter-spacing: .1em; text-transform: uppercase; margin-left: auto; }
+  .find-series { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .find-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 640px; overflow-y: auto; }
+  .find-card { background: #0d0d0d; border: 1px solid #161616; }
+  .find-card.is-hidden { border-color: #3a2a10; }
+  .find-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: none; background: #111; }
+  .find-pal { display: flex; height: 6px; }
+  .find-meta { font-size: 9px; color: #666; letter-spacing: .04em; line-height: 1.5; padding: 6px 8px 0; word-break: break-word; }
+  .find-meta b { color: #c08a2a; font-weight: normal; }
+  .find-tags { font-size: 9px; color: #3f6f8f; padding: 2px 8px 0; }
+  .find-acts { display: flex; gap: 4px; padding: 6px 8px 8px; flex-wrap: wrap; }
+  .find-acts .admin-btn { padding: 6px 8px; }
   .bulk-input { width: 100%; background: #111; border: 1px solid #1c1c1c; color: #fff; font-family: var(--mono); font-size: 11px; padding: 10px 12px; outline: none; letter-spacing: .04em; }
   .bulk-input:focus { border-color: #444; }
   .bulk-checks { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -5874,6 +5895,138 @@ async function setsDelete(btn, id) {
   loadSets();
 }
 
+// ══ ADMIN: DROP INBOX + SMART FIND (2026-11-28) ══
+// Drop inbox: photos the MacBook Photo Dump watcher sent (tools/photo-drop, edge fn
+// photo-drop-intake). They arrive as HIDDEN drafts; auto-title fills the copy and
+// smart-tag-photos fills Claude's tags within a few minutes. Publish = unhide. Nothing
+// here goes public on its own.
+// Smart find: search the whole catalog (hidden too) by words, colour family, or a picked
+// colour, using Claude's smart tags (photo_smart_tags, internal only) plus Stuart's tags,
+// titles and descriptions. "Series" chips are book/collection counts (e.g. reflections).
+const FIND_COLORS = ['red','orange','yellow','green','teal','blue','purple','pink','brown','beige','black','white','gray'];
+const FIND_SWATCH = { red:'#c0392b', orange:'#e67e22', yellow:'#f1c40f', green:'#27ae60', teal:'#16a085', blue:'#2e6fd8', purple:'#8e44ad', pink:'#e78fb3', brown:'#7b4a2a', beige:'#d8c3a0', black:'#0b0b0b', white:'#f4f4f4', gray:'#888' };
+let findState = { color: '', hex: '', hidden: true, busy: false };
+function findThumb(src) { return String(src || '').split('?')[0].replace('/object/public/', '/render/image/public/') + '?width=320&quality=70&resize=contain'; }
+
+function dropSectionHTML() {
+  return `
+      <div class="admin-section" id="drop-section">
+        <div class="admin-section-title">Drop Inbox <span id="drop-count" style="color:#2a2a2a;"></span></div>
+        <p class="find-note">Photos from <b>Photo Dump/Web</b> and <b>Photo Dump/Print</b> on the MacBook land here as hidden drafts. Titles and smart tags fill in on their own. Publish puts one on the site.</p>
+        <div id="drop-list" class="find-grid"></div>
+        <div class="bulk-actions" id="drop-actions" style="display:none;">
+          <button class="admin-btn" onclick="dropPublishAll(this)">Publish all titled</button>
+        </div>
+      </div>`;
+}
+function findSectionHTML() {
+  return `
+      <div class="admin-section" id="find-section">
+        <div class="admin-section-title">Find Photos <span style="color:#2a2a2a;">· words, feelings, colours</span></div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="find-q" class="bulk-input" placeholder="moody blue water, lonely neon, golden hour reflections…" onkeydown="if(event.key==='Enter')findRun()">
+          <button class="admin-btn" onclick="findRun()">Find</button>
+        </div>
+        <div class="find-swatches" id="find-swatches">
+          ${FIND_COLORS.map(function (c) { return '<button class="find-sw" title="' + c + '" data-c="' + c + '" style="background:' + FIND_SWATCH[c] + '" onclick="findPickColor(\'' + c + '\')"></button>'; }).join('')}
+          <label class="find-pick" title="close to this exact colour"><input type="color" id="find-hex" value="#2e6fd8" onchange="findState.hex=this.value;findState.color='';findMarkSwatches();findRun()"><span>exact</span></label>
+          <button class="find-clear" onclick="findReset()">clear</button>
+          <label class="find-hid"><input type="checkbox" id="find-hidden" checked onchange="findState.hidden=this.checked;findRun()"> include hidden</label>
+        </div>
+        <div class="find-series" id="find-series"></div>
+        <div class="bulk-summary" id="find-summary"></div>
+        <div id="find-results" class="find-grid"></div>
+      </div>`;
+}
+function findMarkSwatches() {
+  document.querySelectorAll('#find-swatches .find-sw').forEach(function (b) { b.classList.toggle('on', b.dataset.c === findState.color); });
+  var pk = document.querySelector('#find-swatches .find-pick'); if (pk) pk.classList.toggle('on', !!findState.hex);
+}
+function findPickColor(c) { findState.color = findState.color === c ? '' : c; findState.hex = ''; findMarkSwatches(); findRun(); }
+function findReset() { findState.color = ''; findState.hex = ''; var q = document.getElementById('find-q'); if (q) q.value = ''; findMarkSwatches(); document.getElementById('find-results').innerHTML = ''; document.getElementById('find-summary').textContent = ''; }
+function findCardHTML(p, extra) {
+  var pal = Array.isArray(p.palette) ? p.palette.slice(0, 6) : [];
+  return '<div class="find-card' + (p.hidden ? ' is-hidden' : '') + '" data-id="' + p.id + '">' +
+    '<img loading="lazy" src="' + bulkEsc(findThumb(p.src)) + '" alt="" onclick="findSimilar(' + p.id + ')" title="more like this">' +
+    (pal.length ? '<div class="find-pal">' + pal.map(function (s) { return '<i style="background:' + bulkEsc(s.hex) + ';flex:' + Math.max(1, s.pct) + '" title="' + bulkEsc(s.name + ' ' + s.hex + ' ' + s.pct + '%') + '"></i>'; }).join('') + '</div>' : '') +
+    '<div class="find-meta">#' + p.id + (p.hidden ? ' · <b>hidden</b>' : '') + (p.for_sale ? ' · for sale' : '') + '<br>' + bulkEsc(p.title || '(title coming)') + '</div>' +
+    ((p.series && p.series.length) ? '<div class="find-tags">' + p.series.map(bulkEsc).join(' · ') + '</div>' : '') +
+    (extra || '') + '</div>';
+}
+async function findRun() {
+  if (findState.busy) return;
+  var q = (document.getElementById('find-q') || {}).value || '';
+  if (!q.trim() && !findState.color && !findState.hex) return;
+  findState.busy = true;
+  var sum = document.getElementById('find-summary'); sum.textContent = 'searching…';
+  var r = await sb.rpc('search_photos_smart', { q: q.trim() || null, color: findState.color || null, near_hex: findState.hex || null, include_hidden: findState.hidden, lim: 120 });
+  findState.busy = false;
+  if (r.error) { sum.textContent = 'search failed: ' + r.error.message; return; }
+  sum.textContent = r.data.length + (r.data.length === 120 ? '+' : '') + ' photos' + (q.trim() ? ' for "' + q.trim() + '"' : '') + (findState.color ? ' · ' + findState.color : '') + (findState.hex ? ' · near ' + findState.hex : '') + ' · click a photo for more like it';
+  document.getElementById('find-results').innerHTML = r.data.map(function (p) { return findCardHTML(p); }).join('');
+}
+async function findSimilar(id) {
+  var sum = document.getElementById('find-summary'); sum.textContent = 'finding photos like #' + id + '…';
+  var r = await sb.rpc('similar_photos_smart', { photo: id, lim: 48 });
+  if (r.error) { sum.textContent = 'failed: ' + r.error.message; return; }
+  if (!r.data.length) { sum.textContent = '#' + id + ' has no smart tags yet (they fill in on their own every few minutes)'; return; }
+  sum.textContent = 'photos like #' + id + ' (shared words and colours)';
+  document.getElementById('find-results').innerHTML = r.data.map(function (p) { return findCardHTML(p); }).join('');
+  document.getElementById('find-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function loadFindSeries() {
+  var el = document.getElementById('find-series'); if (!el) return;
+  var r = await sb.rpc('smart_series_counts');
+  var left = await sb.rpc('photos_needing_smart_tags_count');
+  if (r.error) { el.textContent = ''; return; }
+  el.innerHTML = r.data.filter(function (s) { return s.photos >= 3; }).map(function (s) {
+    return '<button class="dash-filter-btn" onclick="document.getElementById(\'find-q\').value=\'' + bulkEsc(s.series).replace(/'/g, '') + '\';findRun()" title="' + s.for_sale + ' for sale, ' + s.hidden + ' hidden, ' + s.stuart_tagged + ' carry your own tag">' + bulkEsc(s.series) + ' ' + s.photos + '</button>';
+  }).join('') + (left.data ? '<span class="find-note" style="margin-left:6px;">smart tagging ' + left.data + ' more…</span>' : '');
+}
+
+async function loadDropInbox() {
+  var el = document.getElementById('drop-list'); if (!el) return;
+  var r = await sb.from('photo_drops').select('id,photo_id,filename,folder,received_at,photos(id,src,title,hidden,for_sale)').eq('status', 'review').order('received_at', { ascending: false }).limit(200);
+  if (r.error) { el.innerHTML = '<div class="find-note">could not load: ' + bulkEsc(r.error.message) + '</div>'; return; }
+  var rows = (r.data || []).filter(function (d) { return d.photos; });
+  var ids = rows.map(function (d) { return d.photo_id; });
+  var tags = {};
+  if (ids.length) {
+    var t = await sb.from('photo_smart_tags').select('photo_id,palette,series').in('photo_id', ids);
+    (t.data || []).forEach(function (x) { tags[x.photo_id] = x; });
+  }
+  document.getElementById('drop-count').textContent = rows.length ? '(' + rows.length + ')' : '';
+  document.getElementById('drop-actions').style.display = rows.length > 1 ? '' : 'none';
+  el.innerHTML = rows.length ? rows.map(function (d) {
+    var p = Object.assign({}, d.photos, tags[d.photo_id] || {});
+    var extra = '<div class="find-meta" style="color:#3a3a3a;">' + bulkEsc(d.filename) + ' · ' + d.folder + '</div>' +
+      '<div class="find-acts"><button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'published\')">Publish</button>' +
+      '<button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'rejected\')" title="keeps it hidden and off this list">Not this one</button></div>';
+    return findCardHTML(p, extra);
+  }).join('') : '<div class="find-note">Empty. Export or drag photos into Photo Dump/Web or Photo Dump/Print on the MacBook.</div>';
+}
+async function dropDecide(btn, dropId, photoId, status) {
+  btn.disabled = true;
+  if (status === 'published') {
+    var u = await sb.from('photos').update({ hidden: false }).eq('id', photoId);
+    if (u.error) { btn.disabled = false; btn.textContent = 'failed'; return; }
+  }
+  await sb.from('photo_drops').update({ status: status, decided_at: new Date().toISOString() }).eq('id', dropId);
+  loadDropInbox();
+}
+async function dropPublishAll(btn) {
+  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = 'sure? publish all'; setTimeout(function () { btn.dataset.armed = '0'; btn.textContent = 'Publish all titled'; }, 3000); return; }
+  btn.disabled = true;
+  var r = await sb.from('photo_drops').select('id,photo_id,photos(title)').eq('status', 'review');
+  for (const d of (r.data || [])) {
+    if (!d.photos || !d.photos.title) continue; // wait for the copy before anything goes public
+    var u = await sb.from('photos').update({ hidden: false }).eq('id', d.photo_id);
+    if (!u.error) await sb.from('photo_drops').update({ status: 'published', decided_at: new Date().toISOString() }).eq('id', d.id);
+  }
+  btn.disabled = false; btn.dataset.armed = '0'; btn.textContent = 'Publish all titled';
+  loadDropInbox();
+}
+
 // ══ ADMIN ══
 let adminAuthed = false;
 function getAdminPanelHTML(fullpage) {
@@ -5883,7 +6036,7 @@ function getAdminPanelHTML(fullpage) {
   const colsOpen  = fullpage ? '<div class="admin-cols"><div class="admin-col-left">' : '';
   const colsSplit = fullpage ? '</div><div class="admin-col-right">' : '';
   const colsClose = fullpage ? '</div></div>' : '';
-  return colsOpen + bulkSectionHTML() + setsSectionHTML() + `
+  return colsOpen + bulkSectionHTML() + dropSectionHTML() + findSectionHTML() + setsSectionHTML() + `
       <div class="admin-section">
         <div class="admin-section-title">Manage Photos <span id="photo-count" style="color:#2a2a2a;"></span></div>
         <div id="admin-camera-picker" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
@@ -5964,7 +6117,7 @@ function showAdminPanel() {
   panel.innerHTML = getAdminPanelHTML(fullpage);
   panel.style.display = 'block';
   document.getElementById('admin-login').style.display = 'none';
-  initBulkUploader(); loadSets();
+  initBulkUploader(); loadSets(); loadDropInbox(); loadFindSeries();
   adminCamera = 'fujifilm-xt5';
   addHover('#admin-camera-picker .cam-btn');
   loadAdminPhotos();
