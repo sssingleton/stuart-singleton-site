@@ -1,0 +1,127 @@
+#!/bin/zsh
+# photo-drop.sh: sends new photos to stuartsingleton.com as HIDDEN drafts.
+#
+# Sources:
+#   Master Photo Files For Print/  on the Toshiba external drive (Stuart's existing print folder, found
+#       under /Volumes automatically). READ-ONLY: files are never moved, renamed or touched. What has
+#       been sent is tracked in ~/Library/Application Support/photo-drop/sent.tsv, so only new files go.
+#       Subfolders included. Lands as a hidden draft marked for sale.
+#   Photo Dump/Web/    (MacBook) -> hidden draft; sent files move to Web/Sent to site/<date>/
+#   Photo Dump/Print/  (MacBook) -> hidden draft marked for sale; same move
+#
+# Per file: sips makes a 2048px JPEG preview; the full export goes along as the private print master
+# (HEIC/TIFF converted to a q95 JPEG first). The site skips exact duplicates (SHA-256) and near
+# duplicates of photos already on it (perceptual hash), and logs them instead.
+# Nothing is deleted, nothing goes public. Log: Photo Dump/_drop-log.txt
+#
+#   zsh photo-drop.sh             send everything new
+#   zsh photo-drop.sh --dry-run   list what would be sent, send nothing
+#
+# How it runs (Stuart, 2026-11-28): ON REQUEST. Stuart says "I dropped photos"; Claude runs this on
+# the MacBook in a Remote Control session. Token: $PHOTO_DROP_TOKEN or Keychain service photo-drop-token.
+# Optional: install.sh sets up a launchd watcher instead.
+
+set -u
+DUMP="$HOME/Downloads/AI Projects/Photo Dump"
+URL="https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/photo-drop-intake"
+LOG="$DUMP/_drop-log.txt"
+LOCK="/tmp/photo-drop.lock"
+STATE="$HOME/Library/Application Support/photo-drop"
+LEDGER="$STATE/sent.tsv"   # path <tab> size <tab> mtime <tab> result
+DRY=0; [[ "${1:-}" == "--dry-run" ]] && DRY=1
+mkdir -p "$STATE"; touch "$LEDGER"
+TOKEN=${PHOTO_DROP_TOKEN:-$(security find-generic-password -s photo-drop-token -w 2>/dev/null)}
+
+log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S')  $*" >> "$LOG"; }
+
+(( DRY == 0 )) && [[ -z "$TOKEN" ]] && { log "ERROR no photo-drop-token in the Keychain; run install.sh again"; exit 1; }
+# one run at a time (launchd can fire again while a big batch uploads)
+if ! mkdir "$LOCK" 2>/dev/null; then
+  # stale lock older than 30 min? take it over
+  if [[ -n $(find "$LOCK" -maxdepth 0 -mmin +30 2>/dev/null) ]]; then rmdir "$LOCK"; mkdir "$LOCK" || exit 0; else exit 0; fi
+fi
+trap 'rm -rf "$TMP"; rmdir "$LOCK" 2>/dev/null' EXIT
+TMP=$(mktemp -d /tmp/photo-drop.XXXXXX)
+setopt null_glob nocaseglob
+
+dim() { sips -g "$1" "$2" 2>/dev/null | awk -v k="$1:" '$1==k{print $2}'; }
+
+# the print folder on whichever external drive is plugged in
+MASTER_DIR=""
+for d in /Volumes/*/"Master Photo Files For Print"(N/) /Volumes/*/*/"Master Photo Files For Print"(N/); do MASTER_DIR="$d"; break; done
+[[ -z "$MASTER_DIR" ]] && log "NOTE Master Photo Files For Print not found under /Volumes (drive not plugged in?)"
+
+typeset -A SENT
+while IFS=$'\t' read -r lp ls lm lr; do SENT[$lp|$ls|$lm]=1; done < "$LEDGER"
+newcount=0
+
+queue=()   # entries: kind<TAB>mode<TAB>path   mode = move | keep
+[[ -d "$DUMP/Web" ]] && for f in "$DUMP/Web"/*.(jpg|jpeg|png|heic|tif|tiff)(N.); do queue+=("web	move	$f"); done
+[[ -d "$DUMP/Print" ]] && for f in "$DUMP/Print"/*.(jpg|jpeg|png|heic|tif|tiff)(N.); do queue+=("print	move	$f"); done
+[[ -n "$MASTER_DIR" ]] && for f in "$MASTER_DIR"/**/*.(jpg|jpeg|png|heic|tif|tiff)(N.); do
+  [[ "$f" == */.* ]] && continue   # skip ._ AppleDouble files and hidden folders
+  queue+=("print	keep	$f")
+done
+
+for entry in "${queue[@]}"; do
+  kind=${entry%%	*}; rest=${entry#*	}; mode=${rest%%	*}; f=${rest#*	}
+  [[ -f "$f" ]] || continue
+  fsize=$(stat -f %z "$f"); fmtime=$(stat -f %m "$f")
+  [[ $mode == keep && -n "${SENT[$f|$fsize|$fmtime]:-}" ]] && continue
+  # still being written?
+  (( $(date +%s) - fmtime < 30 )) && continue
+  newcount=$((newcount + 1))
+  if (( DRY )); then print -r -- "would send ($kind): $f"; continue; fi
+  folder=${${f:h}:t}
+  name=${f:t}
+  ext=${name:e:l}
+
+  # print master: the export itself, or a q95 JPEG of it for HEIC/TIFF
+  master="$f"
+  if [[ $ext == heic || $ext == tif || $ext == tiff ]]; then
+    master="$TMP/${name:r}.jpg"
+    sips -s format jpeg -s formatOptions 95 "$f" --out "$master" >/dev/null 2>&1 || { log "SKIP $folder/$name: could not convert"; continue; }
+  fi
+  mw=$(dim pixelWidth "$master"); mh=$(dim pixelHeight "$master")
+  [[ -z "$mw" || -z "$mh" ]] && { log "SKIP $folder/$name: not an image sips can read"; continue; }
+
+  # 2048px web preview
+  preview="$TMP/preview.jpg"
+  rm -f "$preview"
+  if (( mw > 2048 || mh > 2048 )) || [[ $ext != jpg && $ext != jpeg ]]; then
+    sips -s format jpeg -s formatOptions 85 -Z 2048 "$master" --out "$preview" >/dev/null 2>&1
+  else
+    cp "$master" "$preview"
+  fi
+  pw=$(dim pixelWidth "$preview"); ph=$(dim pixelHeight "$preview")
+
+  sha=$(shasum -a 256 "$master" | awk '{print $1}')
+  model=$(mdls -raw -name kMDItemAcquisitionModel "$f" 2>/dev/null); [[ $model == "(null)" ]] && model=""
+  taken=$(mdls -raw -name kMDItemContentCreationDate "$f" 2>/dev/null); [[ $taken == "(null)" ]] && taken=""
+  taken=${taken/ +0000/Z}; taken=${taken/ /T}
+
+  args=(-sS --max-time 600 -H "x-drop-token: $TOKEN"
+    -F "preview=@$preview;type=image/jpeg"
+    --form-string "folder=$kind" --form-string "filename=$name" --form-string "sha256=$sha"
+    --form-string "w=$pw" --form-string "h=$ph" --form-string "mw=$mw" --form-string "mh=$mh"
+    --form-string "camera_model=$model" --form-string "taken_at=$taken")
+  (( mw >= 2400 || mh >= 2400 )) && args+=(-F "master=@$master;type=image/jpeg")
+
+  resp=$(curl "${args[@]}" -w '\n%{http_code}' "$URL" 2>&1)
+  code=${resp##*$'\n'}; body=${resp%$'\n'*}
+  if [[ $code == 200 ]]; then
+    if [[ $mode == move ]]; then
+      dest="${f:h}/Sent to site/$(date +%Y-%m-%d)"
+      mkdir -p "$dest"
+      mv -n "$f" "$dest/"
+    else
+      # read-only source: remember it instead of moving it
+      print -r -- "$f	$fsize	$fmtime	${body//	/ }" >> "$LEDGER"
+    fi
+    if [[ $body == *duplicate* ]]; then log "DUPLICATE $folder/$name already on the site ($body)"; else log "SENT $folder/$name -> draft $body"; fi
+  else
+    log "FAILED $folder/$name (HTTP $code) ${body[1,200]}; will retry next run"
+  fi
+done
+(( DRY )) && print -r -- "$newcount new file(s) would be sent."
+(( DRY )) || { (( newcount )) && log "RUN done, $newcount file(s) looked at"; }

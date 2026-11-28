@@ -549,4 +549,7 @@ async function main() {
   console.log(`Wrote ${Object.keys(map).length} pages to ${OUT_DIR}${pruned ? ` (pruned ${pruned} stale)` : ''}`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+// Shared with generate-collection-pages.js (same head scripts and copy helpers).
+module.exports = { beacon, esc, clampDesc, priceLine };
+
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

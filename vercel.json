@@ -25,6 +25,8 @@
     { "source": "/print-success", "destination": "/index.html" },
     { "source": "/checkout", "destination": "/checkout.html" },
     { "source": "/print/:slug", "destination": "/print/:slug.html" },
+    { "source": "/collections", "destination": "/collections.html" },
+    { "source": "/collections/:slug", "destination": "/collections/:slug.html" },
 
     { "source": "/sets", "destination": "/index.html" },
     { "source": "/sets/:slug", "destination": "/index.html" },

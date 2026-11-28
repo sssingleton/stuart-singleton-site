@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.stuartsingleton.photo-drop</string>
+  <key>ProgramArguments</key>
+  <array><string>__HOME__/Library/Application Support/photo-drop/Photo Drop.app/Contents/MacOS/applet</string></array>
+  <key>WatchPaths</key>
+  <array>
+    <string>__HOME__/Downloads/AI Projects/Photo Dump/Web</string>
+    <string>__HOME__/Downloads/AI Projects/Photo Dump/Print</string>
+  </array>
+  <key>StartInterval</key><integer>300</integer>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardErrorPath</key><string>/tmp/photo-drop.err</string>
+  <key>StandardOutPath</key><string>/tmp/photo-drop.out</string>
+</dict>
+</plist>

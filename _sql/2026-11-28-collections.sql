@@ -1,0 +1,11 @@
+-- Applied 2026-11-28 (migration smart_collections). Topic collections built from smart tags.
+-- public.collections: slug, name, h1, seo_title, meta_description, intro, target_queries[],
+--   rule jsonb {series[], words[], colors[], tags[], places[], min_appeal, max}, pinned[], excluded[],
+--   photo_ids[] (computed members, best first), cover_photo_id, status draft|live, sort.
+-- RLS: anon reads status='live' only; admin all.
+-- refresh_collection(uuid) (service only) / admin_refresh_collection(uuid) (admin RPC) / refresh_all_collections().
+-- Membership: for_sale and not hidden, has smart tags, print_appeal >= min_appeal, and every non-empty rule list
+-- overlaps (series vs series, words vs subjects/setting/mood/light/composition/style/keywords, colors vs color_names,
+-- tags vs Stuart's tags, places vs place/region/country). Pinned always in, excluded always out.
+-- Cron "refresh-collections" at :41 every hour. 14 drafts seeded 2026-11-28 (all status draft).
+-- Static pages: generate-collection-pages.js (CI) writes /collections/<slug> for LIVE rows with >= 4 sellable photos.

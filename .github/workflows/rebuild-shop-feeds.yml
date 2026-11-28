@@ -1,6 +1,6 @@
 # Rebuilds everything that is generated from the photos table and publishes it:
 #   meta-catalog.csv / pinterest-catalog.csv / tiktok-catalog.csv (+ feed-img/)
-#   print/<slug>.html + prints.html, catalog.json, catalog-titles.json, sitemap.xml, robots.txt
+#   print/<slug>.html + prints.html, collections/<slug>.html + collections.html (live smart collections), catalog.json, catalog-titles.json, sitemap.xml, robots.txt
 # Meta, Pinterest and TikTok pull the CSVs from stuartsingleton.com on their own
 # schedule, so once this commits, Vercel deploys and the next fetch picks it up.
 #
@@ -42,6 +42,7 @@ jobs:
           node generate-feeds.js
           node generate-print-pages.js
           node generate-catalog.js
+          node generate-collection-pages.js
           node generate-sitemap.js
           after_rows=$(wc -l < meta-catalog.csv)
           after_pages=$(ls print/*.html | wc -l)
@@ -55,7 +56,9 @@ jobs:
 
       - name: Commit and push if anything real changed
         run: |
-          git add -A feed-img print prints.html meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json sitemap.xml robots.txt
+          git add -A feed-img print prints.html collections meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json sitemap.xml robots.txt
+          # the hub only exists while at least one collection is live; add (or remove) it either way
+          git add -A -- collections.html 2>/dev/null || true
           real=$(git diff --cached -I'"dateModified"' -I'<lastmod>' -I'"generatedAt"' --stat)
           if [ -z "$real" ]; then
             echo "No photo changes since the last build. Nothing to publish."
