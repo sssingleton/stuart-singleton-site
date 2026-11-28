@@ -23,7 +23,13 @@ master, same as the Bulk Upload. The same file twice is caught by its SHA-256 an
 - Edge function `photo-drop-intake` (snapshot in `_edge_fn_snapshots/`) saves the hidden photo + assets,
   logs `photo_drops`, then pokes `auto-title-photos` and `smart-tag-photos`.
 
-## Install / reinstall
+## On request (the default)
+Stuart says "I dropped photos" (or similar). Claude runs `zsh photo-drop.sh` once on the MacBook in a
+Remote Control session, then reports what landed in the Drop Inbox. No watcher needed. The first run stores
+the token: `security add-generic-password -a "$USER" -s photo-drop-token -w <token> -U`.
+
+## Optional automatic watcher
+
 ```
 cd tools/photo-drop && ./install.sh <drop token>
 ```

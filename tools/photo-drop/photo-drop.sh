@@ -13,14 +13,17 @@
 # Nothing is deleted, nothing goes public. Title, description, place and smart tags fill in on the
 # site within a few minutes; Stuart publishes from the Drop inbox in /mr.manager.
 #
-# Run by launchd (com.stuartsingleton.photo-drop) whenever Web/ or Print/ changes, plus every 5 min.
+# How it runs (Stuart's choice, 2026-11-28): ON REQUEST. Stuart tells Claude "I dropped photos";
+# Claude runs this once on the MacBook (Remote Control session):  zsh tools/photo-drop/photo-drop.sh
+# Token comes from $PHOTO_DROP_TOKEN or the Keychain (service photo-drop-token).
+# Optional: install.sh sets up a launchd watcher that runs it automatically instead.
 
 set -u
 DUMP="$HOME/Downloads/AI Projects/Photo Dump"
 URL="https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/photo-drop-intake"
 LOG="$DUMP/_drop-log.txt"
 LOCK="/tmp/photo-drop.lock"
-TOKEN=$(security find-generic-password -s photo-drop-token -w 2>/dev/null)
+TOKEN=${PHOTO_DROP_TOKEN:-$(security find-generic-password -s photo-drop-token -w 2>/dev/null)}
 
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S')  $*" >> "$LOG"; }
 
