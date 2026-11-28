@@ -10,6 +10,13 @@
 //   camera_model (EXIF model string), taken_at (ISO)
 //   match_only '1'  name-matching pass: never creates a photo. If the file matches a site photo
 //                   (same bytes or perceptual hash), store its filename/capture time on that photo.
+//   master_only '1' attach the master to an EXISTING photo, never create one. Target: attach_to
+//                   (photo id) if given, else match_photo_file(filename, taken_at), else perceptual
+//                   hash of the preview. Returns { attached: id } or { attached: null, reason }.
+// Duplicate rule (Stuart 2026-11-28): before creating a photo, (1) same bytes, (2) same filename + capture
+// day, (3) perceptual hash within 5 bits = the same photo: never create one, attach the master to the
+// existing photo if it's bigger. A weaker hint (same name, unknown date; or hash within 10 bits) creates
+// the photo but logs it 'possible_duplicate', which auto-publish skips and the Drop Inbox flags.
 // Returns { id } for a new draft, or { duplicate: <photo id> } if the same file (SHA-256) or a near
 // copy (perceptual hash within 5 bits) is already on the site; near copies also say whether that
 // photo already has a print master, so Claude can list high-res swaps for Stuart.
@@ -71,6 +78,75 @@ async function nameIt(id: number, filename: string, takenAt: string | null) {
   if (takenAt) await admin.from('photos').update({ captured_at: takenAt }).eq('id', id).is('captured_at', null);
 }
 
+// master_only: put a print master on a photo that's already on the site. Never inserts a photo.
+async function attachMaster(form: FormData, preview: File, master: FormDataEntryValue | null, filename: string,
+  takenAt: string | null, sha: string | null, w: number | null, h: number | null, mw: number | null, mh: number | null) {
+  if (!(master instanceof File)) return json({ attached: null, reason: 'master file missing' }, 400);
+  if (Math.max(mw || 0, mh || 0) < MASTER_MIN_EDGE) return json({ attached: null, reason: 'master under ' + MASTER_MIN_EDGE + 'px' });
+  if (sha) {
+    const d = await admin.from('photo_assets').select('photo_id').eq('sha256', sha).eq('variant', 'print-master').limit(1).maybeSingle();
+    if (d.data) return json({ attached: d.data.photo_id, already: true });
+  }
+  let target: number | null = +String(form.get('attach_to') || 0) || null;
+  let how = 'attach_to';
+  if (target) {
+    const p = await admin.from('photos').select('id').eq('id', target).maybeSingle();
+    if (!p.data) return json({ attached: null, reason: 'attach_to photo not found' });
+  } else {
+    const m = await admin.rpc('match_photo_file', { fname: filename, shot: takenAt });
+    const rows = (m.data || []) as any[];
+    const sure = rows.filter((r) => r.exact_day);
+    if (sure.length === 1) { target = sure[0].id; how = 'filename+date'; }
+    else if (sure.length > 1) return json({ attached: null, reason: 'several photos share this filename and date', candidates: sure.map((r) => r.id) });
+  }
+  if (!target) {
+    // fall back to the perceptual hash of the preview (temp upload, removed straight after)
+    const tmp = 'tmp/master_match_' + stamp() + '.jpg';
+    const up = await admin.storage.from('photos').upload(tmp, preview, { contentType: 'image/jpeg', upsert: false });
+    if (!up.error) {
+      const ph = await dhash(admin.storage.from('photos').getPublicUrl(tmp).data.publicUrl);
+      await admin.storage.from('photos').remove([tmp]);
+      if (ph) {
+        const all = await admin.from('photos').select('id,phash,img_w,img_h').not('phash', 'is', null);
+        const aspect = w && h ? w / h : null;
+        let best: { id: number; d: number } | null = null;
+        for (const r of all.data || []) {
+          if (aspect && r.img_w && r.img_h && Math.abs(r.img_w / r.img_h - aspect) > 0.03) continue;
+          const d = hamming(ph, String(r.phash));
+          if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
+        }
+        if (best) { target = best.id; how = 'phash ' + best.d; }
+      }
+    }
+  }
+  if (!target) return json({ attached: null, reason: 'no matching photo on the site' });
+
+  const r = await putMaster(target, master, mw, mh, sha, false);
+  if (r.error) return json({ error: r.error }, 500);
+  await nameIt(target, filename, takenAt);
+  return json({ attached: target, how, long_edge: Math.max(mw || 0, mh || 0) });
+}
+
+// Store a print master on an existing photo and make it the print default. onlyIfBetter: skip when
+// the photo already has a master at least this big. Returns { attached } or { kept } or { error }.
+async function putMaster(target: number, master: File, mw: number | null, mh: number | null, sha: string | null, onlyIfBetter: boolean): Promise<{ attached?: boolean; kept?: string; error?: string }> {
+  const edge = Math.max(mw || 0, mh || 0);
+  if (edge < MASTER_MIN_EDGE) return { kept: 'too small' };
+  if (onlyIfBetter) {
+    const cur = await admin.from('photo_assets').select('width,height').eq('photo_id', target).eq('variant', 'print-master');
+    const best = Math.max(0, ...((cur.data || []) as any[]).map((a) => Math.max(a.width || 0, a.height || 0)));
+    if (best >= edge) return { kept: 'existing master ' + best + 'px' };
+  }
+  const ext = (/\.([a-z0-9]{2,5})$/i.exec(master.name)?.[1] || 'jpg').toLowerCase();
+  const mpath = target + '/master_' + Date.now() + '.' + ext;
+  const mu = await admin.storage.from(MASTERS).upload(mpath, master, { contentType: master.type || 'image/jpeg', upsert: false });
+  if (mu.error) return { error: 'original upload: ' + mu.error.message };
+  await admin.from('photo_assets').update({ is_print_default: false }).eq('photo_id', target).eq('is_print_default', true);
+  const ar = await admin.from('photo_assets').insert({ photo_id: target, variant: 'print-master', bucket: MASTERS, path: mpath, width: mw, height: mh, bytes: master.size, is_display_default: false, is_print_default: true, sha256: sha });
+  if (ar.error) return { error: 'save version: ' + ar.error.message };
+  return { attached: true };
+}
+
 async function poke(fn: string, tokenName: string, id: number) {
   const t = await admin.from('app_job_tokens').select('token').eq('name', tokenName).maybeSingle();
   if (!t.data) return;
@@ -98,6 +174,8 @@ Deno.serve(async (req) => {
   const takenRaw = String(form.get('taken_at') || '');
   const takenAt = takenRaw && !isNaN(Date.parse(takenRaw)) ? new Date(takenRaw).toISOString() : null;
   const matchOnly = String(form.get('match_only') || '') === '1';
+  const masterOnly = String(form.get('master_only') || '') === '1';
+  if (masterOnly) return attachMaster(form, preview, master, filename, takenAt, sha, w, h, mw, mh);
 
   // duplicate? (same bytes already on the site, as print master or web image)
   if (sha) {
@@ -108,6 +186,22 @@ Deno.serve(async (req) => {
       await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: d.data.photo_id });
       return json({ duplicate: d.data.photo_id });
     }
+  }
+
+  // same filename + same capture day as a photo already on the site = the same photo. Never create
+  // another one: give the existing photo this master if it's bigger, and log the drop as a duplicate.
+  let possible: number | null = null; // weaker match: create, but leave hidden for Stuart to check
+  if (!matchOnly) {
+    const fm = await admin.rpc('match_photo_file', { fname: filename, shot: takenAt });
+    const rows = (fm.data || []) as any[];
+    const sure = rows.filter((r) => r.exact_day);
+    if (sure.length === 1) {
+      const got = master instanceof File ? await putMaster(sure[0].id, master, mw, mh, sha, true) : { kept: 'no master sent' };
+      await nameIt(sure[0].id, filename, takenAt);
+      await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: sure[0].id });
+      return json({ duplicate: sure[0].id, by: 'filename+date', master: got });
+    }
+    if (rows.length) possible = rows[0].id; // same name but date unknown or several candidates
   }
 
   const cam = cameraFrom(cameraModel);
@@ -127,6 +221,7 @@ Deno.serve(async (req) => {
       if (aspect && r.img_w && r.img_h && Math.abs(r.img_w / r.img_h - aspect) > 0.03) continue; // different shape, different frame
       const d = hamming(ph, String(r.phash));
       if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
+      if (d <= NEAR_DUP * 2 && !possible) possible = r.id;
     }
     if (matchOnly) {
       await admin.storage.from(bucket).remove([path]);
@@ -139,9 +234,10 @@ Deno.serve(async (req) => {
       await admin.storage.from(bucket).remove([path]);
       const m = await admin.from('photo_assets').select('id').eq('photo_id', best.id).eq('variant', 'print-master').limit(1);
       const hasMaster = !!(m.data && m.data.length);
+      const got = master instanceof File ? await putMaster(best.id, master, mw, mh, sha, true) : { kept: 'no master sent' };
       await nameIt(best.id, filename, takenAt);
       await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: best.id });
-      return json({ duplicate: best.id, near: true, distance: best.d, existing_has_master: hasMaster, this_long_edge: Math.max(mw || 0, mh || 0) });
+      return json({ duplicate: best.id, near: true, distance: best.d, existing_had_master: hasMaster, master: got, this_long_edge: Math.max(mw || 0, mh || 0) });
     }
   }
 
@@ -168,9 +264,11 @@ Deno.serve(async (req) => {
   const ar = await admin.from('photo_assets').insert(assets);
   if (ar.error) return json({ error: 'save versions: ' + ar.error.message, id }, 500);
   if (takenAt) await admin.from('photo_geo').upsert({ photo_id: id, taken_at: takenAt, source: 'drop-exif' }, { onConflict: 'photo_id' });
-  await admin.from('photo_drops').insert({ photo_id: id, filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt });
+  // possible duplicate: stays hidden (publish_titled_drops only publishes status 'review'); Drop Inbox asks Stuart
+  await admin.from('photo_drops').insert({ photo_id: id, filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt,
+    ...(possible ? { status: 'possible_duplicate', duplicate_of: possible } : {}) });
 
   await poke('auto-title-photos', 'auto-title', id);
   await poke('smart-tag-photos', 'smart-tag', id);
-  return json({ id, hidden: true, master: assets.length > 1 });
+  return json({ id, hidden: true, master: assets.length > 1, ...(possible ? { possible_duplicate_of: possible } : {}) });
 });
