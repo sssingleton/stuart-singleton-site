@@ -7,13 +7,16 @@ Drop or export a photo into one of these folders on the MacBook and it shows up 
 |---|---|
 | `~/Downloads/AI Projects/Photo Dump/Web/` | hidden draft |
 | `~/Downloads/AI Projects/Photo Dump/Print/` | hidden draft, marked for sale (print sizes still follow resolution) |
+| `Master Photo Files For Print/` on the Toshiba external drive (found under `/Volumes`) | hidden draft, marked for sale. **Read-only**: files are never moved; what's been sent is tracked in `~/Library/Application Support/photo-drop/sent.tsv` |
 
 Then open `/mr.manager` → **Drop Inbox** and press Publish (or "Publish all titled").
 Nothing goes public on its own.
 
 Sent files move to `<folder>/Sent to site/<date>/`. Every send, duplicate and failure is a line in
 `Photo Dump/_drop-log.txt`. Exports over 2400px on the long edge also go up as the private print
-master, same as the Bulk Upload. The same file twice is caught by its SHA-256 and skipped.
+master, same as the Bulk Upload. The same file twice is caught by its SHA-256, and a re-export of a photo already on the site is caught by its
+perceptual hash; both are logged as DUPLICATE with the matching photo id (and whether it has a print master yet).
+`zsh photo-drop.sh --dry-run` lists what would go without sending anything.
 
 ## Pieces
 - `photo-drop.sh` makes the 2048px preview with `sips`, reads camera + date from Spotlight, and posts to the

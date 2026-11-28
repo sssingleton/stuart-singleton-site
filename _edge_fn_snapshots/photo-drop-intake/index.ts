@@ -8,7 +8,9 @@
 //   folder    'web' | 'print'   which Photo Dump folder it came from ('print' = mark for sale)
 //   filename, sha256 (of master if sent, else of preview), w, h (preview), mw, mh (master),
 //   camera_model (EXIF model string), taken_at (ISO)
-// Returns { id } for a new draft, or { duplicate: <photo id> } if the same file is already on the site.
+// Returns { id } for a new draft, or { duplicate: <photo id> } if the same file (SHA-256) or a near
+// copy (perceptual hash within 5 bits) is already on the site; near copies also say whether that
+// photo already has a print master, so Claude can list high-res swaps for Stuart.
 //
 // After saving it pokes auto-title-photos and smart-tag-photos for the new id, so title,
 // description, place and smart tags fill in within a minute or two. Nothing goes public:
@@ -22,6 +24,12 @@ const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
 const MASTERS = 'photos-masters';
 const MASTER_MIN_EDGE = 2400; // same line the Bulk Upload uses
+const NEAR_DUP = 5;           // dHash bits (out of 64) for "same photo"
+function hamming(a: string, b: string) {
+  let d = 0;
+  for (let i = 0; i < 16; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { d += x & 1; x >>= 1; } }
+  return d;
+}
 
 function cameraFrom(model: string): string {
   const m = model.toLowerCase();
@@ -96,9 +104,29 @@ Deno.serve(async (req) => {
   if (up.error) return json({ error: 'preview upload: ' + up.error.message }, 500);
   const src = admin.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 
+  // near duplicate of a photo already on the site (re-export or resize of the same frame)? Skip it, say which.
+  const ph = await dhash(src);
+  if (ph) {
+    const all = await admin.from('photos').select('id,phash,img_w,img_h').not('phash', 'is', null);
+    const aspect = w && h ? w / h : null;
+    let best: { id: number; d: number } | null = null;
+    for (const r of all.data || []) {
+      if (aspect && r.img_w && r.img_h && Math.abs(r.img_w / r.img_h - aspect) > 0.03) continue; // different shape, different frame
+      const d = hamming(ph, String(r.phash));
+      if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
+    }
+    if (best) {
+      await admin.storage.from(bucket).remove([path]);
+      const m = await admin.from('photo_assets').select('id').eq('photo_id', best.id).eq('variant', 'print-master').limit(1);
+      const hasMaster = !!(m.data && m.data.length);
+      await admin.from('photo_drops').insert({ filename, folder, sha256: sha, camera_model: cameraModel, taken_at: takenAt, status: 'duplicate', duplicate_of: best.id });
+      return json({ duplicate: best.id, near: true, distance: best.d, existing_has_master: hasMaster, this_long_edge: Math.max(mw || 0, mh || 0) });
+    }
+  }
+
   const span = w && h ? (h > w ? 'tall' : w / h >= 2 ? 'span-2' : '') : '';
   const ins = await admin.from('photos').insert({
-    src, tags: null, span, camera: cam, for_sale: folder === 'print', hidden: true, img_w: w, img_h: h, phash: await dhash(src),
+    src, tags: null, span, camera: cam, for_sale: folder === 'print', hidden: true, img_w: w, img_h: h, phash: ph,
   }).select('id').single();
   if (ins.error) return json({ error: 'save photo: ' + ins.error.message }, 500);
   const id = ins.data.id as number;
