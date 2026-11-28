@@ -233,7 +233,10 @@ function beacon(photoId) {
 function pageHTML(item) {
   const fullTitle = serpTitle(item.title);
   const canonical = item.printPage;
-  const spaTarget = item.pPage;
+  // src=page tells vercel.json not to send Pinterest's crawler back to this page: the
+  // /p -> /api/pin redirect is only for old pin links, so the buy button must reach the
+  // real shop for every visitor, crawler included.
+  const spaTarget = item.pPage + '&src=page';
   // Description: factual, no em dashes, includes price-from when known.
   // Uses item.sentence (properly cased) NOT item.description (image alt text) —
   // Google prints this verbatim in the SERP, so it has to read like a sentence.
