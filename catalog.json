@@ -11,7 +11,7 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "All-in pricing with free shipping to most countries. Unframed prints $29 to $115. Framed prints $119 to $245. Canvas $89 to $219, float framed canvas $139 to $319. Posters (170gsm satin) $35 to $45. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-11-28T20:45:29.204Z",
+  "generatedAt": "2026-11-29T07:38:07.836Z",
   "count": 389,
   "products": [
     {
@@ -44254,17 +44254,23 @@
       ]
     },
     {
-      "id": 192,
-      "title": "Abingdon at Night, Virginia",
-      "description": "A lit building facade at night in Abingdon, Virginia, in black and white. Small town night photography",
-      "url": "https://stuartsingleton.com/p?id=192",
-      "printPage": "https://stuartsingleton.com/print/abingdon-192",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836498790.JPG?width=1200&quality=80&resize=contain",
+      "id": 179,
+      "title": "Palm Reflections in Hotel Windows, San Juan",
+      "description": "Palm trees reflected in a grid of hotel windows in San Juan, in black and white. Architecture photography",
+      "url": "https://stuartsingleton.com/p?id=179",
+      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-179",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835940660.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "abingdon",
+        "architecture",
         "black & white",
-        "indoor",
-        "travel"
+        "city",
+        "hotel",
+        "night",
+        "outdoor",
+        "travel",
+        "puerto rico",
+        "san juan",
+        "reflection"
       ],
       "camera": "nomo",
       "aspectRatio": "4032:2688",
@@ -44636,147 +44642,17 @@
       ]
     },
     {
-      "id": 178,
-      "title": "Window Grid and Palms, San Juan",
-      "description": "Palms reflected in tall hotel windows in San Juan, in black and white. Minimal architecture photography",
-      "url": "https://stuartsingleton.com/p?id=178",
-      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-178",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835914027.JPG?width=1200&quality=80&resize=contain",
+      "id": 192,
+      "title": "Abingdon at Night, Virginia",
+      "description": "A lit building facade at night in Abingdon, Virginia, in black and white. Small town night photography",
+      "url": "https://stuartsingleton.com/p?id=192",
+      "printPage": "https://stuartsingleton.com/print/abingdon-192",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836498790.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "architecture",
+        "abingdon",
         "black & white",
-        "city",
-        "hotel",
-        "night",
-        "outdoor",
-        "travel",
-        "puerto rico",
-        "san juan",
-        "reflection"
-      ],
-      "camera": "nomo",
-      "aspectRatio": "2688:4032",
-      "aspectRatioDecimal": 1.5,
-      "pixelWidth": 2688,
-      "pixelHeight": 4032,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 29,
-        "max": 219
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 29
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 35
-        },
-        {
-          "sku": "GLOBAL-FAP-8X12",
-          "label": "8x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 45
-        },
-        {
-          "sku": "GLOBAL-CFPM-MOTH-8X12",
-          "label": "8x12in Framed",
-          "framed": true,
-          "material": "framed",
-          "priceUSD": 119
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 89
-        },
-        {
-          "sku": "GLOBAL-CAN-12X18",
-          "label": "12x18in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 119
-        },
-        {
-          "sku": "GLOBAL-CAN-16X24",
-          "label": "16x24in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 149
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 139
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-12X18",
-          "label": "12x18in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 179
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-16X24",
-          "label": "16x24in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 219
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 35
-        },
-        {
-          "sku": "GLOBAL-BLP-12X18",
-          "label": "12x18in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 39
-        },
-        {
-          "sku": "GLOBAL-BLP-16X24",
-          "label": "16x24in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 45
-        }
-      ]
-    },
-    {
-      "id": 179,
-      "title": "Palm Reflections in Hotel Windows, San Juan",
-      "description": "Palm trees reflected in a grid of hotel windows in San Juan, in black and white. Architecture photography",
-      "url": "https://stuartsingleton.com/p?id=179",
-      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-179",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835940660.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "architecture",
-        "black & white",
-        "city",
-        "hotel",
-        "night",
-        "outdoor",
-        "travel",
-        "puerto rico",
-        "san juan",
-        "reflection"
+        "indoor",
+        "travel"
       ],
       "camera": "nomo",
       "aspectRatio": "4032:2688",
@@ -44884,12 +44760,12 @@
       ]
     },
     {
-      "id": 180,
-      "title": "Hotel at Night With Palms, San Juan",
-      "description": "A hotel glowing under clouds and palms at night in San Juan, in black and white. Puerto Rico night photography",
-      "url": "https://stuartsingleton.com/p?id=180",
-      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-180",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835959539.JPG?width=1200&quality=80&resize=contain",
+      "id": 178,
+      "title": "Window Grid and Palms, San Juan",
+      "description": "Palms reflected in tall hotel windows in San Juan, in black and white. Minimal architecture photography",
+      "url": "https://stuartsingleton.com/p?id=178",
+      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-178",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835914027.JPG?width=1200&quality=80&resize=contain",
       "tags": [
         "architecture",
         "black & white",
@@ -44899,7 +44775,8 @@
         "outdoor",
         "travel",
         "puerto rico",
-        "san juan"
+        "san juan",
+        "reflection"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -47373,6 +47250,129 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 29
+        }
+      ]
+    },
+    {
+      "id": 180,
+      "title": "Hotel at Night With Palms, San Juan",
+      "description": "A hotel glowing under clouds and palms at night in San Juan, in black and white. Puerto Rico night photography",
+      "url": "https://stuartsingleton.com/p?id=180",
+      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-180",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835959539.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "black & white",
+        "city",
+        "hotel",
+        "night",
+        "outdoor",
+        "travel",
+        "puerto rico",
+        "san juan"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 29,
+        "max": 219
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 29
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 35
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 45
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 119
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 89
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 119
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 149
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 139
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 179
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 219
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 35
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 39
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 45
         }
       ]
     },
