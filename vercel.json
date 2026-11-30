@@ -44,6 +44,8 @@
     { "source": "/shop/:tab(profiles|presets|downloads)", "destination": "/index.html" },
     { "source": "/shop/:tab(profiles|presets)/:slug", "destination": "/index.html" },
 
+    { "source": "/photos", "has": [{ "type": "query", "key": "photo", "value": "(?<pid>\\d+)" }, { "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Slack-ImgProxy|Discordbot|WhatsApp|LinkedInBot|Pinterest|TelegramBot|SkypeUriPreview|redditbot|Embedly|Iframely|vkShare).*" }], "destination": "/api/og?photo=:pid" },
+    { "source": "/photos", "has": [{ "type": "query", "key": "set", "value": "(?<sid>[A-Za-z0-9-]+)" }, { "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Slack-ImgProxy|Discordbot|WhatsApp|LinkedInBot|Pinterest|TelegramBot|SkypeUriPreview|redditbot|Embedly|Iframely|vkShare).*" }], "destination": "/api/og?set=:sid" },
     { "source": "/photos", "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Slack-ImgProxy|Discordbot|WhatsApp|LinkedInBot|Pinterest|TelegramBot|SkypeUriPreview|redditbot|Embedly|Iframely|vkShare).*" }], "destination": "/og/photos.html" },
     { "source": "/photos", "destination": "/index.html" },
 
