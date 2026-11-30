@@ -74,6 +74,8 @@
     { "source": "/g/:slug*", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" } ] },
     { "source": "/conversations", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/conversations/:path*", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+    { "source": "/3d", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+    { "source": "/3d/:path*", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/g/:slug*", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, noimageindex" },
       { "key": "Referrer-Policy", "value": "no-referrer" },
