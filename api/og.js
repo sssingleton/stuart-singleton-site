@@ -11,7 +11,6 @@ const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 const SITE = 'https://stuartsingleton.com';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const titleCase = t => String(t).replace(/\b([a-z])/g, (m, c) => c.toUpperCase());
 
 function ogImage(src) {
   const marker = '/storage/v1/object/public/';
@@ -39,7 +38,7 @@ function page({ title, desc, image, alt, url }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} | Stuart Singleton</title>
+<title>${esc(title)}</title>
 <link rel="canonical" href="${esc(url)}">
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website">
@@ -69,7 +68,7 @@ export default async function handler(req) {
     if (id) {
       const p = await photo(id);
       if (p) {
-        const t = p.title ? titleCase(p.title) : 'Photo';
+        const t = p.title ? String(p.title) : 'Photo';
         card = {
           title: t + ' — Stuart Singleton',
           desc: p.description ? String(p.description).replace(/\.?\s*$/, '.') + ' Photo by Stuart Singleton.' : 'A photo from the Stuart Singleton gallery. Order it as a fine art print.',
