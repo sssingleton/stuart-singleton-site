@@ -58,6 +58,7 @@
     { "source": "/mr.manager/galleries", "destination": "/gallery-admin.html" },
     { "source": "/mr.manager", "destination": "/index.html" },
 
+    { "source": "/g/:slug", "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Slack-ImgProxy|Discordbot|WhatsApp|LinkedInBot|Pinterest|TelegramBot|SkypeUriPreview|redditbot|Embedly|Iframely|vkShare).*" }], "destination": "/og/client-gallery.html" },
     { "source": "/g/:slug", "destination": "/g.html" }
   ],
   "headers": [
