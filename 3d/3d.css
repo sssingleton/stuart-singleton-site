@@ -22,6 +22,7 @@ nav.top ul a{text-decoration:none}
 nav.top ul a[aria-current]{border-bottom:1px solid currentColor}
 .ig{justify-self:end;font-size:13px;text-decoration:none}
 .mast{padding-block:64px 0;text-align:center}
+.mast .note{font-size:13px;color:var(--muted);margin:14px 0 0}
 .mast h1{margin:0;font-weight:800;font-size:min(13vw,150px);letter-spacing:-.075em;line-height:.8;text-transform:uppercase}
 .blurb{max-width:32rem;margin:30px auto 0;text-transform:uppercase;font-size:11px;line-height:1.5;font-weight:500}
 .where{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
@@ -60,11 +61,13 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);margin-top:48px;d
 .info .dek{font-size:clamp(18px,1.7vw,21px);line-height:1.38;letter-spacing:-.015em;font-weight:500;margin:20px 0 0}
 .dl{margin-top:28px}
 .dl h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
-.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .btn{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:10px 14px;border:1px solid var(--ink);border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;background:var(--ink);color:var(--paper)}
 .btn small{font-weight:500;font-size:11px;opacity:.75}
 .btn.off{background:transparent;color:var(--muted);border-style:dashed;border-color:var(--rule);cursor:default}
 .free{font-size:12px;color:var(--muted);margin:10px 0 0}
+.soon{border:1px dashed var(--rule);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:15px}
+.sub{margin:40px 0 0;font-size:13px;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--rule)}
 .shop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;text-decoration:none;font-size:15px}
 .shop b{font-family:var(--serif);font-weight:400;font-size:22px}
 .shop.off{border-style:dashed;color:var(--muted)}
