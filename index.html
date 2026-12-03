@@ -6204,6 +6204,10 @@ function showAdminPanel() {
 // Reads: admin-gated RPCs on Supabase (site_events + print_orders) and the
 // `vercel-analytics` edge fn (proxy for Vercel Web Analytics). Writes: none.
 var _anDays = 30, _anLiveTimer = null;
+// Coming back to the tab refreshes the live list right away instead of waiting for the next tick.
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && _anLiveTimer && document.getElementById('an-livelist')) loadAnalyticsLive();
+});
 function setAnalyticsRange(days) {
   _anDays = days;
   document.querySelectorAll('#an-range .dash-filter-btn').forEach(function (b) { b.classList.toggle('active', +b.dataset.days === days); });
@@ -6340,8 +6344,9 @@ async function loadAnalytics() {
   if (_anLiveTimer) clearInterval(_anLiveTimer);
   _anLiveTimer = setInterval(function () {
     if (!document.getElementById('an-livelist') || !document.getElementById('admin-overlay').classList.contains('active')) { clearInterval(_anLiveTimer); _anLiveTimer = null; return; }
+    if (document.hidden) return; // tab in the background: skip, so an open tab doesn't hit the database all day
     loadAnalyticsLive();
-  }, 30000);
+  }, 60000);
   loadVercelAnalytics(days);
   loadAffiliate(days);
 }
