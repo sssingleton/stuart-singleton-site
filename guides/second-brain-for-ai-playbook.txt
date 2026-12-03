@@ -1,6 +1,6 @@
 SECOND BRAIN FOR AI PLAYBOOK
 From the free guide at https://stuartsingleton.com/guides/second-brain-for-ai
-Written by Stuart Singleton, Nashville. Free to use and share.
+Free to use and share.
 
 HOW TO USE THIS FILE
 1. Download the starter vault from the guide and open it in Obsidian.
