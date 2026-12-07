@@ -1488,7 +1488,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .admin-span-active { border-color: #fff !important; color: #fff !important; }
   .admin-photo-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #111; }
   .admin-photo-thumb { width: 40px; height: 40px; object-fit: cover; background: #111; flex-shrink: 0; }
-  .admin-photo-info { flex: 1; font-size: 9px; color: #444; letter-spacing: .08em; line-height: 1.6; overflow: hidden; }
+  .admin-photo-info { flex: 1 1 150px; min-width: 150px; font-size: 9px; color: #444; letter-spacing: .08em; line-height: 1.6; overflow: hidden; }
+  /* With the MCP License button the row no longer fits in narrow panels: let the buttons wrap instead of squeezing out the photo info. */
+  .admin-photo-row { flex-wrap: wrap; row-gap: 6px; }
   .admin-photo-info span { color: #666; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .admin-delete-btn { font-family: var(--mono); font-size: 9px; color: #333; background: none; border: none; cursor: none; letter-spacing: .1em; text-transform: uppercase; transition: color .2s; flex-shrink: 0; }
   .admin-delete-btn:hover { color: #c44; }
@@ -1667,6 +1669,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .dash-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
   .dash-badge{font-family:var(--mono);font-size:7px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border:1px solid #2a2a2a;color:#555}
   .dash-badge.warn{border-color:#633;color:#c66}
+  .mcp-tiers{margin:0 0 10px;padding:8px 10px;border:1px solid #1e1e1e;border-radius:4px;font-size:9px;color:#666}
+  .mcp-tiers:empty{display:none}
+  .mcp-tiers-title{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:6px}
+  .mcp-tiers-title span{color:#444;text-transform:none;letter-spacing:0;margin-left:6px}
+  .mcp-tier-row{display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid #161616}
+  .mcp-tier-label{width:70px;color:#aaa}.mcp-tier-sum{flex:1;color:#555}
+  .mcp-tier-price input{width:64px;background:#0d0d0d;border:1px solid #2a2a2a;color:#ddd;font-size:10px;padding:2px 4px;margin-left:2px}
+  .mcp-tiers-note{color:#555;font-size:9px}
   .dash-badge.ok{border-color:#363;color:#6a6}
   .dash-badge.info{border-color:#335;color:#88a}
   .music-tabs { display:flex; gap:0; margin-bottom:32px; border-bottom:1px solid #e4e0db; }
@@ -4576,7 +4586,39 @@ async function downscaleImage(url, maxEdge, quality) {
 
 var adminDragSrc = null;
 var adminPhotoFilter = 'all';
+// MCP license tiers (single use / standard / extended). Prices stay blank until Stuart types one;
+// the licensing checkout refuses a tier with no price.
+async function loadMcpTiers() {
+  var box = document.getElementById("mcp-tiers");
+  if (!box || box._loaded) return;
+  box._loaded = true;
+  var r = await sb.from("license_tiers").select("tier,label,summary,price_cents,active,sort").order("sort");
+  if (r.error) { box.innerHTML = "<div class=\"mcp-tiers-note\">License tiers table not set up yet.</div>"; return; }
+  var h = "<div class=\"mcp-tiers-title\">MCP license prices <span>blank = not for sale yet</span></div>";
+  (r.data || []).forEach(function (t) {
+    var v = t.price_cents == null ? "" : (t.price_cents / 100).toFixed(2).replace(/\.00$/, "");
+    h += "<div class=\"mcp-tier-row\"><span class=\"mcp-tier-label\">" + t.label + "</span>" +
+         "<span class=\"mcp-tier-sum\">" + (t.summary || "") + "</span>" +
+         "<span class=\"mcp-tier-price\">$<input type=\"number\" min=\"1\" step=\"1\" placeholder=\"not set\" data-tier=\"" + t.tier + "\" value=\"" + v + "\"></span></div>";
+  });
+  h += "<button class=\"admin-btn\" id=\"mcp-tiers-save\">Save prices</button> <span id=\"mcp-tiers-msg\" class=\"mcp-tiers-note\"></span>";
+  box.innerHTML = h;
+  document.getElementById("mcp-tiers-save").onclick = async function () {
+    var msg = document.getElementById("mcp-tiers-msg");
+    var inputs = box.querySelectorAll("input[data-tier]");
+    for (var i = 0; i < inputs.length; i++) {
+      var raw = inputs[i].value.trim();
+      var cents = raw === "" ? null : Math.round(Number(raw) * 100);
+      if (cents !== null && !(cents > 0)) { msg.textContent = "Prices must be above $0, or blank."; return; }
+      var u = await sb.from("license_tiers").update({ price_cents: cents, updated_at: new Date().toISOString() }).eq("tier", inputs[i].dataset.tier);
+      if (u.error) { msg.textContent = "Could not save " + inputs[i].dataset.tier; return; }
+    }
+    msg.textContent = "Saved.";
+  };
+}
+
 async function loadAdminPhotos() {
+  loadMcpTiers();
   var list = document.getElementById("admin-photo-list");
   var count = document.getElementById("photo-count");
   if (!list) return;
@@ -4587,6 +4629,10 @@ async function loadAdminPhotos() {
     var phRes = await sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false});
     if (phRes.error) throw phRes.error;
     var asRes = await sb.from("photo_assets").select("photo_id,variant,width,height,bytes");
+    // People counts from the smart tags, so the Agent library toggle can warn (no model releases).
+    var pplRes = await sb.from("photo_smart_tags").select("photo_id,people_count");
+    var peopleByPhoto = {};
+    (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){ peopleByPhoto[r.photo_id] = r.people_count || 0; });
     var assetsByPhoto = {};
     (asRes && asRes.data ? asRes.data : []).forEach(function(a){
       (assetsByPhoto[a.photo_id] = assetsByPhoto[a.photo_id] || []).push(a);
@@ -4618,6 +4664,7 @@ async function loadAdminPhotos() {
       var a = p._assets;
       if (adminPhotoFilter === 'forsale') return !!p.for_sale;
       if (adminPhotoFilter === 'nomaster') return !a.hasMaster;
+      if (adminPhotoFilter === 'agent') return !!p.agent_library;
       if (adminPhotoFilter === 'lowres') return !a.printReady; // genuinely can't print any size
       return true; // 'all'
     });
@@ -4643,6 +4690,8 @@ async function loadAdminPhotos() {
       if (a.hasMaster && !a.hasBordered) badges += "<span class=\"dash-badge info\">no bordered</span>";
       if (p.for_sale) badges += "<span class=\"dash-badge ok\">for sale</span>";
       if (isHid) badges += "<span class=\"dash-badge\">hidden</span>";
+      if (p.agent_library) badges += "<span class=\"dash-badge ok\" title=\"Listed in the MCP photo licensing tool (separate from print sales)\">MCP license</span>";
+      if (p.agent_library && peopleByPhoto[pid] > 0) badges += "<span class=\"dash-badge warn\">people in photo</span>";
       html += "<div class=\"admin-photo-row\" data-id=\"" + pid + "\" data-span=\"" + pspan + "\" data-hidden=\"" + isHid + "\" draggable=\"true\">";
       html += "<span class=\"admin-drag-handle\">&#8942;</span>";
       html += "<img class=\"admin-photo-thumb" + (isHid ? " admin-thumb-hidden" : "") + "\" src=\"" + thumbURL(p.src||"", 120, 60) + "\" onerror=\"this.onerror=null;this.src='" + (p.src||"") + "';this.style.background='#222'\">";
@@ -4655,6 +4704,9 @@ async function loadAdminPhotos() {
       html += "<button class=\"admin-hide-btn" + (isHid ? " is-hidden" : "") + "\" data-action=\"hide\" data-id=\"" + pid + "\" data-hidden=\"" + isHid + "\">" + (isHid ? "show" : "hide") + "</button>";
       var isForSale = !!p.for_sale;
       html += "<button class=\"admin-edit-btn" + (isForSale ? " admin-span-active" : "") + "\" data-action=\"forsale\" data-id=\"" + pid + "\" data-forsale=\"" + isForSale + "\" title=\"Toggle print sale\">" + (isForSale ? "for sale ✓" : "for sale") + "</button>";
+      // MCP License sits right after For Sale; it is its own column (photos.agent_library), separate from print sales.
+      var inAgent = !!p.agent_library;
+      html += "<button class=\"admin-edit-btn" + (inAgent ? " admin-span-active" : "") + "\" data-action=\"agent\" data-id=\"" + pid + "\" data-agent=\"" + inAgent + "\" data-people=\"" + (peopleByPhoto[pid] || 0) + "\" title=\"License this photo to AI agents through the MCP licensing tool (photos.stuartsingleton.com). Separate from print sales.\">" + (inAgent ? "MCP License ✓" : "MCP License") + "</button>";
       html += "<button class=\"admin-delete-btn\" data-action=\"del\" data-id=\"" + pid + "\" data-src=\"" + (p.src||"") + "\">x</button>";
       html += "</div>";
       html += "<div class=\"admin-edit-row\" id=\"er" + pid + "\" style=\"display:none\">";
@@ -4714,6 +4766,14 @@ async function loadAdminPhotos() {
       } else if (act === "forsale") {
         var isFS = btn.dataset.forsale==="true";
         sb.from("photos").update({for_sale:!isFS}).eq("id",id).then(function(){loadPhotos();loadAdminPhotos();});
+      } else if (act === "agent") {
+        var isAg = btn.dataset.agent==="true";
+        if (!isAg && Number(btn.dataset.people) > 0 &&
+            !confirm("This photo has people in it. Without a model release it can only be licensed safely if nobody is recognizable. Turn on MCP License anyway?")) return;
+        sb.from("photos").update({agent_library:!isAg}).eq("id",id).then(function(res){
+          if (res.error){alert("Could not update MCP License");return;}
+          loadAdminPhotos();
+        });
       } else if (act === "del") {
         if (!confirm("Delete this photo?")) return;
         var src = btn.dataset.src;
@@ -6124,7 +6184,9 @@ function getAdminPanelHTML(fullpage) {
           <button class="dash-filter-btn" data-filter="forsale">For Sale</button>
           <button class="dash-filter-btn" data-filter="nomaster">No Master</button>
           <button class="dash-filter-btn" data-filter="lowres">Not Print-Ready</button>
+          <button class="dash-filter-btn" data-filter="agent" title="Photos with MCP License turned on">MCP License</button>
         </div>
+        <div id="mcp-tiers" class="mcp-tiers"></div>
         <div id="admin-photo-list" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
       </div>` + colsSplit + `
       <div class="admin-section" id="an-section">
