@@ -4588,6 +4588,18 @@ var adminDragSrc = null;
 var adminPhotoFilter = 'all';
 // MCP license tiers (single use / standard / extended). Prices stay blank until Stuart types one;
 // the licensing checkout refuses a tier with no price.
+// Tells photos.stuartsingleton.com to re-read the MCP License photos and tier prices right away
+// (otherwise it syncs nightly). The Worker checks this admin session with is_site_admin().
+async function mcpSyncNow(msg) {
+  try {
+    var sess = (await sb.auth.getSession()).data.session;
+    if (!sess) { msg.textContent = "Sign in again to sync."; return; }
+    var r = await fetch("https://photos.stuartsingleton.com/admin/site-sync", { method: "POST", headers: { authorization: "Bearer " + sess.access_token } });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { msg.textContent = "Sync failed: " + (d.message || r.status); return; }
+    msg.textContent = "Synced: " + d.active + " photos licensable, " + d.priced_tiers + " of 3 tiers priced.";
+  } catch (e) { msg.textContent = "Sync failed: " + (e.message || e); }
+}
 async function loadMcpTiers() {
   var box = document.getElementById("mcp-tiers");
   if (!box || box._loaded) return;
@@ -4601,7 +4613,7 @@ async function loadMcpTiers() {
          "<span class=\"mcp-tier-sum\">" + (t.summary || "") + "</span>" +
          "<span class=\"mcp-tier-price\">$<input type=\"number\" min=\"1\" step=\"1\" placeholder=\"not set\" data-tier=\"" + t.tier + "\" value=\"" + v + "\"></span></div>";
   });
-  h += "<button class=\"admin-btn\" id=\"mcp-tiers-save\">Save prices</button> <span id=\"mcp-tiers-msg\" class=\"mcp-tiers-note\"></span>";
+  h += "<button class=\"admin-btn\" id=\"mcp-tiers-save\">Save prices</button> <button class=\"admin-btn\" id=\"mcp-sync-now\" title=\"Push MCP License changes and prices to the licensing tool now (it also syncs nightly)\">Sync now</button> <span id=\"mcp-tiers-msg\" class=\"mcp-tiers-note\"></span>";
   box.innerHTML = h;
   document.getElementById("mcp-tiers-save").onclick = async function () {
     var msg = document.getElementById("mcp-tiers-msg");
@@ -4613,7 +4625,13 @@ async function loadMcpTiers() {
       var u = await sb.from("license_tiers").update({ price_cents: cents, updated_at: new Date().toISOString() }).eq("tier", inputs[i].dataset.tier);
       if (u.error) { msg.textContent = "Could not save " + inputs[i].dataset.tier; return; }
     }
-    msg.textContent = "Saved.";
+    msg.textContent = "Saved. Syncing...";
+    mcpSyncNow(msg);
+  };
+  document.getElementById("mcp-sync-now").onclick = function () {
+    var msg = document.getElementById("mcp-tiers-msg");
+    msg.textContent = "Syncing...";
+    mcpSyncNow(msg);
   };
 }
 
