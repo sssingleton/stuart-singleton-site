@@ -9029,10 +9029,17 @@ function closePackDetail() {
 function dSamplesHTML(p, cov) {
   var urls = (p.sample_image_urls || []).filter(Boolean); if (!urls.length) return '';
   var all = [cov].concat(urls);
-  return '<div class="dg-samples"><span>Examples</span><div class="dg-thumbs">' + all.map(function (u, i) {
-    return '<button type="button" class="dg-thumb' + (i ? '' : ' active') + '" onclick="dSwap(this,\'' + dEsc(u) + '\')"><img src="' + dEsc(u) + '" alt="" loading="lazy"></button>';
+  return '<div class="dg-cap" id="dg-cap"></div><div class="dg-samples"><span>Examples</span><div class="dg-thumbs">' + all.map(function (u, i) {
+    var cap = dSampleCaption(u);
+    return '<button type="button" class="dg-thumb' + (i ? '' : ' active') + '" title="' + dEsc(cap) + '" onclick="dSwap(this,\'' + dEsc(u) + '\');dCap(\'' + dEsc(cap) + '\')"><img src="' + dEsc(u) + '" alt="' + dEsc(cap) + '" loading="lazy"></button>';
   }).join('') + '</div></div>';
 }
+// Example captions come from the file name: ".../07-mid-morning-2.jpg" -> "07 Mid Morning".
+function dSampleCaption(u) {
+  var m = /\/(\d{2})-([a-z-]+?)(?:-\d+)?\.(?:jpe?g|png|webp)$/i.exec(String(u || '')); if (!m) return '';
+  return m[1] + ' ' + m[2].split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+}
+function dCap(t) { var c = document.getElementById('dg-cap'); if (c) c.textContent = t ? 'Preset · ' + t : ''; }
 function dFreeFormHTML(p) {
   return '<div class="dg-price">Free</div>'
     + '<form class="dg-free-form" id="dg-free-form" onsubmit="event.preventDefault();dFreeSubmit(this,\'' + p.id + '\')">'
@@ -9164,6 +9171,7 @@ function dlFile(btn, packId, fileId, code) {
     + '.dg-inner{background:#f6f5f2;color:#1a1a1a;width:min(980px,100%);max-height:92vh;overflow:auto;border:1px solid #d8d5cd}'
     + '.dg-inner .cart-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e2dfd7;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#908b82}'
     + '.dg-inner .cart-head button{background:none;border:1px solid #d8d5cd;color:#4a4640;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;cursor:none}'
+    + '.dg-cap{margin-top:8px;min-height:14px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#4a4640}'
     + '.dg-samples{margin-top:12px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#908b82}.dg-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}'
     + '.dg-thumb{width:58px;height:58px;padding:0;border:1px solid #d8d5cd;background:#fff;cursor:none}.dg-thumb img{width:100%;height:100%;object-fit:cover;border:0!important}.dg-thumb.active{border-color:#1a1a1a}'
     + '.dg-free-form{display:flex;flex-direction:column;gap:10px;position:relative}.dg-free-label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#4a4640}'
