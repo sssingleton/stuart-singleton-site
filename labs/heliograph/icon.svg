@@ -3,10 +3,6 @@
     <radialGradient id="bg" cx="50%" cy="45%" r="70%">
       <stop offset="0" stop-color="#2a2034"/><stop offset="1" stop-color="#0f0d12"/>
     </radialGradient>
-    <radialGradient id="sun" cx="40%" cy="38%" r="65%">
-      <stop offset="0" stop-color="#fff3d6"/><stop offset=".45" stop-color="#f0b04a"/><stop offset="1" stop-color="#b8752a"/>
-    </radialGradient>
-    <radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f3c46a" stop-opacity=".55"/><stop offset="1" stop-color="#f3c46a" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <circle cx="256" cy="256" r="214" fill="none" stroke="#c9a55c" stroke-opacity=".45" stroke-width="2"/>
@@ -20,12 +16,11 @@
   <circle cx="256" cy="256" r="100" fill="#eeebe3"/>
   <path d="M 112 330 Q 256 470 400 330" fill="none" stroke="#c9a55c" stroke-width="5" stroke-linecap="round"/>
   <g fill="#e6cf9a"><circle cx="170" cy="380" r="8"/><circle cx="220" cy="403" r="8"/><circle cx="276" cy="406" r="8"/><circle cx="330" cy="390" r="8"/><circle cx="374" cy="361" r="8"/></g>
-  <circle cx="132" cy="350" r="62" fill="url(#glow)"/>
-  <g stroke="#f0b04a" stroke-width="5" stroke-linecap="round">
+  <g stroke="#c9a55c" stroke-width="5" stroke-linecap="round">
     <line x1="132" y1="306" x2="132" y2="318"/><line x1="132" y1="382" x2="132" y2="394"/>
     <line x1="88" y1="350" x2="100" y2="350"/><line x1="164" y1="350" x2="176" y2="350"/>
     <line x1="101" y1="319" x2="109" y2="327"/><line x1="155" y1="373" x2="163" y2="381"/>
     <line x1="101" y1="381" x2="109" y2="373"/><line x1="155" y1="327" x2="163" y2="319"/>
   </g>
-  <circle cx="132" cy="350" r="24" fill="url(#sun)" stroke="#c9a55c" stroke-width="2"/>
+  <circle cx="132" cy="350" r="24" fill="#e6cf9a" stroke="#c9a55c" stroke-width="4"/>
 </svg>
