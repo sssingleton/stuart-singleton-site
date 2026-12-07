@@ -1,4 +1,4 @@
-// agent-photos v2 — the private door between Supabase and the agent photo library
+// agent-photos v3 — the private door between Supabase and the agent photo library
 // Worker (photos.stuartsingleton.com, repo 137-lofi-mcp/photos).
 //
 // Auth: header x-agent-token = app_job_tokens.token where name = 'agent-photos'.
@@ -169,7 +169,10 @@ Deno.serve(async (req) => {
         q.append("metadata[license_id]", licenseId);
         q.append("metadata[photo_id]", String(id));
         q.append("metadata[tier]", tier);
-        if (body.test === true) q.append("metadata[test]", "1");
+        if (body.test === true) {
+          q.append("metadata[test]", "1");
+          q.append("allow_promotion_codes", "true"); // test licenses only (admin is_test keys): lets Stuart use a one-time 100% off code
+        }
         q.append("payment_intent_data[metadata][kind]", "agent_photo");
         q.append("payment_intent_data[description]", `Agent photo license ${licenseId}`);
         const s = await stripe("checkout/sessions", { method: "POST", body: q });
