@@ -1,25 +1,24 @@
-// agent-photos v1 — the private door between Supabase and the agent photo library
+// agent-photos v2 — the private door between Supabase and the agent photo library
 // Worker (photos.stuartsingleton.com, repo 137-lofi-mcp/photos).
 //
 // Auth: header x-agent-token = app_job_tokens.token where name = 'agent-photos'.
 // verify_jwt: false (token checked here). Body: JSON { action, ... }.
 //
 // Actions
-//   catalog          -> photos Stuart ticked "Agent library" (and not hidden), with safe
-//                       metadata only. Near-home photos get a broad area, never a place.
+//   catalog          -> photos with "MCP License" on (photos.agent_library, not hidden), with safe
+//                       metadata only, plus the license tiers. Near-home photos get a broad area only.
 //   master_url {id}  -> 10-minute signed URL of the private print master (ticked photos only).
-//   checkout {...}   -> Stripe Checkout for a commercial/extended license. Prices are fixed
-//                       HERE, not by the caller. metadata.kind = agent_photo, so the shop's
+//   checkout {...}   -> Stripe Checkout for one license. The price comes from public.license_tiers
+//                       (set by Stuart in /mr.manager), never from the caller; a tier with no price
+//                       is refused. metadata.kind = agent_photo, so the shop's
 //                       stripe-webhook ignores these sessions (it only handles kind=print).
 //   session_status   -> paid or not, for a session this function created (kind=agent_photo).
+//   expire_session   -> close an unpaid agent_photo checkout (after tests).
 //   notify_request   -> email Stuart about a "request a photo" from an agent.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const PRICES: Record<string, { cents: number; label: string }> = {
-  commercial: { cents: 17500, label: "Commercial license" },
-  extended: { cents: 49900, label: "Extended license" },
-};
+const TIER_IDS = ["single_use", "standard", "extended"];
 const OWNER_EMAIL = "stuartssingleton@gmail.com";
 const MASTER_TTL = 600;
 
@@ -125,9 +124,11 @@ Deno.serve(async (req) => {
             subjects: st.subjects ?? [], setting: st.setting ?? [], mood: st.mood ?? [], light: st.light ?? [],
             style: st.style ?? [], keywords: st.keywords ?? [], series: st.series ?? [],
             people_count: st.people_count ?? null, summary: st.summary ?? null,
+            release_status: (st.people_count ?? 0) > 0 ? "people in photo, no model release" : "no people; no release needed",
           };
         });
-        return json({ photos: rows, generated_at: new Date().toISOString() });
+        const tiersRes = await sb.from("license_tiers").select("tier,label,summary,terms,price_cents,active,sort").order("sort");
+        return json({ photos: rows, tiers: tiersRes.error ? [] : tiersRes.data, generated_at: new Date().toISOString() });
       }
 
       case "master_url": {
@@ -144,8 +145,11 @@ Deno.serve(async (req) => {
 
       case "checkout": {
         const tier = String(body.tier);
-        const price = PRICES[tier];
-        if (!price) return json({ error: "bad tier" }, 400);
+        if (!TIER_IDS.includes(tier)) return json({ error: "bad tier" }, 400);
+        const { data: t } = await sb.from("license_tiers").select("label,price_cents,active").eq("tier", tier).maybeSingle();
+        if (!t || !t.active) return json({ error: "tier not offered" }, 409);
+        if (!t.price_cents) return json({ error: "price not set" }, 409);
+        const price = { cents: t.price_cents as number, label: `${t.label} license` };
         const id = Number(body.photo_id);
         const { data: p } = await sb.from("photos").select("id,title").eq("id", id).eq("agent_library", true).eq("hidden", false).maybeSingle();
         if (!p) return json({ error: "not in library" }, 404);
@@ -165,6 +169,7 @@ Deno.serve(async (req) => {
         q.append("metadata[license_id]", licenseId);
         q.append("metadata[photo_id]", String(id));
         q.append("metadata[tier]", tier);
+        if (body.test === true) q.append("metadata[test]", "1");
         q.append("payment_intent_data[metadata][kind]", "agent_photo");
         q.append("payment_intent_data[description]", `Agent photo license ${licenseId}`);
         const s = await stripe("checkout/sessions", { method: "POST", body: q });
@@ -182,6 +187,17 @@ Deno.serve(async (req) => {
           license_id: s.metadata.license_id, photo_id: Number(s.metadata.photo_id), tier: s.metadata.tier,
           email: s.customer_details?.email ?? null, name: s.customer_details?.name ?? null,
         });
+      }
+
+      case "expire_session": {
+        // Closes an unpaid agent-photo checkout (used after tests so no live payment link is left open).
+        const sid = String(body.session_id ?? "");
+        if (!/^cs_[A-Za-z0-9_]+$/.test(sid)) return json({ error: "bad session" }, 400);
+        const s = await stripe(`checkout/sessions/${encodeURIComponent(sid)}`);
+        if (s?.metadata?.kind !== "agent_photo") return json({ error: "not an agent photo session" }, 404);
+        if (s.status !== "open") return json({ status: s.status });
+        const e = await stripe(`checkout/sessions/${encodeURIComponent(sid)}/expire`, { method: "POST", body: new URLSearchParams() });
+        return json({ status: e.status });
       }
 
       case "notify_request": {
