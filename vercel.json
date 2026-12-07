@@ -23,6 +23,7 @@
     { "source": "/guides", "destination": "/guides/index.html" },
     { "source": "/guides/:slug", "destination": "/guides/:slug.html" },
     { "source": "/heliograph", "destination": "/labs/heliograph/index.html" },
+    { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
     { "source": "/print-success", "destination": "/index.html" },

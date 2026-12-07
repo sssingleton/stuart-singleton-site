@@ -1,0 +1,16 @@
+# Heliograph MCP (quiet free beta, Decision 325)
+
+Endpoint: `https://stuartsingleton.com/mcp/heliograph` (rewrite to `api/heliograph-mcp.js`, edge, stateless Streamable HTTP).
+
+Tools (both free, read-only):
+- `sun_white_balance` — time + place (lat/lon or a place name) → sun height, modelled light K, Lightroom temp, .xmp, nearest Sun Pack preset.
+- `sun_pack` — the 11 Heliograph Sun presets; one or all as .xmp.
+
+No Triad pack, prices or upsell copy until the paid pack launches.
+
+Rebuild the generated modules after changing `labs/heliograph/core.js`, `tz.js` or the Sun Pack:
+
+    node tools/heliograph-mcp/build.js "<AI Projects>/Photography/Editing/heliograph-sun-pack"
+    cd tools/heliograph-mcp && node test.mjs
+
+Network: place names use Photon (OpenStreetMap); missing altitude uses Open-Meteo elevation (free, non-commercial only — swap or have callers pass altitude_m before any paid tier). Nothing is logged; the .xmp carries no coordinates.
