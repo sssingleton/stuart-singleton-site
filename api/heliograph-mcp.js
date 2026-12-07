@@ -10,7 +10,14 @@ import tzlookup from './_lib/tz-lookup.js';
 
 export const config = { runtime: 'edge' };
 
-const SERVER = { name: 'heliograph', title: 'Heliograph by Stuart Singleton', version: '0.1.0' };
+const ICONS = [
+  { src: 'https://stuartsingleton.com/labs/heliograph/icon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+  { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
+];
+const SERVER = {
+  name: 'heliograph', title: 'Heliograph by Stuart Singleton', version: '0.1.1',
+  websiteUrl: 'https://stuartsingleton.com/heliograph', icons: ICONS,
+};
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SITE = 'https://stuartsingleton.com/heliograph';
 const INSTRUCTIONS =
@@ -46,6 +53,7 @@ const TOOLS = [
       required: ['time'],
       additionalProperties: false,
     },
+    icons: ICONS,
     annotations: { title: 'Sun white balance', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
@@ -63,6 +71,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
+    icons: ICONS,
     annotations: { title: 'Heliograph Sun Pack', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
