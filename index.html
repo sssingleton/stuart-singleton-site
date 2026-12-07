@@ -4587,6 +4587,10 @@ async function loadAdminPhotos() {
     var phRes = await sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false});
     if (phRes.error) throw phRes.error;
     var asRes = await sb.from("photo_assets").select("photo_id,variant,width,height,bytes");
+    // People counts from the smart tags, so the Agent library toggle can warn (no model releases).
+    var pplRes = await sb.from("photo_smart_tags").select("photo_id,people_count");
+    var peopleByPhoto = {};
+    (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){ peopleByPhoto[r.photo_id] = r.people_count || 0; });
     var assetsByPhoto = {};
     (asRes && asRes.data ? asRes.data : []).forEach(function(a){
       (assetsByPhoto[a.photo_id] = assetsByPhoto[a.photo_id] || []).push(a);
@@ -4618,6 +4622,7 @@ async function loadAdminPhotos() {
       var a = p._assets;
       if (adminPhotoFilter === 'forsale') return !!p.for_sale;
       if (adminPhotoFilter === 'nomaster') return !a.hasMaster;
+      if (adminPhotoFilter === 'agent') return !!p.agent_library;
       if (adminPhotoFilter === 'lowres') return !a.printReady; // genuinely can't print any size
       return true; // 'all'
     });
@@ -4643,6 +4648,8 @@ async function loadAdminPhotos() {
       if (a.hasMaster && !a.hasBordered) badges += "<span class=\"dash-badge info\">no bordered</span>";
       if (p.for_sale) badges += "<span class=\"dash-badge ok\">for sale</span>";
       if (isHid) badges += "<span class=\"dash-badge\">hidden</span>";
+      if (p.agent_library) badges += "<span class=\"dash-badge ok\">agent library</span>";
+      if (p.agent_library && peopleByPhoto[pid] > 0) badges += "<span class=\"dash-badge warn\">people in photo</span>";
       html += "<div class=\"admin-photo-row\" data-id=\"" + pid + "\" data-span=\"" + pspan + "\" data-hidden=\"" + isHid + "\" draggable=\"true\">";
       html += "<span class=\"admin-drag-handle\">&#8942;</span>";
       html += "<img class=\"admin-photo-thumb" + (isHid ? " admin-thumb-hidden" : "") + "\" src=\"" + thumbURL(p.src||"", 120, 60) + "\" onerror=\"this.onerror=null;this.src='" + (p.src||"") + "';this.style.background='#222'\">";
@@ -4655,6 +4662,8 @@ async function loadAdminPhotos() {
       html += "<button class=\"admin-hide-btn" + (isHid ? " is-hidden" : "") + "\" data-action=\"hide\" data-id=\"" + pid + "\" data-hidden=\"" + isHid + "\">" + (isHid ? "show" : "hide") + "</button>";
       var isForSale = !!p.for_sale;
       html += "<button class=\"admin-edit-btn" + (isForSale ? " admin-span-active" : "") + "\" data-action=\"forsale\" data-id=\"" + pid + "\" data-forsale=\"" + isForSale + "\" title=\"Toggle print sale\">" + (isForSale ? "for sale ✓" : "for sale") + "</button>";
+      var inAgent = !!p.agent_library;
+      html += "<button class=\"admin-edit-btn" + (inAgent ? " admin-span-active" : "") + "\" data-action=\"agent\" data-id=\"" + pid + "\" data-agent=\"" + inAgent + "\" data-people=\"" + (peopleByPhoto[pid] || 0) + "\" title=\"Agent library: license this photo to AI agents at photos.stuartsingleton.com\">" + (inAgent ? "agent ✓" : "agent") + "</button>";
       html += "<button class=\"admin-delete-btn\" data-action=\"del\" data-id=\"" + pid + "\" data-src=\"" + (p.src||"") + "\">x</button>";
       html += "</div>";
       html += "<div class=\"admin-edit-row\" id=\"er" + pid + "\" style=\"display:none\">";
@@ -4714,6 +4723,14 @@ async function loadAdminPhotos() {
       } else if (act === "forsale") {
         var isFS = btn.dataset.forsale==="true";
         sb.from("photos").update({for_sale:!isFS}).eq("id",id).then(function(){loadPhotos();loadAdminPhotos();});
+      } else if (act === "agent") {
+        var isAg = btn.dataset.agent==="true";
+        if (!isAg && Number(btn.dataset.people) > 0 &&
+            !confirm("This photo has people in it. Without a model release it can only be licensed safely if nobody is recognizable. Add it to the agent library anyway?")) return;
+        sb.from("photos").update({agent_library:!isAg}).eq("id",id).then(function(res){
+          if (res.error){alert("Could not update the agent library");return;}
+          loadAdminPhotos();
+        });
       } else if (act === "del") {
         if (!confirm("Delete this photo?")) return;
         var src = btn.dataset.src;
@@ -6123,6 +6140,7 @@ function getAdminPanelHTML(fullpage) {
           <button class="dash-filter-btn active" data-filter="all">All</button>
           <button class="dash-filter-btn" data-filter="forsale">For Sale</button>
           <button class="dash-filter-btn" data-filter="nomaster">No Master</button>
+          <button class="dash-filter-btn" data-filter="agent" title="Photos you picked for the agent licensing library">Agent Library</button>
           <button class="dash-filter-btn" data-filter="lowres">Not Print-Ready</button>
         </div>
         <div id="admin-photo-list" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
