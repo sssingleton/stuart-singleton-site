@@ -8876,6 +8876,12 @@ function loadDigitalPacks() {
   if (DPACKS_LOADING) return DPACKS_LOADING;
   var q = sb.from('packs').select('id,slug,name,kind,short_description,long_description,includes,compatibility,cover_image_url,before_image_url,linked_print_photo_id,sort_order,is_active,is_free,sample_image_urls,created_at,pack_files(id)');
   if (!DPREVIEW) q = q.eq('is_active', true);
+  // Fallback for a DB without packs.is_free / sample_image_urls: retry with the old column list.
+  q = q.then(function (r) {
+    if (!r.error) return r;
+    var q2 = sb.from('packs').select('id,slug,name,kind,short_description,long_description,includes,compatibility,cover_image_url,before_image_url,linked_print_photo_id,sort_order,is_active,created_at,pack_files(id)');
+    return DPREVIEW ? q2 : q2.eq('is_active', true);
+  });
   DPACKS_LOADING = q.then(function (r) {
     DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile'); });
     DPACKS.sort(function (a, b) { return (a.sort_order - b.sort_order) || String(b.created_at).localeCompare(String(a.created_at)); });
