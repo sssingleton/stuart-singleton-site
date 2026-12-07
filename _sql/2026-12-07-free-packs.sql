@@ -27,3 +27,13 @@ values (
   'https://stuartsingleton.com/labs/heliograph/icon.png'
 )
 on conflict do nothing;
+
+-- 4) Its file (already uploaded to storage: preset-files/heliograph/Heliograph-Sun-Pack.zip, 11 .xmp).
+insert into public.pack_files (pack_id, file_name, storage_path, file_size)
+select id, 'Heliograph-Sun-Pack.zip', 'heliograph/Heliograph-Sun-Pack.zip', 11140 from public.packs where slug = 'heliograph-sun-pack'
+and not exists (select 1 from public.pack_files f join public.packs p on p.id = f.pack_id where p.slug = 'heliograph-sun-pack');
+
+-- LATER, on Stuart's go (puts it in the Shop):
+-- update public.packs set is_active = true where slug = 'heliograph-sun-pack';
+-- Example photos for the detail view:
+-- update public.packs set sample_image_urls = array['https://…/1.jpg','https://…/2.jpg'] where slug = 'heliograph-sun-pack';
