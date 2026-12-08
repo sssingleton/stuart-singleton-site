@@ -33,6 +33,7 @@ const topRoutes = [
   { loc: `${SITE}/book`,   priority: '0.9', changefreq: 'monthly' },
   { loc: `${SITE}/prints`, priority: '0.9', changefreq: 'weekly'  },
   { loc: `${SITE}/camera-gear`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${SITE}/agents`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/guides`, priority: '0.7', changefreq: 'weekly' },
   { loc: `${SITE}/guides/build-your-photo-site`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/guides/sell-prints-without-inventory`, priority: '0.6', changefreq: 'monthly' },
@@ -101,6 +102,7 @@ const robots =
   `Allow: /print/\n` +
   `Allow: /catalog.json\n` +
   `Allow: /llms.txt\n` +
+  `Allow: /agents\n` +
   `Disallow: /mr.manager\n` +
   `Disallow: /g/\n` +            // private client galleries (also noindex via vercel.json headers)
   `Disallow: /S137devhub\n` +

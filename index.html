@@ -24,6 +24,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <title>Stuart Singleton — Nashville Photographer & Music Producer</title>
 <meta name="description" content="Photography, music, and code by Stuart Singleton in Nashville, TN. Browse the gallery, hear songs he wrote and produced, and order fine art prints from $29.">
 <link rel="canonical" href="https://stuartsingleton.com/">
+<link rel="alternate" type="application/json" href="https://stuartsingleton.com/agents.json" title="Agent manifest: MCP servers, prices, license terms">
+<link rel="alternate" type="text/plain" href="https://stuartsingleton.com/llms.txt" title="llms.txt">
 <script>
 /* This file is a shared SPA shell (/, /shop, /photos, /book, /whoami, /p, /mr.manager).
    Correct the canonical per-route so /shop etc. don't claim to be duplicates of /.
@@ -207,6 +209,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* LANDING */
   #landing { background: transparent; align-items: center; justify-content: center; }
+  /* Human / Agent switch: Agent opens /agents, the plain-text view for AI visitors */
+  .hx-switch { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; padding: 3px; gap: 2px;
+    border: 1px solid #2a2a2a; border-radius: 40px; background: rgba(5,5,5,.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; animation: fadeIn .6s ease forwards; animation-delay: 1.8s; }
+  .hx-switch a { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+    color: #777; padding: 7px 15px; border-radius: 40px; cursor: none; transition: color .2s, background .2s; }
+  .hx-switch a:hover { color: #fff; }
+  .hx-switch a.on { background: #f2efe4; color: #050505; }
   #p5-canvas { position: absolute; inset: 0; z-index: 0; opacity: 0.55; }
   #p5-canvas canvas { display: block; }
   .terminal-wrap {
@@ -2125,6 +2135,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- LANDING -->
 <div class="screen" id="landing" style="align-items:center;justify-content:center;background:transparent;">
+  <nav class="hx-switch" aria-label="Choose a view">
+    <a href="/" class="on" aria-current="page" onclick="event.preventDefault()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Human</a>
+    <a href="/agents" title="Plain-text view for AI agents: MCP servers, prices and license terms" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Agent</a>
+  </nav>
   <div class="terminal-wrap">
     <div class="term-line prompt" style="animation-delay:.1s"><span>~/</span><span>portfolio</span><span> $ </span><span class="whoami-trigger" id="whoami-trigger" onmouseenter="whoamiHoverOn()" onmouseleave="whoamiHoverOff()" onclick="navigateWhoami()">whoami</span></div>
     <div class="term-line" style="animation-delay:.5s">initializing...</div>

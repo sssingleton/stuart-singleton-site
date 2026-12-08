@@ -1,0 +1,73 @@
+{
+  "name": "Stuart Singleton",
+  "url": "https://stuartsingleton.com",
+  "human_view": "https://stuartsingleton.com/",
+  "agent_view": "https://stuartsingleton.com/agents",
+  "llms_txt": "https://stuartsingleton.com/llms.txt",
+  "updated": "2026-12-08",
+  "about": "Songwriter, producer and photographer in Nashville, Tennessee. All music and photos are made by people, not AI generated.",
+  "mcp_servers": [
+    {
+      "id": "137-lofi",
+      "name": "137 Lofi",
+      "status": "live",
+      "description": "Licensed lofi music for agents that make social videos: search, license a track for one account, download the MP3 plus 15/30/60-second edits, paste the credit line.",
+      "transport": "streamable-http",
+      "url": "https://lofi.137music.com/mcp",
+      "tools": ["search_tracks", "license_track", "report_post", "create_free_key"],
+      "auth": "Search needs no key. Licensing needs a free key from create_free_key, sent as Authorization: Bearer <key>.",
+      "pricing": { "free": "10 licenses per month per key", "currency": "USD" },
+      "license": "Non-exclusive, organic social posts only (YouTube, TikTok, Instagram, Facebook, X) on the one account named in the license. Not for paid ads, boosted posts, sponsorships, TV, film or resale of the audio. Keep the credit line in the caption.",
+      "commercial_contact": "hello@onethreesevenmusic.com",
+      "docs": { "llms_txt": "https://lofi.137music.com/llms.txt", "openapi": "https://lofi.137music.com/openapi.json" },
+      "registry": "com.137music/lofi"
+    },
+    {
+      "id": "stuart-singleton-photos",
+      "name": "Stuart Singleton Photos",
+      "status": "live",
+      "description": "Real camera photography licensed to agents with provenance and a license certificate. Search and watermarked previews are free; a person pays at checkout.",
+      "transport": "streamable-http",
+      "url": "https://photos.stuartsingleton.com/mcp",
+      "tools": ["search_photos", "get_photo", "list_license_tiers", "license_photo", "get_license", "request_photo", "create_free_key"],
+      "auth": "Search needs no key. license_photo needs a free key from create_free_key.",
+      "pricing": {
+        "currency": "USD",
+        "tiers": [
+          { "tier": "single_use", "price": 45 },
+          { "tier": "standard", "price": 125 },
+          { "tier": "extended", "price": 450 }
+        ],
+        "live_prices": "https://photos.stuartsingleton.com/v1/tiers"
+      },
+      "purchase_flow": "license_photo returns a checkout_url for a person to pay through Stripe; get_license then returns the full-size file and certificate.",
+      "license": "No license allows AI or machine learning training, or reselling, sharing or redistributing the file. No model or property releases. Credit: Stuart Singleton (@stuartsingleton.jpg).",
+      "contact": "hello@stuartsingleton.com",
+      "docs": { "llms_txt": "https://photos.stuartsingleton.com/llms.txt", "openapi": "https://photos.stuartsingleton.com/openapi.json" }
+    },
+    {
+      "id": "heliograph",
+      "name": "Heliograph",
+      "status": "beta",
+      "description": "White balance from the sun: capture time and place in, sun height, light colour temperature and a Lightroom/Camera Raw .xmp preset out.",
+      "transport": "streamable-http",
+      "url": "https://stuartsingleton.com/mcp/heliograph",
+      "tools": ["sun_white_balance", "sun_pack"],
+      "auth": "none",
+      "pricing": { "free": "free beta" },
+      "privacy": "Coordinates are used for the calculation only. Nothing is logged or stored.",
+      "docs": { "web_app": "https://stuartsingleton.com/heliograph" }
+    }
+  ],
+  "other_resources": [
+    { "name": "Fine art print catalog", "url": "https://stuartsingleton.com/catalog.json", "note": "Every print for sale with title, link, sizes, price range and availability. Bought by a person at checkout." },
+    { "name": "Guides", "url": "https://stuartsingleton.com/guides", "note": "Most guides link a plain-text playbook written for an AI." }
+  ],
+  "rules": [
+    "Do not use any music or photo from this site to train AI or machine learning models.",
+    "Get photo files through the photos MCP server, not by scraping galleries.",
+    "Payments are completed by a person through Stripe checkout.",
+    "Client galleries (/g/) and admin pages are private."
+  ],
+  "contact": { "photos_and_prints": "hello@stuartsingleton.com", "music_licensing": "hello@onethreesevenmusic.com" }
+}
