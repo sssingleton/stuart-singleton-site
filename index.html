@@ -1450,6 +1450,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .find-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 640px; overflow-y: auto; }
   .find-card { background: #0d0d0d; border: 1px solid #161616; }
   .find-card.is-hidden { border-color: #3a2a10; }
+  .find-card { position: relative; }
+  .find-card.is-fav { border-color: #5a4a14; }
+  .fav-star { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #777; font-size: 15px; line-height: 26px; padding: 0; cursor: none; z-index: 2; }
+  .fav-star.on { color: #f2c94c; }
+  .fav-star:hover { color: #f2c94c; }
+  .admin-edit-btn.fav-on { color: #f2c94c; border-color: #5a4a14; }
   .find-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; cursor: none; background: #111; }
   .find-pal { display: flex; height: 6px; }
   .find-meta { font-size: 9px; color: #666; letter-spacing: .04em; line-height: 1.5; padding: 6px 8px 0; word-break: break-word; }
@@ -4651,6 +4657,7 @@ async function loadMcpTiers() {
 
 async function loadAdminPhotos() {
   loadMcpTiers();
+  await loadFavorites();
   var list = document.getElementById("admin-photo-list");
   var count = document.getElementById("photo-count");
   if (!list) return;
@@ -4697,6 +4704,7 @@ async function loadAdminPhotos() {
       if (adminPhotoFilter === 'forsale') return !!p.for_sale;
       if (adminPhotoFilter === 'nomaster') return !a.hasMaster;
       if (adminPhotoFilter === 'agent') return !!p.agent_library;
+      if (adminPhotoFilter === 'fav') return favSet.has(Number(p.id));
       if (adminPhotoFilter === 'lowres') return !a.printReady; // genuinely can't print any size
       return true; // 'all'
     });
@@ -4730,6 +4738,7 @@ async function loadAdminPhotos() {
       html += "<div class=\"admin-photo-info\"><span><b style=\"color:#888;font-weight:400\">#" + pid + "</b> · " + (p.tags||"no tags") + "</span>";
       html += "<span style=\"color:#3a3a3a\">" + dimsTxt + " · offers: " + offeredTxt + "</span>";
       html += "<div class=\"dash-badges\">" + badges + "</div></div>";
+      if (favReady) { var isFav = favSet.has(Number(pid)); html += "<button class=\"admin-edit-btn" + (isFav ? " fav-on" : "") + "\" data-action=\"fav\" data-fav=\"" + pid + "\" data-id=\"" + pid + "\" title=\"Favorite: Claude starts with starred photos for reels and posts\">" + (isFav ? "★ fav" : "☆ fav") + "</button>"; }
       html += "<button class=\"admin-edit-btn\" data-action=\"edit\" data-id=\"" + pid + "\">edit</button>";
       html += "<button class=\"admin-edit-btn\" data-action=\"versions\" data-id=\"" + pid + "\" data-cam=\"" + photoCamera(p) + "\" title=\"Manage print master / preview versions\">versions</button>";
       html += "<button class=\"admin-edit-btn\" data-action=\"mockups\" data-id=\"" + pid + "\" title=\"Upload framed wall mockups (per frame colour)\">mockups</button>";
@@ -4759,6 +4768,7 @@ async function loadAdminPhotos() {
       if (!btn) return;
       var act = btn.dataset.action, id = btn.dataset.id;
       var er = document.getElementById("er" + id);
+      if (act === "fav") { favToggle(id); return; }
       if (act === "edit") { if(er) er.style.display = er.style.display==="none" ? "flex" : "none"; }
       else if (act === "versions") {
         var vr = document.getElementById("vr" + id);
@@ -6011,8 +6021,44 @@ async function setsDelete(btn, id) {
 // titles and descriptions. "Series" chips are book/collection counts (e.g. reflections).
 const FIND_COLORS = ['red','orange','yellow','green','teal','blue','purple','pink','brown','beige','black','white','gray'];
 const FIND_SWATCH = { red:'#c0392b', orange:'#e67e22', yellow:'#f1c40f', green:'#27ae60', teal:'#16a085', blue:'#2e6fd8', purple:'#8e44ad', pink:'#e78fb3', brown:'#7b4a2a', beige:'#d8c3a0', black:'#0b0b0b', white:'#f4f4f4', gray:'#888' };
-let findState = { color: '', hex: '', hidden: true, busy: false };
+let findState = { color: '', hex: '', hidden: true, fav: false, busy: false };
 function findThumb(src) { return String(src || '').split('?')[0].replace('/object/public/', '/render/image/public/') + '?width=320&quality=70&resize=contain'; }
+
+// ══ ADMIN: FAVORITES (2026-12-08) ══
+// Stuart's star on a photo = above average, so Claude starts there for reels, Instagram
+// sets and posts. Stored in public.photo_favorites (admin-only RLS, never public).
+// Other sessions: select photo_id from photo_favorites, or search_photos_smart(favorites_only => true).
+let favSet = new Set(), favReady = false;
+async function loadFavorites() {
+  var r = await sb.from('photo_favorites').select('photo_id');
+  if (r.error) { favReady = false; return; } // table not created yet: stars stay hidden
+  favSet = new Set((r.data || []).map(function (x) { return Number(x.photo_id); }));
+  favReady = true;
+  var c = document.getElementById('fav-count'); if (c) c.textContent = favSet.size ? '(' + favSet.size + ')' : '';
+}
+function favStarHTML(id) {
+  if (!favReady) return '';
+  var on = favSet.has(Number(id));
+  return '<button class="fav-star' + (on ? ' on' : '') + '" data-fav="' + id + '" title="' + (on ? 'Favorite. Click to unstar' : 'Star as a favorite') + '" onclick="event.stopPropagation();favToggle(' + id + ')">' + (on ? '★' : '☆') + '</button>';
+}
+function favPaint(id) {
+  var on = favSet.has(Number(id));
+  document.querySelectorAll('[data-fav="' + id + '"]').forEach(function (b) {
+    if (b.classList.contains('fav-star')) { b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.title = on ? 'Favorite. Click to unstar' : 'Star as a favorite'; }
+    else { b.classList.toggle('fav-on', on); b.textContent = on ? '★ fav' : '☆ fav'; }
+  });
+  document.querySelectorAll('.find-card[data-id="' + id + '"]').forEach(function (c) { c.classList.toggle('is-fav', on); });
+  var c = document.getElementById('fav-count'); if (c) c.textContent = favSet.size ? '(' + favSet.size + ')' : '';
+}
+async function favToggle(id) {
+  id = Number(id);
+  var was = favSet.has(id);
+  if (was) favSet.delete(id); else favSet.add(id);
+  favPaint(id);
+  var r = was ? await sb.from('photo_favorites').delete().eq('photo_id', id)
+              : await sb.from('photo_favorites').upsert({ photo_id: id }, { onConflict: 'photo_id' });
+  if (r.error) { if (was) favSet.add(id); else favSet.delete(id); favPaint(id); alert('Could not save the star: ' + r.error.message); }
+}
 
 function dropSectionHTML() {
   return `
@@ -6038,6 +6084,8 @@ function findSectionHTML() {
           <label class="find-pick" title="close to this exact colour"><input type="color" id="find-hex" value="#2e6fd8" onchange="findState.hex=this.value;findState.color='';findMarkSwatches();findRun()"><span>exact</span></label>
           <button class="find-clear" onclick="findReset()">clear</button>
           <label class="find-hid"><input type="checkbox" id="find-hidden" checked onchange="findState.hidden=this.checked;findRun()"> include hidden</label>
+          <label class="find-hid" style="margin-left:10px;" title="only photos you starred"><input type="checkbox" id="find-fav" onchange="findState.fav=this.checked;findRun()"> ★ favorites only</label>
+          <button class="dash-filter-btn" onclick="findFavorites()" title="every photo you starred, newest star first">★ All favorites <span id="fav-count"></span></button>
         </div>
         <div class="find-series" id="find-series"></div>
         <div class="bulk-summary" id="find-summary"></div>
@@ -6049,10 +6097,11 @@ function findMarkSwatches() {
   var pk = document.querySelector('#find-swatches .find-pick'); if (pk) pk.classList.toggle('on', !!findState.hex);
 }
 function findPickColor(c) { findState.color = findState.color === c ? '' : c; findState.hex = ''; findMarkSwatches(); findRun(); }
-function findReset() { findState.color = ''; findState.hex = ''; var q = document.getElementById('find-q'); if (q) q.value = ''; findMarkSwatches(); document.getElementById('find-results').innerHTML = ''; document.getElementById('find-summary').textContent = ''; }
+function findReset() { findState.color = ''; findState.hex = ''; findState.fav = false; var fc = document.getElementById('find-fav'); if (fc) fc.checked = false; var q = document.getElementById('find-q'); if (q) q.value = ''; findMarkSwatches(); document.getElementById('find-results').innerHTML = ''; document.getElementById('find-summary').textContent = ''; }
 function findCardHTML(p, extra) {
   var pal = Array.isArray(p.palette) ? p.palette.slice(0, 6) : [];
-  return '<div class="find-card' + (p.hidden ? ' is-hidden' : '') + '" data-id="' + p.id + '">' +
+  return '<div class="find-card' + (p.hidden ? ' is-hidden' : '') + (favSet.has(Number(p.id)) ? ' is-fav' : '') + '" data-id="' + p.id + '">' +
+    favStarHTML(p.id) +
     '<img loading="lazy" src="' + bulkEsc(findThumb(p.src)) + '" alt="" onclick="findSimilar(' + p.id + ')" title="more like this">' +
     (pal.length ? '<div class="find-pal">' + pal.map(function (s) { return '<i style="background:' + bulkEsc(s.hex) + ';flex:' + Math.max(1, s.pct) + '" title="' + bulkEsc(s.name + ' ' + s.hex + ' ' + s.pct + '%') + '"></i>'; }).join('') + '</div>' : '') +
     '<div class="find-meta">#' + p.id + (p.hidden ? ' · <b>hidden</b>' : '') + (p.for_sale ? ' · for sale' : '') + '<br>' + bulkEsc(p.title || '(title coming)') + '</div>' +
@@ -6062,14 +6111,22 @@ function findCardHTML(p, extra) {
 async function findRun() {
   if (findState.busy) return;
   var q = (document.getElementById('find-q') || {}).value || '';
-  if (!q.trim() && !findState.color && !findState.hex) return;
+  if (!q.trim() && !findState.color && !findState.hex && !findState.fav) return;
   findState.busy = true;
   var sum = document.getElementById('find-summary'); sum.textContent = 'searching…';
-  var r = await sb.rpc('search_photos_smart', { q: q.trim() || null, color: findState.color || null, near_hex: findState.hex || null, include_hidden: findState.hidden, lim: 120 });
+  var args = { q: q.trim() || null, color: findState.color || null, near_hex: findState.hex || null, include_hidden: findState.hidden, lim: 120 };
+  if (findState.fav) args.favorites_only = true; // only sent when used, so Find keeps working on the older function
+  var r = await sb.rpc('search_photos_smart', args);
   findState.busy = false;
   if (r.error) { sum.textContent = 'search failed: ' + r.error.message; return; }
-  sum.textContent = r.data.length + (r.data.length === 120 ? '+' : '') + ' photos' + (q.trim() ? ' for "' + q.trim() + '"' : '') + (findState.color ? ' · ' + findState.color : '') + (findState.hex ? ' · near ' + findState.hex : '') + ' · click a photo for more like it';
+  sum.textContent = r.data.length + (r.data.length === 120 ? '+' : '') + ' photos' + (q.trim() ? ' for "' + q.trim() + '"' : '') + (findState.color ? ' · ' + findState.color : '') + (findState.hex ? ' · near ' + findState.hex : '') + (findState.fav ? ' · ★ favorites' : '') + ' · click a photo for more like it';
   document.getElementById('find-results').innerHTML = r.data.map(function (p) { return findCardHTML(p); }).join('');
+}
+function findFavorites() {
+  var cb = document.getElementById('find-fav'); if (cb) cb.checked = true;
+  findState.fav = true; findState.color = ''; findState.hex = '';
+  var q = document.getElementById('find-q'); if (q) q.value = '';
+  findMarkSwatches(); findRun();
 }
 async function findSimilar(id) {
   var sum = document.getElementById('find-summary'); sum.textContent = 'finding photos like #' + id + '…';
@@ -6217,6 +6274,7 @@ function getAdminPanelHTML(fullpage) {
           <button class="dash-filter-btn" data-filter="nomaster">No Master</button>
           <button class="dash-filter-btn" data-filter="lowres">Not Print-Ready</button>
           <button class="dash-filter-btn" data-filter="agent" title="Photos with MCP License turned on">MCP License</button>
+          <button class="dash-filter-btn" data-filter="fav" title="Photos you starred as favorites">★ Favorites</button>
         </div>
         <div id="mcp-tiers" class="mcp-tiers"></div>
         <div id="admin-photo-list" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
@@ -6286,7 +6344,7 @@ function showAdminPanel() {
   panel.innerHTML = getAdminPanelHTML(fullpage);
   panel.style.display = 'block';
   document.getElementById('admin-login').style.display = 'none';
-  initBulkUploader(); loadSets(); loadDropInbox(); loadFindSeries(); loadCollections();
+  initBulkUploader(); loadSets(); loadFavorites().then(function () { loadDropInbox(); }); loadFindSeries(); loadCollections();
   adminCamera = 'fujifilm-xt5';
   addHover('#admin-camera-picker .cam-btn');
   loadAdminPhotos();
