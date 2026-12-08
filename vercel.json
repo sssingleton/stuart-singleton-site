@@ -27,6 +27,7 @@
     { "source": "/heliograph", "destination": "/labs/heliograph/index.html" },
     { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
+    { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
     { "source": "/print-success", "destination": "/index.html" },
     { "source": "/checkout", "destination": "/checkout.html" },
@@ -79,6 +80,8 @@
     { "source": "/conversations", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/conversations/:path*", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/3d", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+    { "source": "/sun-hue-sound", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+    { "source": "/labs/sun-hue-sound/:path*", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/3d/:path*", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
     { "source": "/g/:slug*", "headers": [
       { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, noimageindex" },
