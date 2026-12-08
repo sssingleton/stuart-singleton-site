@@ -7,6 +7,7 @@ Allow: /p
 Allow: /print/
 Allow: /catalog.json
 Allow: /llms.txt
+Allow: /agents
 Disallow: /mr.manager
 Disallow: /g/
 Disallow: /S137devhub
