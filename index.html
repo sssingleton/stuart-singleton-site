@@ -8744,6 +8744,7 @@ var DPACKS = null;          // all packs from Supabase, loaded once
 var DPACKS_LOADING = null;
 var shopTab = 'prints';
 var DPREVIEW = false;       // ?preview=halation shows hidden profiles (display only)
+var DPREVIEW_SLUG = '';     // ?preview=<pack-slug> shows that one hidden pack (unlisted review link)
 // Preview scenes: every profile rendered on the same 5 photos (preset-covers/halation/scenes/<scene>/<slug>.jpg).
 var SCENE_BASE = 'https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/preset-covers/halation/scenes/';
 var PREVIEW_SCENES = [['coast', 'Coast'], ['mountains', 'Mountains'], ['city', 'City'], ['neon', 'Neon night'], ['door', 'Doorway']];
@@ -8768,6 +8769,7 @@ try { DCART = JSON.parse(localStorage.getItem(DCART_KEY) || '[]') || []; if (!Ar
 try {
   var _sp = new URLSearchParams(window.location.search);
   if (_sp.get('preview') === 'halation') DPREVIEW = true;
+  else if (/^[a-z0-9-]+$/.test(_sp.get('preview') || '')) DPREVIEW_SLUG = _sp.get('preview');
   var _src = (_sp.get('src') || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 40);
   if (_src) sessionStorage.setItem('ss_src', _src);
 } catch (e) {}
@@ -8893,15 +8895,17 @@ function loadDigitalPacks() {
   if (DPACKS) return Promise.resolve(DPACKS);
   if (DPACKS_LOADING) return DPACKS_LOADING;
   var q = sb.from('packs').select('id,slug,name,kind,short_description,long_description,includes,compatibility,cover_image_url,before_image_url,linked_print_photo_id,sort_order,is_active,is_free,sample_image_urls,created_at,pack_files(id)');
-  if (!DPREVIEW) q = q.eq('is_active', true);
+  if (!DPREVIEW) q = DPREVIEW_SLUG ? q.or('is_active.eq.true,slug.eq.' + DPREVIEW_SLUG) : q.eq('is_active', true);
   // Fallback for a DB without packs.is_free / sample_image_urls: retry with the old column list.
   q = q.then(function (r) {
     if (!r.error) return r;
     var q2 = sb.from('packs').select('id,slug,name,kind,short_description,long_description,includes,compatibility,cover_image_url,before_image_url,linked_print_photo_id,sort_order,is_active,created_at,pack_files(id)');
-    return DPREVIEW ? q2 : q2.eq('is_active', true);
+    return DPREVIEW ? q2 : DPREVIEW_SLUG ? q2.or('is_active.eq.true,slug.eq.' + DPREVIEW_SLUG) : q2.eq('is_active', true);
   });
   DPACKS_LOADING = q.then(function (r) {
-    DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile'); });
+    DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile') || (DPREVIEW_SLUG && p.slug === DPREVIEW_SLUG); });
+    // Unlisted review of the Sun Pack before its sample_image_urls are set in the DB.
+    DPACKS.forEach(function (p) { if (DPREVIEW_SLUG === 'heliograph-sun-pack' && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['06-low-sun-1', '07-mid-morning-1', '07-mid-morning-2', '07-mid-morning-3', '08-high-sun-1'].map(function (n) { return '/labs/heliograph/examples/' + n + '.jpg'; }); });
     DPACKS.sort(function (a, b) { return (a.sort_order - b.sort_order) || String(b.created_at).localeCompare(String(a.created_at)); });
     // Drop stale cart lines (pack deactivated since it was added).
     var ids = {}; DPACKS.forEach(function (p) { ids[p.id] = 1; });
