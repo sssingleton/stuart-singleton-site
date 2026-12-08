@@ -1,0 +1,24 @@
+{
+  "base": "/labs/heliograph/examples/",
+  "presets": [
+    { "id": "before", "label": "Before" },
+    { "id": "01", "label": "01 Blue Hour Deep" },
+    { "id": "02", "label": "02 Blue Hour" },
+    { "id": "03", "label": "03 Afterglow" },
+    { "id": "04", "label": "04 Sunset Sliver" },
+    { "id": "05", "label": "05 Golden Hour" },
+    { "id": "06", "label": "06 Low Sun" },
+    { "id": "07", "label": "07 Mid Morning" },
+    { "id": "08", "label": "08 High Sun" },
+    { "id": "09", "label": "09 Open Shade" },
+    { "id": "10", "label": "10 Overcast Low Sun" },
+    { "id": "11", "label": "11 Overcast" }
+  ],
+  "photos": [
+    { "dir": "vt-pine", "pick": "07", "alt": "Pine on a Vermont ridge" },
+    { "dir": "vt-street", "pick": "07", "alt": "Autumn street in Vermont" },
+    { "dir": "vt-steeple", "pick": "06", "alt": "Church steeple in Vermont" },
+    { "dir": "nashville-river", "pick": "07", "alt": "Nashville skyline over the river" },
+    { "dir": "franklin-tower", "pick": "08", "alt": "Water tower under a summer sky" }
+  ]
+}

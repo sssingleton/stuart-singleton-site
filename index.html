@@ -8905,7 +8905,7 @@ function loadDigitalPacks() {
   DPACKS_LOADING = q.then(function (r) {
     DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile') || (DPREVIEW_SLUG && p.slug === DPREVIEW_SLUG); });
     // Unlisted review of the Sun Pack before its sample_image_urls are set in the DB.
-    DPACKS.forEach(function (p) { if (DPREVIEW_SLUG === 'heliograph-sun-pack' && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['06-low-sun-1', '07-mid-morning-1', '07-mid-morning-2', '07-mid-morning-3', '08-high-sun-1'].map(function (n) { return '/labs/heliograph/examples/' + n + '.jpg'; }); });
+    DPACKS.forEach(function (p) { if (DPREVIEW_SLUG === 'heliograph-sun-pack' && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['/labs/heliograph/examples/manifest.json']; });
     DPACKS.sort(function (a, b) { return (a.sort_order - b.sort_order) || String(b.created_at).localeCompare(String(a.created_at)); });
     // Drop stale cart lines (pack deactivated since it was added).
     var ids = {}; DPACKS.forEach(function (p) { ids[p.id] = 1; });
@@ -9007,11 +9007,12 @@ function openPackDetail(id) {
   var cov = packCover(p), bef = packBefore(p);
   var path = '/shop/' + (isPro ? 'profiles' : 'presets') + '/' + p.slug;
   var printLink = p.linked_print_photo_id ? '<a class="dg-printlink" href="/shop?buy=' + p.linked_print_photo_id + '">Buy this photo as a print →</a>' : '';
-  m.innerHTML = '<div class="dg-inner">'
+  var gal = dGalleryUrl(p);
+  m.innerHTML = '<div class="dg-inner' + (gal ? ' dg-has-gallery' : '') + '">'
     + '<div class="cart-head"><span>// ' + (isPro ? 'halation profile' : 'preset pack') + '</span><div style="display:flex;gap:8px"><button type="button" onclick="dCopyLink(this,\'' + path + '\')">⧉ copy link</button><button type="button" onclick="closePackDetail()">✕ close</button></div></div>'
-    + '<div class="dg-body"><div class="dg-media"><img id="dg-img" src="' + dEsc(cov) + '" alt="' + dEsc(p.name) + '">'
-    + (bef ? '<div class="dg-ab"><button type="button" class="pm-btn active" onclick="dSwap(this,\'' + dEsc(cov) + '\')">After</button><button type="button" class="pm-btn" onclick="dSwap(this,\'' + dEsc(bef) + '\')">Before</button></div>' : '')
-    + (isPro ? scenePickerHTML() : '') + dSamplesHTML(p, cov) + '</div>'
+    + '<div class="dg-body"><div class="dg-media">' + (gal ? '<div class="dg-gallery" id="dg-gallery"></div>' : '<img id="dg-img" src="' + dEsc(cov) + '" alt="' + dEsc(p.name) + '">')
+    + (!gal && bef ? '<div class="dg-ab"><button type="button" class="pm-btn active" onclick="dSwap(this,\'' + dEsc(cov) + '\')">After</button><button type="button" class="pm-btn" onclick="dSwap(this,\'' + dEsc(bef) + '\')">Before</button></div>' : '')
+    + (isPro ? scenePickerHTML() : '') + (gal ? '' : dSamplesHTML(p, cov)) + '</div>'
     + '<div class="dg-panel"><div class="dg-name">' + dEsc(p.name) + '</div><div class="dg-sub">' + dEsc(p.short_description || '') + '</div>'
     + (p.long_description ? '<p class="dg-long">' + dEsc(p.long_description) + '</p>' : '')
     + (p.includes ? '<div class="dg-kv"><span>Includes</span>' + dEsc(p.includes) + '</div>' : '')
@@ -9021,6 +9022,7 @@ function openPackDetail(id) {
     + (p.is_free ? '' : isPro ? '<p class="print-note" style="margin:0">Instant download · Lightroom Classic, Lightroom desktop + mobile, Camera Raw · tag @halation.camera #shotonhalation</p>' : '<p class="print-note" style="margin:0">Instant download · Lightroom desktop + mobile</p>')
     + printLink + '</div></div></div>';
   m.classList.add('open');
+  if (gal) dLoadGallery(gal);
   try { history.replaceState({ page: 'shop' }, '', path + window.location.search); } catch (e) {}
   try { ssTrack('pack_view', { m: { slug: p.slug, kind: p.kind } }); } catch (e) {}
   try { addHover('#dg-modal button, #dg-modal a'); } catch (e) {}
@@ -9029,6 +9031,32 @@ function closePackDetail() {
   var m = document.getElementById('dg-modal'); if (m) m.classList.remove('open');
   try { history.replaceState({ page: 'shop' }, '', '/shop/' + (shopTab === 'prints' ? 'profiles' : shopTab) + window.location.search); } catch (e) {}
 }
+// Preset gallery: sample_image_urls = ['.../manifest.json'] -> one block per photo, with a button for Before and each preset.
+// manifest: { base, presets:[{id,label}], photos:[{dir,pick,alt}] }; files are <base><dir>/<preset id>.jpg.
+function dGalleryUrl(p) { var u = (p.sample_image_urls || [])[0]; return u && /\.json(\?|$)/i.test(u) ? u : ''; }
+function dLoadGallery(url) {
+  fetch(url).then(function (r) { return r.json(); }).then(function (mf) {
+    var el = document.getElementById('dg-gallery'); if (!el) return;
+    var base = mf.base || url.replace(/[^/]*$/, ''), ps = mf.presets || [];
+    el.innerHTML = (mf.photos || []).map(function (ph, i) {
+      var pick = ph.pick || (ps[1] && ps[1].id) || 'before';
+      var lab = (ps.find(function (x) { return x.id === pick; }) || {}).label || '';
+      return '<figure class="dg-gx"><img id="dgx-' + i + '" src="' + dEsc(base + ph.dir + '/' + pick + '.jpg') + '" alt="' + dEsc(ph.alt || '') + '"' + (i ? ' loading="lazy"' : '') + '>'
+        + '<figcaption class="dg-cap" id="dgx-cap-' + i + '">' + (pick === 'before' ? 'Before' : 'Preset · ' + dEsc(lab)) + '</figcaption>'
+        + '<div class="dg-chips">' + ps.map(function (x) {
+          var src = base + ph.dir + '/' + x.id + '.jpg';
+          return '<button type="button" class="dg-chip' + (x.id === pick ? ' active' : '') + (x.id === 'before' ? ' dg-chip-before' : '') + '" onmouseenter="dPre(\'' + dEsc(src) + '\')" onclick="dGx(this,' + i + ',\'' + dEsc(src) + '\',\'' + dEsc(x.id === 'before' ? 'Before' : 'Preset · ' + x.label) + '\')">' + dEsc(x.label) + '</button>';
+        }).join('') + '</div></figure>';
+    }).join('');
+    try { addHover('#dg-gallery button'); } catch (e) {}
+  }).catch(function () {});
+}
+function dGx(btn, i, src, cap) {
+  var img = document.getElementById('dgx-' + i), c = document.getElementById('dgx-cap-' + i);
+  if (img) img.src = src; if (c) c.textContent = cap;
+  btn.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+}
+function dPre(src) { var im = new Image(); im.src = src; }
 // Free packs (packs.is_free): example gallery + email signup instead of the cart. free-pack-signup emails the code.
 function dSamplesHTML(p, cov) {
   var urls = (p.sample_image_urls || []).filter(Boolean); if (!urls.length) return '';
@@ -9189,7 +9217,11 @@ function dlFile(btn, packId, fileId, code) {
     + '.dg-kv{font-family:var(--sans);font-size:12px;color:#4a4640;line-height:1.5}.dg-kv span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#b0aaa0;margin-bottom:2px}'
     + '.dg-price{font-family:var(--sans);font-size:22px;font-weight:600}.dg-price span{font-size:12px;font-weight:400;color:#8a857c}'
     + '.dg-printlink{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#4a4640}'
-    + '@media (max-width:700px){.dg-body{grid-template-columns:1fr;padding:16px}.dg-imgwrap{height:230px}}'
+    + '.dg-has-gallery{width:min(1180px,100%)}.dg-has-gallery .dg-body{grid-template-columns:1.35fr 1fr;align-items:start}.dg-has-gallery .dg-panel{position:sticky;top:22px}'
+    + '.dg-gallery{display:flex;flex-direction:column;gap:34px}.dg-gx{margin:0}.dg-gx img{width:100%;display:block;border:1px solid #e2dfd7;background:#ebe9e4}'
+    + '.dg-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.dg-chip{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;border:1px solid #d8d5cd;background:#fff;color:#6a655c;cursor:none}'
+    + '.dg-chip:hover{border-color:#908b82;color:#1a1a1a}.dg-chip.active{border-color:#1a1a1a;background:#1a1a1a;color:#fff}.dg-chip-before{margin-right:6px}'
+    + '@media (max-width:700px){.dg-body{grid-template-columns:1fr;padding:16px}.dg-imgwrap{height:230px}.dg-has-gallery .dg-body{grid-template-columns:1fr}.dg-has-gallery .dg-panel{position:static;order:-1}}'
     + '.dl-inner{width:min(640px,100%)}.dl-body{padding:22px;display:flex;flex-direction:column;gap:14px;font-family:var(--sans);font-size:13px;color:#4a4640}'
     + '.dl-thanks{font-size:15px;color:#1a1a1a}.dl-code{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#8a857c}.dl-code strong{color:#1a1a1a;letter-spacing:.12em}'
     + '.dl-pack{display:flex;gap:14px;align-items:flex-start;border-top:1px solid #e2dfd7;padding-top:14px}.dl-pack img{width:72px;height:90px;object-fit:cover;border:1px solid #e2dfd7}'
