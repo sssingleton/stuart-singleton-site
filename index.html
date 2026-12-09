@@ -438,6 +438,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .cam-btn.active { border-color: #888; color: #eaeaea; }
   .cam-btn .cam-count { color: #3a3a3a; margin-left: 6px; }
   .cam-btn.active .cam-count { color: #777; }
+  .view-toggle { display: inline-flex; gap: 0; margin-left: auto; }
+  .view-toggle .view-btn + .view-btn { border-left: 0; }
 
   /* ===== WHITE SHOP (product-card storefront) ===== */
   #photos-page.shop-on { background: #f6f5f2; }
@@ -2899,7 +2901,7 @@ async function loadPhotos() {
     const { data, error } = await sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false });
     if (error || !data || data.length === 0) throw new Error('empty');
     PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
-    await attachMasterDims();
+    await Promise.all([attachMasterDims(), Promise.race([loadGalleryRank(), new Promise(r => setTimeout(r, 1500))])]);
   } catch {
     PHOTOS = FALLBACK_PHOTOS;
   }
@@ -2909,7 +2911,7 @@ async function loadPhotos() {
     var setsP = (typeof loadShopSets === 'function') ? loadShopSets() : null;
     if (setsP && !SHOP_SETS_DONE) {
       await Promise.race([setsP, new Promise(r => setTimeout(r, 1200))]);
-      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') renderPhotos(); } catch (e) {} });
+      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') { renderCameraFilter(); renderPhotos(); } } catch (e) {} });
     }
   } catch (e) {}
   renderCameraFilter();
@@ -3088,12 +3090,14 @@ function renderCameraFilter() {
   const counts = {};
   PHOTOS.forEach(p => { const c = photoCamera(p); counts[c] = (counts[c]||0)+1; });
   const cams = CAMERA_ORDER.filter(c => counts[c]);
-  if (cams.length <= 1) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  // Sets | All photos toggle (gallery only). Hidden until there is at least one print set.
+  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button></span>` : '';
+  if (cams.length <= 1) { if (!views) { el.style.display = 'none'; el.innerHTML = ''; return; } el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
   el.innerHTML = cams.map(c =>
     `<button class="cam-btn ${activeCamera===c?'active':''}" onclick="setCamera('${c}')">${CAMERA_LABELS[c]||c}<span class="cam-count">${counts[c]}</span></button>`
-  ).join('');
+  ).join('') + views;
   addHover('.cam-btn');
 }
 
@@ -3246,13 +3250,52 @@ function renderPhotos() {
     const tags = getTagsArray(p);
     return activeTags.size === 0 || [...activeTags].every(t => tags.includes(t));
   });
-  galleryVisible = stackGallerySets(galleryVisible);
+  const stacks = galleryView === 'sets' ? setStacks(galleryVisible) : [];
+  if (stacks.length) {
+    galleryVisible = stacks;
+  } else { // All photos, or a filter that leaves no set with 2+ photos
+    galleryVisible = galleryRankSort(galleryVisible);
+  }
   galleryShown = 0;
   layoutGallery();
   const emptyEl = document.getElementById('shop-empty');
   if (emptyEl) emptyEl.style.display = 'none';
 }
 
+
+// ══ GALLERY VIEWS: Sets | All photos (2026-12-09) ═══════════════════════════
+// Sets = only the print sets already on the site (print_sets, active), one stack each,
+// best set first. All photos = every photo, Stuart's top-rated first. The order comes
+// from gallery_photo_order() (positions only, ratings stay private); if that call fails
+// the gallery keeps its sort_order. ?view=all opens the All photos tab.
+let galleryView = (new URLSearchParams(location.search).get('view') === 'all') ? 'all' : 'sets';
+let GALLERY_RANK = new Map();
+async function loadGalleryRank() {
+  try {
+    const r = await sb.rpc('gallery_photo_order');
+    if (!r.error && Array.isArray(r.data)) GALLERY_RANK = new Map(r.data.map(x => [String(x.photo_id), Number(x.pos)]));
+  } catch (e) {}
+}
+function galleryPos(p) { const v = GALLERY_RANK.get(String(p.id)); return v == null ? 1e9 : v; }
+function galleryRankSort(list) {
+  if (!GALLERY_RANK.size) return list.slice();
+  const idx = new Map(list.map((p, i) => [p, i]));
+  return list.slice().sort((a, b) => (galleryPos(a) - galleryPos(b)) || (idx.get(a) - idx.get(b)));
+}
+// Sets tab: one stack per print set with 2+ photos left after the camera/tag filters,
+// sets holding the top-rated photos first, otherwise in their usual order.
+function setStacks(list) {
+  const stacks = stackGallerySets(galleryRankSort(list)).filter(x => x && x.stack);
+  stacks.forEach((st, i) => { st.best = Math.min.apply(null, st.photos.map(galleryPos)); st.i = i; });
+  return stacks.sort((a, b) => (a.best - b.best) || (a.i - b.i));
+}
+function setGalleryView(v) {
+  galleryView = v === 'all' ? 'all' : 'sets';
+  try { const u = new URL(location.href); if (galleryView === 'all') u.searchParams.set('view', 'all'); else u.searchParams.delete('view'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  try { ssTrack('gallery_view', { m: { view: galleryView } }); } catch (e) {}
+  renderCameraFilter();
+  renderPhotos();
+}
 
 // ══ GALLERY STACKS + PHOTO VIEW (Cosmos-style) ══════════════════════════════
 // Print sets (print_sets, active ones only) collapse into ONE stacked tile at the
