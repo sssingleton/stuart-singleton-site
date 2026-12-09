@@ -3091,7 +3091,7 @@ function renderCameraFilter() {
   PHOTOS.forEach(p => { const c = photoCamera(p); counts[c] = (counts[c]||0)+1; });
   const cams = CAMERA_ORDER.filter(c => counts[c]);
   // Sets | All photos toggle (gallery only). Hidden until there is at least one print set.
-  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button></span>` : '';
+  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button></span>` : '';
   if (cams.length <= 1) { if (!views) { el.style.display = 'none'; el.innerHTML = ''; return; } el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
@@ -3267,8 +3267,8 @@ function renderPhotos() {
 // Sets = only the print sets already on the site (print_sets, active), one stack each,
 // best set first. All photos = every photo, Stuart's top-rated first. The order comes
 // from gallery_photo_order() (positions only, ratings stay private); if that call fails
-// the gallery keeps its sort_order. ?view=all opens the All photos tab.
-let galleryView = (new URLSearchParams(location.search).get('view') === 'all') ? 'all' : 'sets';
+// the gallery keeps its sort_order. All photos is the default (Stuart, 2026-12-09); ?view=sets opens Sets.
+let galleryView = (new URLSearchParams(location.search).get('view') === 'sets') ? 'sets' : 'all';
 let GALLERY_RANK = new Map();
 async function loadGalleryRank() {
   try {
@@ -3291,7 +3291,7 @@ function setStacks(list) {
 }
 function setGalleryView(v) {
   galleryView = v === 'all' ? 'all' : 'sets';
-  try { const u = new URL(location.href); if (galleryView === 'all') u.searchParams.set('view', 'all'); else u.searchParams.delete('view'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+  try { const u = new URL(location.href); if (galleryView === 'sets') u.searchParams.set('view', 'sets'); else u.searchParams.delete('view'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
   try { ssTrack('gallery_view', { m: { view: galleryView } }); } catch (e) {}
   renderCameraFilter();
   renderPhotos();
