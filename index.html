@@ -2911,10 +2911,9 @@ async function loadPhotos() {
     var setsP = (typeof loadShopSets === 'function') ? loadShopSets() : null;
     if (setsP && !SHOP_SETS_DONE) {
       await Promise.race([setsP, new Promise(r => setTimeout(r, 1200))]);
-      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') renderPhotos(); } catch (e) {} });
+      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') { renderCameraFilter(); renderPhotos(); } } catch (e) {} });
     }
   } catch (e) {}
-  try { buildMoments(); } catch (e) { MOMENTS = []; }
   renderCameraFilter();
   renderTagCloud();
   renderPhotos();
@@ -3091,8 +3090,8 @@ function renderCameraFilter() {
   const counts = {};
   PHOTOS.forEach(p => { const c = photoCamera(p); counts[c] = (counts[c]||0)+1; });
   const cams = CAMERA_ORDER.filter(c => counts[c]);
-  // Sets | All photos toggle (gallery only). Hidden if no moments could be built.
-  const views = MOMENTS.length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button></span>` : '';
+  // Sets | All photos toggle (gallery only). Hidden until there is at least one print set.
+  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button></span>` : '';
   if (cams.length <= 1) { if (!views) { el.style.display = 'none'; el.innerHTML = ''; return; } el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
@@ -3251,10 +3250,10 @@ function renderPhotos() {
     const tags = getTagsArray(p);
     return activeTags.size === 0 || [...activeTags].every(t => tags.includes(t));
   });
-  const stacks = (galleryView === 'sets' && MOMENTS.length) ? momentStacks(galleryVisible) : [];
+  const stacks = galleryView === 'sets' ? setStacks(galleryVisible) : [];
   if (stacks.length) {
     galleryVisible = stacks;
-  } else { // All photos, or a filter that leaves no 2+ photo moment
+  } else { // All photos, or a filter that leaves no set with 2+ photos
     galleryVisible = galleryRankSort(galleryVisible);
   }
   galleryShown = 0;
@@ -3265,16 +3264,12 @@ function renderPhotos() {
 
 
 // ══ GALLERY VIEWS: Sets | All photos (2026-12-09) ═══════════════════════════
-// Sets = moments: photos from one camera shot close together (one moment, one look),
-// 2-7 frames each, grouped the way the Instagram queue groups posts. Each moment is a
-// stack whose cover is its best photo. All photos = every photo, Stuart's top-rated
-// first. The order comes from gallery_photo_order() (positions only, ratings stay
-// private); if that call fails the gallery keeps its sort_order. Print sets stay in
-// the shop. ?view=all opens the All photos tab.
+// Sets = only the print sets already on the site (print_sets, active), one stack each,
+// best set first. All photos = every photo, Stuart's top-rated first. The order comes
+// from gallery_photo_order() (positions only, ratings stay private); if that call fails
+// the gallery keeps its sort_order. ?view=all opens the All photos tab.
 let galleryView = (new URLSearchParams(location.search).get('view') === 'all') ? 'all' : 'sets';
 let GALLERY_RANK = new Map();
-let MOMENTS = [];
-const MOMENT_GAP_MS = 20 * 60 * 1000, MOMENT_MAX = 7;
 async function loadGalleryRank() {
   try {
     const r = await sb.rpc('gallery_photo_order');
@@ -3287,60 +3282,12 @@ function galleryRankSort(list) {
   const idx = new Map(list.map((p, i) => [p, i]));
   return list.slice().sort((a, b) => (galleryPos(a) - galleryPos(b)) || (idx.get(a) - idx.get(b)));
 }
-function momentTime(p) { const t = Date.parse(p.captured_at); return isNaN(t) ? null : t; }
-// Split a run longer than MOMENT_MAX into ceil(n/7) even pieces, cutting at the biggest
-// time gap near each even split point (2+ frames per piece).
-function momentSplit(run) {
-  const L = run.length;
-  if (L <= MOMENT_MAX) return [run];
-  const n = Math.ceil(L / MOMENT_MAX), cuts = [];
-  let prev = 0;
-  for (let j = 1; j < n; j++) {
-    const target = Math.round(j * L / n), lo = Math.max(prev + 2, target - 2), hi = Math.min(L - 2 * (n - j), target + 2);
-    let k = Math.min(Math.max(target, lo), hi), best = -1;
-    for (let i = lo; i <= hi; i++) { const g = momentTime(run[i]) - momentTime(run[i - 1]); if (g > best || (g === best && Math.abs(i - target) < Math.abs(k - target))) { best = g; k = i; } }
-    cuts.push(k); prev = k;
-  }
-  const out = []; let a = 0;
-  cuts.concat([L]).forEach(c => { out.push(run.slice(a, c)); a = c; });
-  return out;
-}
-function momentName(photos) {
-  const count = {};
-  photos.forEach(p => { const pl = (p.place || p.landmark || p.region || '').trim(); if (pl) count[pl] = (count[pl] || 0) + 1; });
-  const place = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || '';
-  const t = momentTime(photos[0]);
-  const date = t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-  return place && date ? place + ' · ' + date : (place || date || 'Moment');
-}
-function buildMoments() {
-  const byCam = {};
-  PHOTOS.forEach(p => { if (!p.hidden && momentTime(p) != null) (byCam[photoCamera(p)] = byCam[photoCamera(p)] || []).push(p); });
-  const out = [];
-  Object.keys(byCam).forEach(cam => {
-    const ps = byCam[cam].sort((a, b) => momentTime(a) - momentTime(b));
-    let run = [];
-    const flush = () => { momentSplit(run).forEach(m => { if (m.length >= 2) out.push(m); }); run = []; };
-    ps.forEach(p => { if (run.length && momentTime(p) - momentTime(run[run.length - 1]) > MOMENT_GAP_MS) flush(); run.push(p); });
-    if (run.length) flush();
-  });
-  MOMENTS = out.map(m => {
-    const best = galleryRankSort(m)[0];
-    return { moment: true, active: true, family: null, slug: 'm-' + m[0].id, name: momentName(m), photo_ids: m.map(p => p.id), cover_photo_id: best.id, t: momentTime(m[0]) };
-  });
-}
-// Sets tab: one stack per moment with 2+ photos left after the camera/tag filters,
-// best moments first (the one holding the top-rated photo), then newest.
-function momentStacks(list) {
-  const inList = new Map(list.map(p => [String(p.id), p]));
-  const stacks = [];
-  MOMENTS.forEach(m => {
-    const photos = m.photo_ids.map(id => inList.get(String(id))).filter(Boolean);
-    if (photos.length < 2) return;
-    const cover = photos.find(p => String(p.id) === String(m.cover_photo_id)) || galleryRankSort(photos)[0];
-    stacks.push({ stack: true, id: 'set-' + m.slug, set: m, photos, cover, best: Math.min.apply(null, photos.map(galleryPos)) });
-  });
-  return stacks.sort((a, b) => (a.best - b.best) || (b.set.t - a.set.t));
+// Sets tab: one stack per print set with 2+ photos left after the camera/tag filters,
+// sets holding the top-rated photos first, otherwise in their usual order.
+function setStacks(list) {
+  const stacks = stackGallerySets(galleryRankSort(list)).filter(x => x && x.stack);
+  stacks.forEach((st, i) => { st.best = Math.min.apply(null, st.photos.map(galleryPos)); st.i = i; });
+  return stacks.sort((a, b) => (a.best - b.best) || (a.i - b.i));
 }
 function setGalleryView(v) {
   galleryView = v === 'all' ? 'all' : 'sets';
@@ -3364,7 +3311,7 @@ const GX_EASE = 'cubic-bezier(.2,.9,.25,1)';
 function gxEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function gxTitle(t) { return String(t).replace(/\b([a-z])/g, (m, c) => c.toUpperCase()).replace(/\bDc\b/, 'DC').replace(/\bJfk\b/, 'JFK').replace(/\bBts\b/, 'BTS'); }
 function gxPhoto(id) { return PHOTOS.find(p => String(p.id) === String(id)); }
-function gxActiveSets() { return (typeof SHOP_SETS !== 'undefined' && SHOP_SETS ? SHOP_SETS : []).filter(s => s && s.slug && s.active !== false && Array.isArray(s.photo_ids)).concat(MOMENTS); }
+function gxActiveSets() { return (typeof SHOP_SETS !== 'undefined' && SHOP_SETS ? SHOP_SETS : []).filter(s => s && s.slug && s.active !== false && Array.isArray(s.photo_ids)); }
 function gxSetMembers(set) { return set.photo_ids.map(gxPhoto).filter(p => p && !p.hidden); }
 function gxSetBySlug(slug) { return gxActiveSets().find(s => s.slug === slug); }
 function gxSetsOf(p) { return gxActiveSets().filter(s => s.photo_ids.some(id => String(id) === String(p.id))); }
@@ -3704,7 +3651,7 @@ function openStack(slug, srcEl, opts) {
   const shop = gxCanShopSet(set);
   const n = members.length;
   gxSx.querySelector('.gx-crumb').textContent = 'sets';
-  gxSx.querySelector('.sx-head').innerHTML = `<div><div class="sx-eyebrow">${set.moment ? 'Moment' : 'Print set'} · ${n} photos</div><h2 class="sx-title">${gxEsc(set.name)}</h2>
+  gxSx.querySelector('.sx-head').innerHTML = `<div><div class="sx-eyebrow">Print set · ${n} photos</div><h2 class="sx-title">${gxEsc(set.name)}</h2>
     <div class="sx-sub">${shop ? `Pick any ${SET_MIN} or more · <b>${bulkPct(SET_MIN)}% off</b> · free shipping` : 'A series, shot together'}</div></div>
     ${shop ? `<button type="button" class="sx-shop" onclick="gxShopSet('${gxEsc(slug)}')">Shop this set →</button>` : ''}`;
   const cols = window.innerWidth <= 600 ? 2 : Math.min(4, Math.max(2, n <= 4 ? n : Math.floor((window.innerWidth - 144) / 300)));
