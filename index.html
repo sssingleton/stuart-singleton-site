@@ -4758,6 +4758,8 @@ async function loadAdminPhotos() {
       return true; // 'all'
     });
     if (adminPhotoFilter === 'fav' || adminPhotoFilter === 'fav4') data.sort(function (x, y) { return favRating(y.id) - favRating(x.id); });
+    // Hidden (unlisted) photos always sit at the bottom (Stuart, 2026-12-09). Stable sort keeps the order within each group.
+    data = hiddenLast(data);
     count.textContent = "(" + data.length + ")";
     if (!data.length) { list.innerHTML = "<div style=\"font-size:9px;color:#333\">none match this filter</div>"; return; }
     var html = "";
@@ -6182,8 +6184,10 @@ async function findRun() {
   findState.busy = false;
   if (r.error) { sum.textContent = 'search failed: ' + r.error.message; return; }
   sum.textContent = r.data.length + (r.data.length === 120 ? '+' : '') + ' photos' + (q.trim() ? ' for "' + q.trim() + '"' : '') + (findState.color ? ' · ' + findState.color : '') + (findState.hex ? ' · near ' + findState.hex : '') + (findState.fav ? ' · ' + (findState.fav > 1 ? findState.fav + '+ stars' : 'rated') : '') + ' · click a photo for more like it';
-  document.getElementById('find-results').innerHTML = r.data.map(function (p) { return findCardHTML(p); }).join('');
+  document.getElementById('find-results').innerHTML = hiddenLast(r.data).map(function (p) { return findCardHTML(p); }).join('');
 }
+// Unlisted (hidden) photos always go to the bottom of admin lists (Stuart, 2026-12-09); order within each group is kept.
+function hiddenLast(list) { return list.filter(function (p) { return !p.hidden; }).concat(list.filter(function (p) { return !!p.hidden; })); }
 function findFavorites() {
   var cb = document.getElementById('find-fav'); if (cb) cb.value = '1';
   findState.fav = 1; findState.color = ''; findState.hex = '';
@@ -6196,7 +6200,7 @@ async function findSimilar(id) {
   if (r.error) { sum.textContent = 'failed: ' + r.error.message; return; }
   if (!r.data.length) { sum.textContent = '#' + id + ' has no smart tags yet (they fill in on their own every few minutes)'; return; }
   sum.textContent = 'photos like #' + id + ' (shared words and colours)';
-  document.getElementById('find-results').innerHTML = r.data.map(function (p) { return findCardHTML(p); }).join('');
+  document.getElementById('find-results').innerHTML = hiddenLast(r.data).map(function (p) { return findCardHTML(p); }).join('');
   document.getElementById('find-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 async function loadFindSeries() {
