@@ -2897,11 +2897,16 @@ let _resolvePhotosReady;
 const photosReady = new Promise(res => { _resolvePhotosReady = res; });
 
 async function loadPhotos() {
+  // Fetch the star order alongside the photos (not after them). If it lands after the
+  // first render, re-render once it arrives instead of leaving the gallery unsorted.
+  let rankDone = false;
+  const rankP = loadGalleryRank().then(() => { rankDone = true; });
   try {
     const { data, error } = await sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false });
     if (error || !data || data.length === 0) throw new Error('empty');
     PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
-    await Promise.all([attachMasterDims(), Promise.race([loadGalleryRank(), new Promise(r => setTimeout(r, 1500))])]);
+    await Promise.all([attachMasterDims(), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
+    if (!rankDone) rankP.then(() => { try { if (GALLERY_RANK.size && !shopMode && photoMode === 'gallery') renderPhotos(); } catch (e) {} });
   } catch {
     PHOTOS = FALLBACK_PHOTOS;
   }
