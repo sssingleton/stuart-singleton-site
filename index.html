@@ -4718,11 +4718,24 @@ async function loadAdminPhotos() {
     // Pull photos AND their measured asset variants so each row can show the
     // REAL print-master + preview dimensions and accurate print-readiness badges
     // (the same source of truth the versions panel uses — no second opinion).
-    var phRes = await sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false});
+    // The API returns at most 1000 rows per request. photo_assets passed 1000 rows, so the
+    // dashboard silently lost the rest and showed "no master" on photos that have one.
+    // Page through every table read here so counts and badges see all rows.
+    async function sbAll(makeQuery){
+      var PAGE = 1000, out = [], from = 0;
+      for (;;) {
+        var r = await makeQuery().range(from, from + PAGE - 1);
+        if (r.error) return { data: out.length ? out : null, error: r.error };
+        out = out.concat(r.data || []);
+        if (!r.data || r.data.length < PAGE) return { data: out, error: null };
+        from += PAGE;
+      }
+    }
+    var phRes = await sbAll(function(){ return sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false}).order("id", {ascending:true}); });
     if (phRes.error) throw phRes.error;
-    var asRes = await sb.from("photo_assets").select("photo_id,variant,width,height,bytes");
+    var asRes = await sbAll(function(){ return sb.from("photo_assets").select("photo_id,variant,width,height,bytes").order("id", {ascending:true}); });
     // People counts from the smart tags, so the Agent library toggle can warn (no model releases).
-    var pplRes = await sb.from("photo_smart_tags").select("photo_id,people_count");
+    var pplRes = await sbAll(function(){ return sb.from("photo_smart_tags").select("photo_id,people_count").order("photo_id", {ascending:true}); });
     var peopleByPhoto = {};
     (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){ peopleByPhoto[r.photo_id] = r.people_count || 0; });
     var assetsByPhoto = {};
