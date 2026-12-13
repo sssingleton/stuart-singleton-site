@@ -2,8 +2,8 @@
 # photo-drop.sh: sends new photos to stuartsingleton.com as HIDDEN drafts.
 #
 # Sources:
-#   Master Photo Files For Print/  on the Toshiba external drive (Stuart's existing print folder, found
-#       under /Volumes automatically). READ-ONLY: files are never moved, renamed or touched. What has
+#   Print masters: /Volumes/Photography/01_Masters_Print on the Synology (since 2026-12-13; override with
+#       $PHOTO_DROP_MASTER_DIR), falling back to Master Photo Files For Print on the Toshiba. READ-ONLY: files are never moved, renamed or touched. What has
 #       been sent is tracked in ~/Library/Application Support/photo-drop/sent.tsv, so only new files go.
 #       Subfolders included. Lands as a hidden draft marked for sale.
 #   Photo Dump/Web/    (MacBook) -> hidden draft; sent files move to Web/Sent to site/<date>/
@@ -51,13 +51,17 @@ setopt null_glob nocaseglob
 
 dim() { sips -g "$1" "$2" 2>/dev/null | awk -v k="$1:" '$1==k{print $2}'; }
 
-# the print folder on whichever external drive is plugged in
+# the print masters folder: $PHOTO_DROP_MASTER_DIR if set, else the Synology share (Stuart, 2026-12-13),
+# else the old Toshiba folder on whichever external drive is plugged in
 MASTER_DIR=""
-for d in /Volumes/*/"Master Photo Files For Print"(N/) /Volumes/*/*/"Master Photo Files For Print"(N/); do MASTER_DIR="$d"; break; done
-[[ -z "$MASTER_DIR" ]] && log "NOTE Master Photo Files For Print not found under /Volumes (drive not plugged in?)"
+[[ -n "${PHOTO_DROP_MASTER_DIR:-}" && -d "$PHOTO_DROP_MASTER_DIR" ]] && MASTER_DIR="$PHOTO_DROP_MASTER_DIR"
+[[ -z "$MASTER_DIR" ]] && for d in /Volumes/Photography/01_Masters_Print(N/) /Volumes/*/"Master Photo Files For Print"(N/) /Volumes/*/*/"Master Photo Files For Print"(N/); do MASTER_DIR="$d"; break; done
+[[ -z "$MASTER_DIR" ]] && log "NOTE no print masters folder found (Synology /Volumes/Photography not mounted, Toshiba not plugged in?)"
 
 typeset -A SENT
-while IFS=$'\t' read -r lp ls lm lr; do k="$lp|$ls|$lm"; SENT[$k]=1; done < "$LEDGER"
+# keyed by file name + size, not path: the same export copied to another drive (Toshiba -> Synology)
+# keeps its name and bytes but gets a new path and mtime, and must not be sent again
+while IFS=$'\t' read -r lp ls lm lr; do k="${lp:t}|$ls"; SENT[$k]=1; done < "$LEDGER"
 newcount=0
 
 queue=()   # entries: kind<TAB>mode<TAB>path   mode = move | keep
@@ -72,7 +76,7 @@ for entry in "${queue[@]}"; do
   kind=${entry%%	*}; rest=${entry#*	}; mode=${rest%%	*}; f=${rest#*	}
   [[ -f "$f" ]] || continue
   fsize=$(stat -f %z "$f"); fmtime=$(stat -f %m "$f")
-  k="$f|$fsize|$fmtime"   # build the key first: a bare | inside the subscript is not a literal
+  k="${f:t}|$fsize"   # build the key first: a bare | inside the subscript is not a literal
   (( MATCH )) && [[ $mode != keep ]] && continue   # name matching only looks at the master folder
   (( MATCH == 0 )) && [[ $mode == keep && -n "${SENT[$k]:-}" ]] && continue
   # still being written?
