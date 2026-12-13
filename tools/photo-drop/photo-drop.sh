@@ -110,6 +110,12 @@ for entry in "${queue[@]}"; do
   model=$(mdls -raw -name kMDItemAcquisitionModel "$f" 2>/dev/null); [[ $model == "(null)" ]] && model=""
   taken=$(mdls -raw -name kMDItemContentCreationDate "$f" 2>/dev/null); [[ $taken == "(null)" ]] && taken=""
   taken=${taken/ +0000/Z}; taken=${taken/ /T}
+  # network shares (the Synology) have no Spotlight metadata: read the EXIF ourselves
+  if [[ -z "$taken" || "$taken" == 1970-* || -z "$model" ]]; then
+    ex=$(python3 "${0:A:h}/exif_helper.py" "$f" 2>/dev/null)
+    [[ -z "$model" ]] && model=${ex%%	*}
+    [[ -z "$taken" || "$taken" == 1970-* ]] && taken=${ex#*	}
+  fi
 
   args=(-sS --max-time 600 -H "x-drop-token: $TOKEN"
     -F "preview=@$preview;type=image/jpeg"

@@ -11,7 +11,7 @@ here=${0:A:h}
 security find-generic-password -s photo-drop-token -w >/dev/null || { echo "Pass the drop token: ./install.sh <token>"; exit 1; }
 app="$HOME/Library/Application Support/photo-drop"
 mkdir -p "$app" "$HOME/Downloads/AI Projects/Photo Dump/Web" "$HOME/Downloads/AI Projects/Photo Dump/Print"
-cp "$here/photo-drop.sh" "$app/photo-drop.sh"; chmod +x "$app/photo-drop.sh"
+cp "$here/photo-drop.sh" "$here/exif_helper.py" "$app/"; chmod +x "$app/photo-drop.sh"
 # ~/Downloads is privacy-protected, so launchd can't let a bare shell script read it. A tiny
 # background app runs the script instead; macOS asks once to let "Photo Drop" use Downloads (Allow).
 rm -rf "$app/Photo Drop.app"
