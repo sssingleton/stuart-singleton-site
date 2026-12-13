@@ -4718,11 +4718,11 @@ async function loadAdminPhotos() {
     // Pull photos AND their measured asset variants so each row can show the
     // REAL print-master + preview dimensions and accurate print-readiness badges
     // (the same source of truth the versions panel uses — no second opinion).
-    var phRes = await sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false});
+    var phRes = await sbSelectAll(function(){ return sb.from("photos").select("*").order("sort_order", {ascending:true}).order("created_at", {ascending:false}).order("id"); });
     if (phRes.error) throw phRes.error;
-    var asRes = await sb.from("photo_assets").select("photo_id,variant,width,height,bytes");
+    var asRes = await sbSelectAll(function(){ return sb.from("photo_assets").select("photo_id,variant,width,height,bytes").order("id"); });
     // People counts from the smart tags, so the Agent library toggle can warn (no model releases).
-    var pplRes = await sb.from("photo_smart_tags").select("photo_id,people_count");
+    var pplRes = await sbSelectAll(function(){ return sb.from("photo_smart_tags").select("photo_id,people_count").order("photo_id"); });
     var peopleByPhoto = {};
     (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){ peopleByPhoto[r.photo_id] = r.people_count || 0; });
     var assetsByPhoto = {};
@@ -4916,6 +4916,20 @@ async function loadAdminPhotos() {
     }
   } catch(err) {
     list.innerHTML = "<div style=\"font-size:9px;color:#c44\">could not load photos</div>";
+  }
+}
+
+// Supabase returns at most 1000 rows per request. Page through so admin
+// lists never silently drop rows (photo_assets passed 1000 on Dec 13 2026,
+// which made hundreds of photos show "no master" by mistake).
+async function sbSelectAll(makeQuery) {
+  var out = [], from = 0, step = 1000;
+  while (true) {
+    var r = await makeQuery().range(from, from + step - 1);
+    if (r.error) return { data: out, error: r.error };
+    out = out.concat(r.data || []);
+    if (!r.data || r.data.length < step) return { data: out, error: null };
+    from += step;
   }
 }
 
@@ -5665,9 +5679,9 @@ async function bulkUploadOne(it, opts) {
 async function bulkLoadCandidates() {
   if (bulk.candidates) return bulk.candidates;
   bulkSummary('loading site photos to match against…');
-  const res = await sb.from('photos').select('id,src,phash,img_w,img_h,for_sale,camera');
+  const res = await sbSelectAll(function () { return sb.from('photos').select('id,src,phash,img_w,img_h,for_sale,camera').order('id'); });
   if (res.error) throw res.error;
-  const assets = await sb.from('photo_assets').select('photo_id,width,height').eq('variant', 'print-master');
+  const assets = await sbSelectAll(function () { return sb.from('photo_assets').select('photo_id,width,height').eq('variant', 'print-master').order('id'); });
   const best = {};
   (assets.data || []).forEach(function (a) { const m = Math.max(a.width || 0, a.height || 0); if (m > (best[a.photo_id] || 0)) best[a.photo_id] = m; });
   const rows = res.data || [];
