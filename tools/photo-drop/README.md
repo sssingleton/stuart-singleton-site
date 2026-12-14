@@ -6,8 +6,8 @@ Drop or export a photo into one of these folders on the MacBook and it shows up 
 | Folder | What happens |
 |---|---|
 | `~/Downloads/AI Projects/Photo Dump/Web/` | hidden draft |
-| `~/Downloads/AI Projects/Photo Dump/Print/` | hidden draft, marked for sale (print sizes still follow resolution) |
-| `Master Photo Files For Print/` on the Toshiba external drive (found under `/Volumes`) | hidden draft, marked for sale. **Read-only**: files are never moved; what's been sent is tracked in `~/Library/Application Support/photo-drop/sent.tsv` |
+| `~/Downloads/AI Projects/Photo Dump/Print/` | hidden draft, not for sale (set sale by hand in /mr.manager) |
+| `Master Photo Files For Print/` on the Toshiba external drive (found under `/Volumes`) | hidden draft, not for sale. **Read-only**: files are never moved; what's been sent is tracked in `~/Library/Application Support/photo-drop/sent.tsv` |
 
 Then open `/mr.manager` → **Drop Inbox** and press Publish (or "Publish all titled").
 Nothing goes public on its own.

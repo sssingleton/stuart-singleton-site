@@ -5,7 +5,8 @@
 // Body: multipart/form-data
 //   preview   (file, required)  JPEG, long edge <= 2048, made on the Mac with sips
 //   master    (file, optional)  the untouched full-res export (print master), private bucket
-//   folder    'web' | 'print'   which Photo Dump folder it came from ('print' = mark for sale)
+//   folder    'web' | 'print'   which Photo Dump folder it came from (logged only; drops are NEVER marked
+//             for sale: Stuart 2026-12-13, for sale is set by hand in /mr.manager, not by folder or rating)
 //   filename, sha256 (of master if sent, else of preview), w, h (preview), mw, mh (master),
 //   camera_model (EXIF model string), taken_at (ISO)
 //   match_only '1'  name-matching pass: never creates a photo. If the file matches a site photo
@@ -245,7 +246,7 @@ Deno.serve(async (req) => {
 
   const span = w && h ? (h > w ? 'tall' : w / h >= 2 ? 'span-2' : '') : '';
   const ins = await admin.from('photos').insert({
-    src, tags: null, span, camera: cam, for_sale: folder === 'print', hidden: true, img_w: w, img_h: h, phash: ph,
+    src, tags: null, span, camera: cam, for_sale: false, hidden: true, img_w: w, img_h: h, phash: ph,
     source_filename: filename, captured_at: takenAt,
   }).select('id').single();
   if (ins.error) return json({ error: 'save photo: ' + ins.error.message }, 500);
