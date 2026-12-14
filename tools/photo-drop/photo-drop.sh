@@ -5,9 +5,9 @@
 #   Print masters: /Volumes/Photography/01_Masters_Print on the Synology (since 2026-12-13; override with
 #       $PHOTO_DROP_MASTER_DIR), falling back to Master Photo Files For Print on the Toshiba. READ-ONLY: files are never moved, renamed or touched. What has
 #       been sent is tracked in ~/Library/Application Support/photo-drop/sent.tsv, so only new files go.
-#       Subfolders included. Lands as a hidden draft marked for sale.
+#       Subfolders included. Lands as a hidden draft, not for sale.
 #   Photo Dump/Web/    (MacBook) -> hidden draft; sent files move to Web/Sent to site/<date>/
-#   Photo Dump/Print/  (MacBook) -> hidden draft marked for sale; same move
+#   Photo Dump/Print/  (MacBook) -> hidden draft, not for sale; same move
 #
 # Per file: sips makes a 2048px JPEG preview; the full export goes along as the private print master
 # (HEIC/TIFF converted to a q95 JPEG first). The site skips exact duplicates (SHA-256) and near
