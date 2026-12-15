@@ -57,16 +57,6 @@
       "alt": "Rocks on the Mediterranean coast"
     },
     {
-      "dir": "harbor-light",
-      "pick": "03",
-      "alt": "Harbor light at the end of a jetty"
-    },
-    {
-      "dir": "white-church",
-      "pick": "07",
-      "alt": "White church steeple in Vermont"
-    },
-    {
       "dir": "hillside-town",
       "pick": "06",
       "alt": "Pastel houses below a hillside"
@@ -82,19 +72,9 @@
       "alt": "Glass towers against a blue sky"
     },
     {
-      "dir": "river-silo",
-      "pick": "05",
-      "alt": "Silo across the river"
-    },
-    {
       "dir": "vt-pine",
       "pick": "07",
       "alt": "Pine on a Vermont ridge"
-    },
-    {
-      "dir": "ice-pine",
-      "pick": "06",
-      "alt": "Ice on pine needles"
     }
   ]
 }
