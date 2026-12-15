@@ -9041,7 +9041,7 @@ function dLoadGallery(url) {
     el.innerHTML = (mf.photos || []).map(function (ph, i) {
       var pick = ph.pick || (ps[1] && ps[1].id) || 'before';
       var lab = (ps.find(function (x) { return x.id === pick; }) || {}).label || '';
-      return '<figure class="dg-gx"><img id="dgx-' + i + '" src="' + dEsc(base + ph.dir + '/' + pick + '.jpg') + '" alt="' + dEsc(ph.alt || '') + '"' + (i ? ' loading="lazy"' : '') + '>'
+      return '<figure class="dg-gx"><img id="dgx-' + i + '" src="' + dEsc(base + ph.dir + '/' + pick + '.jpg') + '" alt="' + dEsc(ph.alt || '') + '">'
         + '<figcaption class="dg-cap" id="dgx-cap-' + i + '">' + (pick === 'before' ? 'Before' : 'Preset · ' + dEsc(lab)) + '</figcaption>'
         + '<div class="dg-chips">' + ps.map(function (x) {
           var src = base + ph.dir + '/' + x.id + '.jpg';
