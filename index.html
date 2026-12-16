@@ -2916,7 +2916,8 @@ async function loadPhotos() {
   let rankDone = false;
   const rankP = loadGalleryRank().then(() => { rankDone = true; });
   try {
-    const { data, error } = await sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+    // Paged: the API caps one response at 1,000 rows and there are more public photos than that.
+    const { data, error } = await sbSelectAll(() => sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false }).order('id'));
     if (error || !data || data.length === 0) throw new Error('empty');
     PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
     await Promise.all([attachMasterDims(), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
@@ -2949,9 +2950,9 @@ loadPhotos();
 // the web src as before.
 async function attachMasterDims() {
   try {
-    const { data, error } = await sb.from('photo_assets')
+    const { data, error } = await sbSelectAll(() => sb.from('photo_assets')
       .select('photo_id,width,height')
-      .eq('variant', 'print-master');
+      .eq('variant', 'print-master').order('id'));
     if (error || !data) return;
     const byId = {};
     data.forEach(a => {
@@ -3291,7 +3292,8 @@ let galleryView = (new URLSearchParams(location.search).get('view') === 'sets') 
 let GALLERY_RANK = new Map();
 async function loadGalleryRank() {
   try {
-    const r = await sb.rpc('gallery_photo_order');
+    // Paged: one row per public photo, and RPC results are capped at 1,000 rows like table reads.
+    const r = await sbSelectAll(() => sb.rpc('gallery_photo_order').order('pos').order('photo_id'));
     if (!r.error && Array.isArray(r.data)) GALLERY_RANK = new Map(r.data.map(x => [String(x.photo_id), Number(x.pos)]));
   } catch (e) {}
 }
@@ -6145,9 +6147,11 @@ let favMap = new Map(), favReady = false;
 const favSet = { has: function (id) { return favMap.has(Number(id)); }, get size() { return favMap.size; } };
 function favRating(id) { return favMap.get(Number(id)) || 0; }
 async function loadFavorites() {
-  var r = await sb.from('photo_favorites').select('photo_id,rating');
+  // Paged: the API caps one response at 1,000 rows, so an unpaged read silently dropped
+  // the newest ratings once the table passed 1,000 (they showed as unrated).
+  var r = await sbSelectAll(function () { return sb.from('photo_favorites').select('photo_id,rating').order('photo_id'); });
   if (r.error) { // rating column not there yet: fall back to plain favorites as 5 stars
-    r = await sb.from('photo_favorites').select('photo_id');
+    r = await sbSelectAll(function () { return sb.from('photo_favorites').select('photo_id').order('photo_id'); });
     if (r.error) { favReady = false; return; }
   }
   favMap = new Map((r.data || []).map(function (x) { return [Number(x.photo_id), Number(x.rating) || 5]; }));
