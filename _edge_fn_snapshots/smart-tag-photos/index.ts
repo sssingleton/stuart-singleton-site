@@ -1,4 +1,5 @@
-// smart-tag-photos: Claude's own in-depth tags for every photo, for internal search in /mr.manager.
+// smart-tag-photos: Claude's own in-depth tags for every photo, for internal search in /mr.manager
+// and for "Similar photos" on the public photo view (through similar_photos_public, ids only).
 //
 // Writes ONLY public.photo_smart_tags. Never touches photos.tags (Stuart's tags), titles,
 // or anything public. Two layers per photo:
@@ -7,10 +8,13 @@
 //   2. Words, from a vision model: subjects, setting, mood, light, composition, style, free
 //      association keywords (Cosmos-style), book/series candidates (e.g. "reflections"), a summary.
 //
-// Runs on its own: pg_cron job "smart-tag-photos" every 10 min while any photo has no smart tags
+// Runs on its own: pg_cron job "smart-tag-photos" every 30 min while any photo has no smart tags
 // (token name 'smart-tag' in public.app_job_tokens). Also callable by a signed-in site admin.
 // Body (optional): { ids?: number[], limit?: number, retag?: boolean }
-// AI: GEMINI_API_KEY first, ANTHROPIC_API_KEY fallback (same secrets as auto-title-photos).
+// AI (Dec 16 2026): Cloudflare Workers AI first, through the photos Worker
+// (https://photos.stuartsingleton.com/internal/vision-tag, Bearer = app_job_tokens 'agent-photos').
+// Then GEMINI_API_KEY, then ANTHROPIC_API_KEY, only if those secrets are set and working.
+// Gemini's prepaid credits ran out on Dec 14 2026, which is what stopped tagging.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64';
@@ -25,7 +29,8 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-const MODEL_TAG = 'smart-tag v1';
+const MODEL_TAG = 'smart-tag v2';
+const CF_VISION_URL = 'https://photos.stuartsingleton.com/internal/vision-tag';
 
 // Series = possible books / collections. The model may add others, lowercase plural nouns.
 const SERIES = ['reflections', 'silhouettes', 'windows and doors', 'neon nights', 'long exposures', 'symmetry', 'minimal',
@@ -158,26 +163,41 @@ function palette(img: any) {
 }
 
 // ---------- words ----------
-async function ask(prompt: string, img: { data: string; mime: string }): Promise<{ out: any; model: string }> {
-  const g = Deno.env.get('GEMINI_API_KEY');
-  if (g) {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': g },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM + '\n\nReply with ONE JSON object matching this schema:\n' + JSON.stringify(SCHEMA) }] },
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json' },
-      }),
-    });
-    if (r.ok) {
-      const d = await r.json();
-      const text = (d.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
-      try { return { out: JSON.parse(text), model: 'gemini-flash-latest' }; } catch { /* fall through to Anthropic */ }
-    } else if (!Deno.env.get('ANTHROPIC_API_KEY')) throw new Error('gemini ' + r.status + ': ' + (await r.text()).slice(0, 200));
+let cfToken: string | null | undefined;
+async function askCloudflare(prompt: string, img: { data: string; mime: string }): Promise<{ out: any; model: string }> {
+  if (cfToken === undefined) {
+    const t = await admin.from('app_job_tokens').select('token').eq('name', 'agent-photos').maybeSingle();
+    cfToken = t.data?.token ?? null;
   }
-  const a = Deno.env.get('ANTHROPIC_API_KEY');
-  if (!a) throw new Error('no AI key');
+  if (!cfToken) throw new Error('cloudflare: no agent-photos token');
+  const r = await fetch(CF_VISION_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfToken}` },
+    body: JSON.stringify({ system: SYSTEM, prompt, image_b64: img.data, mime: img.mime, schema: SCHEMA }),
+  });
+  if (!r.ok) throw new Error('cloudflare ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  const d = await r.json();
+  if (!d?.out) throw new Error('cloudflare: empty answer');
+  return { out: d.out, model: 'cf ' + String(d.model || '').replace('@cf/', '') };
+}
+
+async function askGemini(g: string, prompt: string, img: { data: string; mime: string }): Promise<{ out: any; model: string }> {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': g },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM + '\n\nReply with ONE JSON object matching this schema:\n' + JSON.stringify(SCHEMA) }] },
+      contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: prompt }] }],
+      generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json' },
+    }),
+  });
+  if (!r.ok) throw new Error('gemini ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  const d = await r.json();
+  const text = (d.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
+  return { out: JSON.parse(text), model: 'gemini-flash-latest' };
+}
+
+async function askAnthropic(a: string, prompt: string, img: { data: string; mime: string }): Promise<{ out: any; model: string }> {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': a, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
@@ -191,6 +211,16 @@ async function ask(prompt: string, img: { data: string; mime: string }): Promise
   if (!r.ok) throw new Error('anthropic ' + r.status + ': ' + (await r.text()).slice(0, 200));
   const d = await r.json();
   return { out: d.content.find((b: any) => b.type === 'tool_use')?.input, model: 'claude-sonnet-4-6' };
+}
+
+async function ask(prompt: string, img: { data: string; mime: string }): Promise<{ out: any; model: string }> {
+  const errors: string[] = [];
+  try { return await askCloudflare(prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 160)); }
+  const g = Deno.env.get('GEMINI_API_KEY');
+  if (g) { try { return await askGemini(g, prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 120)); } }
+  const a = Deno.env.get('ANTHROPIC_API_KEY');
+  if (a) { try { return await askAnthropic(a, prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 120)); } }
+  throw new Error(errors.join(' | ') || 'no AI available');
 }
 
 const clean = (v: unknown, max: number) => {
@@ -213,12 +243,14 @@ async function tagOne(p: Photo) {
   ].filter(Boolean).join('\n');
   const { out, model } = await ask(prompt, { data: encodeBase64(big), mime: 'image/jpeg' });
   if (!out) throw new Error('empty model answer');
+  const subjects = clean(out.subjects, 10), keywords = clean(out.keywords, 18);
+  if (!subjects.length && !keywords.length) throw new Error('model answer had no tags');
   const w = p.img_w || img.width, h = p.img_h || img.height;
   const row = {
     photo_id: p.id,
     ...col,
-    subjects: clean(out.subjects, 10), setting: clean(out.setting, 4), mood: clean(out.mood, 6), light: clean(out.light, 5),
-    composition: clean(out.composition, 6), style: clean(out.style, 5), keywords: clean(out.keywords, 18), series: clean(out.series, 5),
+    subjects, setting: clean(out.setting, 4), mood: clean(out.mood, 6), light: clean(out.light, 5),
+    composition: clean(out.composition, 6), style: clean(out.style, 5), keywords, series: clean(out.series, 5),
     people_count: Number.isFinite(+out.people_count) ? Math.max(0, Math.min(99, Math.round(+out.people_count))) : null,
     print_appeal: Number.isFinite(+out.print_appeal) ? Math.max(1, Math.min(5, Math.round(+out.print_appeal))) : null,
     summary: typeof out.summary === 'string' ? out.summary.replace(/[—–]/g, ', ').slice(0, 300) : null,
@@ -228,7 +260,8 @@ async function tagOne(p: Photo) {
   };
   const up = await admin.from('photo_smart_tags').upsert(row, { onConflict: 'photo_id' });
   if (up.error) throw up.error;
-  return { id: p.id, colors: row.color_names, series: row.series, mood: row.mood };
+  await admin.from('smart_tag_failures').delete().eq('photo_id', p.id);
+  return { id: p.id, model, colors: row.color_names, series: row.series, mood: row.mood };
 }
 
 Deno.serve(async (req) => {
@@ -273,7 +306,7 @@ Deno.serve(async (req) => {
   for (let i = 0; i < todo.length; i += 2) {
     if (Date.now() - started > 100_000) break;
     const res = await Promise.allSettled(todo.slice(i, i + 2).map(tagOne));
-    res.forEach((r, j) => r.status === 'fulfilled' ? done.push(r.value) : failed.push({ id: todo[i + j].id, error: String((r.reason as any)?.message || r.reason).slice(0, 200) }));
+    res.forEach((r, j) => r.status === 'fulfilled' ? done.push(r.value) : failed.push({ id: todo[i + j].id, error: String((r.reason as any)?.message || r.reason).slice(0, 300) }));
   }
   // remember failures so one broken image can't block the queue (skipped after 3 tries)
   for (const f of failed) await admin.rpc('smart_tag_note_failure', { pid: f.id, err: f.error });

@@ -3400,7 +3400,21 @@ function gxHam(a, b) {
   return d;
 }
 const GX_WEAK_TAGS = new Set(['color', 'outdoor', 'indoor', 'day', 'travel', 'unedited']);
-function gxSimilar(p, limit) {
+// Server ranking (2026-12-16): similar_photos_public() scores every visible photo by shared smart tags
+// (subjects, mood, setting, light, style, keywords, series, colours) + Stuart's tags. Ids and scores only.
+// Without it (still loading, or the photo isn't tagged yet) the local tag + phash score below is used.
+const GX_SIM_CACHE = new Map();
+async function gxServerSimilar(id) {
+  if (GX_SIM_CACHE.has(id)) return GX_SIM_CACHE.get(id);
+  let m = null;
+  try {
+    const r = await sb.rpc('similar_photos_public', { photo: Number(id), lim: 60 });
+    if (!r.error && Array.isArray(r.data) && r.data.length) m = new Map(r.data.map(x => [String(x.photo_id), Number(x.score) || 0]));
+  } catch (e) {}
+  GX_SIM_CACHE.set(id, m);
+  return m;
+}
+function gxSimilar(p, limit, server) {
   const pt = new Set(getTagsArray(p).map(t => t.toLowerCase()));
   const pSets = new Set(gxSetsOf(p).map(s => s.slug));
   const scored = [];
@@ -3415,7 +3429,9 @@ function gxSimilar(p, limit) {
     const hashSim = Math.max(0, (30 - ham) / 30);
     // black & white only next to black & white, color next to color
     const bwP = pt.has('black & white'), bwQ = qt.includes('black & white');
-    let score = 0.58 * tagSim + 0.34 * hashSim + (photoCamera(q) === photoCamera(p) ? 0.05 : 0) - (bwP !== bwQ ? 0.18 : 0);
+    let score = server
+      ? 0.8 * (server.get(String(q.id)) || 0) + 0.12 * hashSim + (photoCamera(q) === photoCamera(p) ? 0.03 : 0)
+      : 0.58 * tagSim + 0.34 * hashSim + (photoCamera(q) === photoCamera(p) ? 0.05 : 0) - (bwP !== bwQ ? 0.18 : 0);
     const inSameSet = gxSetsOf(q).some(s => pSets.has(s.slug));
     scored.push({ q, score, inSameSet });
   });
@@ -3563,9 +3579,13 @@ function openPhotoDetail(id, srcEl, opts) {
   const n = window.innerWidth <= 600 ? 2 : window.innerWidth <= 900 ? 3 : Math.min(6, Math.max(3, Math.floor((window.innerWidth - 144 + 24) / 244)));
   const grid = gxPd.querySelector('.pd-sim-grid');
   grid.style.setProperty('--gg', galleryGap() + 'px');
-  const sim = gxSimilar(p, n * 5);
+  const sim = gxSimilar(p, n * 5, GX_SIM_CACHE.get(String(p.id)) || null);
   grid.innerHTML = gxGridHTML(sim, n);
   gxPd.querySelector('.pd-sim').style.display = sim.length ? '' : 'none';
+  if (!GX_SIM_CACHE.has(String(p.id))) gxServerSimilar(String(p.id)).then(m => {
+    if (!m || gxCurrent !== p) return;
+    grid.innerHTML = gxGridHTML(gxSimilar(p, n * 5, m), n);
+  });
 
   gxPd.hidden = false;
   gxPd.scrollTop = 0;
@@ -4736,9 +4756,13 @@ async function loadAdminPhotos() {
     if (phRes.error) throw phRes.error;
     var asRes = await sbSelectAll(function(){ return sb.from("photo_assets").select("photo_id,variant,width,height,bytes").order("id"); });
     // People counts from the smart tags, so the Agent library toggle can warn (no model releases).
-    var pplRes = await sbSelectAll(function(){ return sb.from("photo_smart_tags").select("photo_id,people_count").order("photo_id"); });
-    var peopleByPhoto = {};
-    (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){ peopleByPhoto[r.photo_id] = r.people_count || 0; });
+    // Also the smart tags' words, shown on each row (Stuart's own tags first; "auto:" = Claude's smart tags).
+    var pplRes = await sbSelectAll(function(){ return sb.from("photo_smart_tags").select("photo_id,people_count,subjects,mood,setting").order("photo_id"); });
+    var peopleByPhoto = {}, autoTagsByPhoto = {};
+    (pplRes && pplRes.data ? pplRes.data : []).forEach(function(r){
+      peopleByPhoto[r.photo_id] = r.people_count || 0;
+      autoTagsByPhoto[r.photo_id] = [].concat(r.subjects || [], r.setting || [], r.mood || []).slice(0, 8).join(", ");
+    });
     var assetsByPhoto = {};
     (asRes && asRes.data ? asRes.data : []).forEach(function(a){
       (assetsByPhoto[a.photo_id] = assetsByPhoto[a.photo_id] || []).push(a);
@@ -4806,7 +4830,8 @@ async function loadAdminPhotos() {
       html += "<div class=\"admin-photo-row\" data-id=\"" + pid + "\" data-span=\"" + pspan + "\" data-hidden=\"" + isHid + "\" draggable=\"true\">";
       html += "<span class=\"admin-drag-handle\">&#8942;</span>";
       html += "<img class=\"admin-photo-thumb" + (isHid ? " admin-thumb-hidden" : "") + "\" src=\"" + thumbURL(p.src||"", 320, 70) + "\" onerror=\"this.onerror=null;this.src='" + (p.src||"") + "';this.style.background='#222'\">";
-      html += "<div class=\"admin-photo-info\"><span><b style=\"color:#888;font-weight:400\">#" + pid + "</b> · " + (p.tags||"no tags") + "</span>";
+      html += "<div class=\"admin-photo-info\"><span><b style=\"color:#888;font-weight:400\">#" + pid + "</b> · " + (p.tags||"<span style=\"color:#555\">no tags of yours</span>") + "</span>";
+      html += "<span style=\"color:#5a6a7a\" title=\"Smart tags (Claude, internal): used for Find Photos and Similar photos\">auto: " + (autoTagsByPhoto[pid] ? autoTagsByPhoto[pid].replace(/</g, "&lt;") : "not tagged yet") + "</span>";
       html += "<span style=\"color:#3a3a3a\">" + dimsTxt + " · offers: " + offeredTxt + "</span>";
       html += "<div class=\"dash-badges\">" + badges + "</div></div>";
       html += favStarHTML(pid);
