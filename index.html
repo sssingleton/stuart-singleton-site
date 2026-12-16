@@ -9242,6 +9242,11 @@ function openPackDetail(id) {
     + (isPro ? scenePickerHTML() : '') + (gal ? '' : dSamplesHTML(p, cov)) + '</div>'
     + '<div class="dg-panel"><div class="dg-name">' + dEsc(p.name) + '</div><div class="dg-sub">' + dEsc(p.short_description || '') + '</div>'
     + (p.long_description ? '<p class="dg-long">' + dEsc(p.long_description) + '</p>' : '')
+    + (p.slug === 'heliograph-sun-pack' ? '<details class="dg-how"><summary>How it works</summary>'
+      + '<p>The colour of daylight depends on how high the sun is. Low sun crosses far more air, about 5.6 times as much at 10\u00b0 as straight overhead. Air scatters blue more than red, so the longer that path, the warmer the light. That is golden hour. After sunset the beam is gone and only the sky is left, which is why blue hour is blue.</p>'
+      + '<p>Each preset is set from a model of that: where the sun sits, how much air its light passes through, and the colour that comes out, in Kelvin. Pick the one that matches when you shot and the white balance is set for that light, instead of being guessed from the picture like auto white balance.</p>'
+      + '<p>They only touch white balance, so they work on top of an edit you already have. They do the most on raw files (RAF, DNG, CR2), where the white balance is still yours to set.</p>'
+      + '<p><a href="/heliograph">Work it out for one photo with Heliograph \u2192</a></p></details>' : '')
     + (p.includes ? '<div class="dg-kv"><span>Includes</span>' + dEsc(p.includes) + '</div>' : '')
     + (p.compatibility ? '<div class="dg-kv"><span>Works with</span>' + dEsc(p.compatibility) + '</div>' : '')
     + (p.is_free ? dFreeFormHTML(p) : '<div class="dg-price">$5' + (isPro ? '<span> · any 5 $20 · any 10 $35 · all 15 $45</span>' : '') + '</div>'
@@ -9440,7 +9445,7 @@ function dlFile(btn, packId, fileId, code) {
     + '.dg-body{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;padding:22px}.dg-media img{width:100%;display:block;border:1px solid #e2dfd7}'
     + '.dg-ab{display:flex;gap:6px;margin-top:10px}.dg-ab .pm-btn{border-color:#d8d5cd;color:#908b82}.dg-ab .pm-btn.active{border-color:#1a1a1a;color:#1a1a1a}'
     + '.dg-panel{display:flex;flex-direction:column;gap:12px}.dg-name{font-family:var(--display,inherit);font-size:clamp(30px,4vw,44px);letter-spacing:.02em;line-height:1}'
-    + '.dg-sub{font-family:var(--sans);font-size:14px;color:#4a4640}.dg-long{font-family:var(--sans);font-size:13px;color:#6a655c;line-height:1.6;margin:0}'
+    + '.dg-sub{font-family:var(--sans);font-size:14px;color:#4a4640}.dg-long{font-family:var(--sans);font-size:13px;color:#6a655c;line-height:1.6;margin:0}.dg-how{font-family:var(--sans);font-size:13px;color:#6a655c;line-height:1.6;border-top:1px solid #e2dfd7;padding-top:10px}.dg-how summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#1a1a1a}.dg-how p{margin:10px 0 0}.dg-how a{color:#1a1a1a}'
     + '.dg-kv{font-family:var(--sans);font-size:12px;color:#4a4640;line-height:1.5}.dg-kv span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#b0aaa0;margin-bottom:2px}'
     + '.dg-price{font-family:var(--sans);font-size:22px;font-weight:600}.dg-price span{font-size:12px;font-weight:400;color:#8a857c}'
     + '.dg-printlink{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#4a4640}'
