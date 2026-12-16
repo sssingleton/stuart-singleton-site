@@ -6,7 +6,7 @@
 // finishes (admin JWT, checked with public.is_site_admin()).
 // The catalog feeds pick the new copy up on their next GitHub Action run.
 //
-// Body (optional): { ids?: number[], limit?: number }   default: up to 4 untitled photos, oldest first
+// Body (optional): { ids?: number[], limit?: number }   default: up to 4 untitled photos, live (visible) ones first, then oldest first
 // Small batches on purpose: Supabase Disk IO ran out on 2026-12-16, keep the load gentle.
 // Only fills rows whose title is still empty, so it never overwrites Stuart's edits and
 // two overlapping runs can't fight over a row.
@@ -221,7 +221,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* defaults */ }
   const limit = Math.min(15, Math.max(1, +body.limit || 4));
 
-  let q = admin.from('photos').select('id,src,tags,camera,created_at').is('title', null).order('id', { ascending: true }).limit(limit);
+  let q = admin.from('photos').select('id,src,tags,camera,created_at').is('title', null).order('hidden', { ascending: true }).order('id', { ascending: true }).limit(limit);
   if (Array.isArray(body.ids) && body.ids.length) q = q.in('id', body.ids.map(Number).filter(Boolean).slice(0, 50));
   const todo = await q;
   if (todo.error) return json({ error: todo.error.message }, 500);
