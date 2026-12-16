@@ -4797,6 +4797,7 @@ async function loadAdminPhotos() {
       if (adminPhotoFilter === 'agent') return !!p.agent_library;
       if (adminPhotoFilter === 'fav') return favSet.has(Number(p.id));
       if (adminPhotoFilter === 'fav4') return favRating(p.id) >= 4;
+      if (adminPhotoFilter === 'unrated') return !favSet.has(Number(p.id));
       if (adminPhotoFilter === 'lowres') return !a.printReady; // genuinely can't print any size
       return true; // 'all'
     });
@@ -6398,8 +6399,9 @@ function getAdminPanelHTML(fullpage) {
           <button class="dash-filter-btn" data-filter="nomaster">No Master</button>
           <button class="dash-filter-btn" data-filter="lowres">Not Print-Ready</button>
           <button class="dash-filter-btn" data-filter="agent" title="Photos with MCP License turned on">MCP License</button>
-          <button class="dash-filter-btn" data-filter="fav" title="Every photo you rated, highest first">★ Rated</button>
-          <button class="dash-filter-btn" data-filter="fav4" title="4 and 5 star photos, highest first">★★★★+</button>
+          <button class="dash-filter-btn" data-filter="unrated" title="Photos you haven't given any stars yet">Not rated</button>
+          <button class="dash-filter-btn" data-filter="fav" title="Every photo you rated (1-5 stars), highest first">Rated · any</button>
+          <button class="dash-filter-btn" data-filter="fav4" title="Only 4 and 5 star photos, highest first">Rated · 4-5 ★</button>
         </div>
         <div id="mcp-tiers" class="mcp-tiers"></div>
         <div id="admin-photo-list" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
