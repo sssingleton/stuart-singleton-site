@@ -3,7 +3,7 @@
   "name": "com.stuartsingleton/heliograph",
   "title": "Heliograph",
   "description": "Lightroom white balance from the sun: capture time and place in, Kelvin and an .xmp preset out.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://stuartsingleton.com/heliograph",
   "icons": [{ "src": "https://stuartsingleton.com/labs/heliograph/icon.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "remotes": [{ "type": "streamable-http", "url": "https://stuartsingleton.com/mcp/heliograph" }]

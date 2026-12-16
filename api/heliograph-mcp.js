@@ -15,7 +15,7 @@ const ICONS = [
   { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
 ];
 const SERVER = {
-  name: 'heliograph', title: 'Heliograph by Stuart Singleton', version: '0.1.1',
+  name: 'heliograph', title: 'Heliograph by Stuart Singleton', version: '0.1.2',
   websiteUrl: 'https://stuartsingleton.com/heliograph', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -44,7 +44,7 @@ const TOOLS = [
         longitude: { type: 'number', minimum: -180, maximum: 180, description: 'Degrees, east positive.' },
         place: { type: 'string', description: 'Place name, used only when latitude/longitude are not given (looked up on OpenStreetMap).' },
         altitude_m: { type: 'number', minimum: -500, maximum: 9000, description: 'Metres above sea level. If left out it is looked up for the coordinates (falls back to 150 m).' },
-        light: { type: 'string', enum: ['sun', 'shade', 'overcast'], default: 'sun', description: 'What lit the subject: direct sun, open shade (blue sky only), or cloud cover.' },
+        light: { type: 'string', enum: ['sun', 'shade', 'overcast'], default: 'sun', description: 'What lit the subject. sun = the direct beam, which warms as the sun gets lower. shade = lit by blue sky only, much cooler, near the Open Shade preset. overcast = cloud light, near the Overcast presets. Sun height still matters, but far less for shade and overcast.' },
         haze: { type: 'number', minimum: 0, maximum: 1, default: 0.3, description: '0 = crystal clear air, 1 = heavy haze.' },
         neutral: { type: 'number', minimum: 0, maximum: 1, default: 0.7, description: 'How far toward neutral to correct. 1 = fully neutral, 0 = keep all of the light\'s mood. Default 0.7 keeps 30% of the mood.' },
         tint: { type: 'integer', minimum: -150, maximum: 150, default: 0, description: 'Lightroom tint written into the preset.' },
@@ -62,7 +62,8 @@ const TOOLS = [
     description:
       'The free Heliograph Sun Pack: 11 Lightroom/Camera Raw white balance presets built from the sun model, one per kind of daylight ' +
       '(Blue Hour Deep, Blue Hour, Afterglow, Sunset Sliver, Golden Hour, Low Sun, Mid Morning, High Sun, Open Shade, Overcast Low Sun, Overcast). ' +
-      'Lists them with when to use each. Ask for one preset (by number or name) or all of them to get the .xmp files.',
+      'Lists them with when to use each. Ask for one preset (by number or name) or all of them to get the .xmp files. ' +
+      'The numbers are fixed, built for Nashville defaults (150 m, haze 0.3, 70% toward neutral). When the capture time and place are known, sun_white_balance is more accurate.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -211,6 +212,8 @@ async function sunWhiteBalance(a) {
   }
   alt = num(alt, -500, 9000);
 
+  if (a.time === undefined || a.time === null || String(a.time).trim() === '')
+    throw new ToolInputError('Missing required argument: time (capture time, ISO 8601, e.g. 2026-11-24T16:42 local at the place, or 2026-11-24T16:42:00-06:00).');
   const t = await resolveInstant(a.time, lat, lon);
   const p = S.sunPosition(t.date, lat, lon);
   const sc = S.sceneKelvin(p.elevation, alt, haze, light);
@@ -230,13 +233,17 @@ async function sunWhiteBalance(a) {
   const desc = `Sun ${elev}° up, ${light}. Light ≈ ${lightK}K (haze ${haze}, ${Math.round(alt)} m); Lightroom temp = 5500 + ${corr}·(light − 5500), keeping ${mood}% of the mood. Raw files only for true Kelvin. ${SITE.replace('https://', '')}`;
   const xmp = a.include_xmp === false ? null : makeXmp(name, desc, wb, tint);
 
+  const loc = new Date(t.date.getTime() + t.offMin * 60000).toISOString().slice(0, 16).replace('T', ' ');
   const lines = [
+    'Kelvin here is exact for raw files (RAF, DNG, CR2...). On JPEG/HEIC, Lightroom\'s temperature slider is relative, so use these numbers as a direction (warmer or cooler), not a value.',
     `Sun ${elev >= 0 ? elev + '° above' : Math.abs(elev) + '° below'} the horizon, azimuth ${az}° (${PHASE[sc.phase] || sc.phase}).`,
     `Light on the subject (${light}): about ${lightK}K.`,
-    `Lightroom white balance: Temp ${wb}, Tint ${tint >= 0 ? '+' : ''}${tint} (${Math.round(corr * 100)}% toward neutral, ${mood}% of the light's mood kept).`,
+    `Lightroom white balance: Temp ${wb}, Tint ${tint >= 0 ? '+' : ''}${tint}.`,
+    corr < 1
+      ? `Why ${wb} and not ${lightK}: Temp ${lightK} would make the light fully neutral and Daylight (5500) would keep all of its colour. Heliograph sits ${Math.round(corr * 100)}% of the way to neutral by default, so ${mood}% of the light's mood stays. Set neutral to 1 for a fully neutral balance.`
+      : 'Set fully neutral (neutral = 1).',
     `Nearest Sun Pack preset: ${near.id} ${near.name} (${near.lightroomTemp}K).`,
-    'Kelvin is exact on raw files. On JPEG/HEIC, treat it as a direction (warmer or cooler), not an absolute value.',
-    `Time read as ${t.date.toISOString()} (offset ${offTxt}, ${t.offSrc}). Altitude ${Math.round(alt)} m (${altSrc}).${placeName ? ' Place: ' + placeName + '.' : ''}`,
+    `Time read as ${loc} local${t.zone ? ' (' + t.zone + ')' : ''}, ${offTxt} (${t.offSrc}), which is ${t.date.toISOString().slice(0, 16).replace('T', ' ')} UTC. Altitude ${Math.round(alt)} m (${altSrc}).${placeName ? ' Place: ' + placeName + '.' : ''}`,
   ];
   if (xmp) lines.push('Save the .xmp below into Lightroom\'s presets (File > Import Develop Profiles and Presets) and apply it.');
   const content = [{ type: 'text', text: lines.join('\n') }];
@@ -303,6 +310,15 @@ async function handleOne(msg) {
     case 'tools/call': {
       const args = params.arguments || {};
       try {
+        const tool = TOOLS.find(t => t.name === params.name);
+        if (tool) {
+          const known = Object.keys(tool.inputSchema.properties || {});
+          const unknown = Object.keys(args).filter(k => !known.includes(k));
+          if (unknown.length) {
+            const hint = unknown.map(k => /date|when|timestamp/i.test(k) && known.includes('time') ? `"${k}" (did you mean "time"?)` : `"${k}"`).join(', ');
+            throw new ToolInputError(`Unknown argument${unknown.length > 1 ? 's' : ''}: ${hint}. Accepted: ${known.join(', ')}.`);
+          }
+        }
         if (params.name === 'sun_white_balance') return { jsonrpc: '2.0', id, result: await sunWhiteBalance(args) };
         if (params.name === 'sun_pack') return { jsonrpc: '2.0', id, result: sunPack(args) };
         return rpcError(id, -32602, `Unknown tool: ${params.name}`);
