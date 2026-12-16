@@ -1,9 +1,9 @@
-# Apply the Triad grade (same model as swatches.py) on top of each Sun Pack example image. Medium strength.
+# Apply the Triad grade (same model as swatches.py) on top of each Sun Pack example image. Shown at Strong.
 import csv, colorsys, json, os, shutil, sys
 import numpy as np
 from PIL import Image
 CSV='/Volumes/Photography/06_Presets_and_LUTs/Editing/heliograph-sun-pack/grade-values.csv'
-ex=sys.argv[1]; K=float(os.environ.get('K','0.35')); strength=sys.argv[2] if len(sys.argv)>2 else '2 Medium'
+ex=sys.argv[1]; K=float(os.environ.get('K','0.6')); strength=sys.argv[2] if len(sys.argv)>2 else '2 Medium'
 rows=[r for r in csv.DictReader(open(CSV)) if r['style']=='Triad' and r['strength']==strength]
 by={r['time'][:2]:r for r in rows}
 m=json.load(open(f'{ex}/manifest.json'))
@@ -25,5 +25,5 @@ for ph in m['photos']:
         o.save(f'{out}/{d}/{k}.jpg',quality=82,optimize=True,progressive=True,**({'icc_profile':icc} if icc else {}))
     print(d,'ok')
 tm=dict(m); tm['base']='/labs/heliograph/examples/triad/'
-tm['presets']=[{'id':'before','label':'Before'}]+[{'id':k,'label':f"{by[k]['time']} · Medium"} for k in sorted(by)]
+tm['presets']=[{'id':'before','label':'Before'}]+[{'id':k,'label':f"{by[k]['time']} · Strong"} for k in sorted(by)]
 json.dump(tm,open(f'{out}/manifest.json','w'),indent=2)
