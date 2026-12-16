@@ -75,6 +75,31 @@
       "dir": "vt-pine",
       "pick": "07",
       "alt": "Pine on a Vermont ridge"
+    },
+    {
+      "dir": "harbor-town",
+      "pick": "07",
+      "alt": "Pastel harbor town below a green hillside"
+    },
+    {
+      "dir": "village-lane",
+      "pick": "07",
+      "alt": "Village street under the trees"
+    },
+    {
+      "dir": "hillside-roofs",
+      "pick": "07",
+      "alt": "Tiled rooftops below a wooded hillside"
+    },
+    {
+      "dir": "yellow-tree",
+      "pick": "07",
+      "alt": "Yellow autumn tree"
+    },
+    {
+      "dir": "nashville-tower",
+      "pick": "08",
+      "alt": "Downtown Nashville tower against a deep blue sky"
     }
   ]
 }
