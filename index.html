@@ -6290,7 +6290,7 @@ async function loadDropInbox() {
     var dup = d.status === 'possible_duplicate';
     var extra = '<div class="find-meta" style="color:#3a3a3a;">' + bulkEsc(d.filename) + ' · ' + d.folder + '</div>' +
       (d.status === 'awaiting_rating' ? '<div class="find-meta" style="color:#3a5a7a;">Hidden until you rate it: any star rating publishes it</div>' : '') +
-      (dup ? '<div class="find-meta" style="color:#b5651d;">Possible duplicate of <a href="/photos?photo=' + d.duplicate_of + '" target="_blank" rel="noopener">#' + d.duplicate_of + '</a>, kept hidden</div>' : '') +
+      (d.duplicate_of ? '<div class="find-meta" style="color:#b5651d;">Possible duplicate of <a href="/photos?photo=' + d.duplicate_of + '" target="_blank" rel="noopener">#' + d.duplicate_of + '</a>' + (dup ? ', kept hidden' : '') + '</div>' : '') +
       '<div class="find-acts"><button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'published\')">' + (dup ? 'Not a duplicate, publish' : 'Publish') + '</button>' +
       '<button class="admin-btn" onclick="dropDecide(this,' + d.id + ',' + d.photo_id + ',\'rejected\')" title="keeps it hidden and off this list">' + (dup ? 'Duplicate, hide it' : 'Not this one') + '</button></div>';
     return findCardHTML(p, extra);
