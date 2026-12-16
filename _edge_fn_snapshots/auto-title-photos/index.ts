@@ -1,11 +1,13 @@
-// auto-title-photos: writes title, description and location for photos that have none.
+// auto-title-photos v6: writes title, description and location for photos that have none.
 //
-// Runs on its own: pg_cron calls it every 10 minutes while any photo is untitled
-// (job "auto-title-photos", token in public.app_job_tokens), and /mr.manager calls it
-// right after a Bulk Upload finishes (admin JWT, checked with public.is_site_admin()).
+// Runs on its own: pg_cron calls it twice an hour at :15 and :45 (staggered with the
+// smart-tag-photos run at :00/:30) while any photo is untitled (job "auto-title-photos",
+// token in public.app_job_tokens), and /mr.manager calls it right after a Bulk Upload
+// finishes (admin JWT, checked with public.is_site_admin()).
 // The catalog feeds pick the new copy up on their next GitHub Action run.
 //
-// Body (optional): { ids?: number[], limit?: number }   default: up to 8 untitled photos, oldest first
+// Body (optional): { ids?: number[], limit?: number }   default: up to 4 untitled photos, oldest first
+// Small batches on purpose: Supabase Disk IO ran out on 2026-12-16, keep the load gentle.
 // Only fills rows whose title is still empty, so it never overwrites Stuart's edits and
 // two overlapping runs can't fight over a row.
 //
@@ -14,7 +16,10 @@
 //   Place: Stuart's tags first. Inside the Nashville area the tag (Nashville / Franklin) wins.
 //   Same-shoot neighbours (nearby IDs, same tags) lend their place when tags only name a state.
 //   Exact GPS never goes into public columns.
-// AI: GEMINI_API_KEY first, ANTHROPIC_API_KEY fallback (same secrets as generate-preset).
+// AI (v6, 2026-12-16): Cloudflare Workers AI first, through the photos worker
+// (POST https://photos.stuartsingleton.com/internal/vision-tag, Bearer app_job_tokens 'agent-photos'),
+// then GEMINI_API_KEY, then ANTHROPIC_API_KEY. Gemini prepaid credits ran out on 2026-12-14 (402),
+// which had stopped titles completely in v5.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64';
@@ -28,6 +33,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const CF_VISION_URL = 'https://photos.stuartsingleton.com/internal/vision-tag';
 
 const SCHEMA = {
   type: 'object',
@@ -64,8 +70,9 @@ LOCATION (public columns, never coordinates)
 - location_note: start with "[auto]", then in one short sentence say where the place came from (tags, neighbour shoot, recognised landmark) and anything Stuart should check. Keep it under 160 characters.`;
 
 type Photo = { id: number; src: string; tags: string | null; camera: string | null; created_at: string };
+type Img = { data: string; mime: string };
 
-async function imageB64(src: string): Promise<{ data: string; mime: string }> {
+async function imageB64(src: string): Promise<Img> {
   const clean = src.split('?')[0];
   const render = clean.replace('/object/public/', '/render/image/public/') + '?width=1024&quality=80&resize=contain';
   for (const u of [render, clean]) {
@@ -73,7 +80,7 @@ async function imageB64(src: string): Promise<{ data: string; mime: string }> {
       const r = await fetch(u);
       if (r.ok) {
         const buf = new Uint8Array(await r.arrayBuffer());
-        if (buf.length > 4 * 1048576) break; // too big for the model; try the next URL
+        if (buf.length > 2 * 1048576) break; // too big for the vision endpoint; try the next URL
         return { data: encodeBase64(buf), mime: r.headers.get('content-type')?.split(';')[0] || 'image/jpeg' };
       }
       if (r.status === 429) await new Promise((s) => setTimeout(s, a * 2000)); else break;
@@ -82,25 +89,41 @@ async function imageB64(src: string): Promise<{ data: string; mime: string }> {
   throw new Error('could not download image');
 }
 
-async function ask(prompt: string, img: { data: string; mime: string }): Promise<any> {
-  const g = Deno.env.get('GEMINI_API_KEY');
-  if (g) {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': g },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM + '\n\nReply with ONE JSON object matching this schema:\n' + JSON.stringify(SCHEMA) }] },
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: 8192, responseMimeType: 'application/json' },
-      }),
-    });
-    if (!r.ok) throw new Error('gemini ' + r.status + ': ' + (await r.text()).slice(0, 200));
-    const d = await r.json();
-    const text = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? '').join('');
-    return JSON.parse(text.replace(/```json\s*|```/g, '').trim());
+let cfToken: string | null | undefined;
+async function askCloudflare(prompt: string, img: Img): Promise<any> {
+  if (cfToken === undefined) {
+    const t = await admin.from('app_job_tokens').select('token').eq('name', 'agent-photos').maybeSingle();
+    cfToken = t.data?.token ?? null;
   }
-  const a = Deno.env.get('ANTHROPIC_API_KEY');
-  if (!a) throw new Error('no AI key: set GEMINI_API_KEY or ANTHROPIC_API_KEY');
+  if (!cfToken) throw new Error('cloudflare: no agent-photos token');
+  const r = await fetch(CF_VISION_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfToken}` },
+    body: JSON.stringify({ system: SYSTEM, prompt, image_b64: img.data, mime: img.mime, schema: SCHEMA }),
+  });
+  if (!r.ok) throw new Error('cloudflare ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  const d = await r.json();
+  if (!d?.out) throw new Error('cloudflare: empty answer');
+  return d.out;
+}
+
+async function askGemini(g: string, prompt: string, img: Img): Promise<any> {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': g },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM + '\n\nReply with ONE JSON object matching this schema:\n' + JSON.stringify(SCHEMA) }] },
+      contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: prompt }] }],
+      generationConfig: { temperature: 0.6, maxOutputTokens: 8192, responseMimeType: 'application/json' },
+    }),
+  });
+  if (!r.ok) throw new Error('gemini ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  const d = await r.json();
+  const text = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? '').join('');
+  return JSON.parse(text.replace(/```json\s*|```/g, '').trim());
+}
+
+async function askAnthropic(a: string, prompt: string, img: Img): Promise<any> {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': a, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
@@ -116,7 +139,19 @@ async function ask(prompt: string, img: { data: string; mime: string }): Promise
   return d.content.find((b: any) => b.type === 'tool_use')?.input;
 }
 
+async function ask(prompt: string, img: Img): Promise<any> {
+  const errors: string[] = [];
+  try { return await askCloudflare(prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 160)); }
+  const g = Deno.env.get('GEMINI_API_KEY');
+  if (g) { try { return await askGemini(g, prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 120)); } }
+  const a = Deno.env.get('ANTHROPIC_API_KEY');
+  if (a) { try { return await askAnthropic(a, prompt, img); } catch (e) { errors.push(String((e as any)?.message || e).slice(0, 120)); } }
+  throw new Error(errors.join(' | ') || 'no AI available');
+}
+
 const tidy = (s: unknown) => (typeof s === 'string' ? s.replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim() : null) || null;
+// Small models sometimes answer "null" or "unknown" as text.
+const tidyLoc = (s: unknown) => { const t = tidy(s); return t && !/^(null|none|unknown|n\/a|-)$/i.test(t) ? t : null; };
 
 async function titleOne(p: Photo, used: Set<string>) {
   // Neighbours: closest titled photos by ID (same shoot is usually consecutive IDs).
@@ -143,18 +178,20 @@ async function titleOne(p: Photo, used: Set<string>) {
     neigh.forEach((n) => [n.place, n.region].forEach((k) => k && keys.add(String(k).toLowerCase())));
     const nearTitles = [...used].filter((t) => [...keys].some((k) => t.includes(k))).slice(0, 150);
     const prompt = base + `\n\nTitles already used nearby (yours must differ):\n${nearTitles.join('\n') || '(none)'}${dupNote}`;
-    out = await ask(prompt, img);
+    out = (await ask(prompt, img)) || {};
     out.title = tidy(out.title);
     if (!out.title || !tidy(out.description)) { dupNote = '\n\nYour last answer was missing a title or description.'; continue; }
     if (!used.has(out.title.toLowerCase())) break;
     dupNote = `\n\n"${out.title}" is already taken. Write a different, more specific title.`;
     if (attempt === 3) out.location_note = (out.location_note || '[auto]') + ' Title may repeat another photo.';
   }
+  if (!out?.title || !tidy(out.description)) throw new Error('model gave no title or description');
+  const note = tidy(out.location_note) || '[auto]';
   const row = {
     title: out.title,
     description: tidy(out.description),
-    place: tidy(out.place), region: tidy(out.region), country: tidy(out.country), landmark: tidy(out.landmark),
-    location_note: (tidy(out.location_note) || '[auto]').startsWith('[auto]') ? tidy(out.location_note) : '[auto] ' + tidy(out.location_note),
+    place: tidyLoc(out.place), region: tidyLoc(out.region), country: tidyLoc(out.country), landmark: tidyLoc(out.landmark),
+    location_note: note.startsWith('[auto]') ? note : '[auto] ' + note,
   };
   const up = await admin.from('photos').update(row).eq('id', p.id).is('title', null).select('id');
   if (up.error) throw up.error;
@@ -182,7 +219,7 @@ Deno.serve(async (req) => {
 
   let body: any = {};
   try { body = await req.json(); } catch { /* defaults */ }
-  const limit = Math.min(15, Math.max(1, +body.limit || 8));
+  const limit = Math.min(15, Math.max(1, +body.limit || 4));
 
   let q = admin.from('photos').select('id,src,tags,camera,created_at').is('title', null).order('id', { ascending: true }).limit(limit);
   if (Array.isArray(body.ids) && body.ids.length) q = q.in('id', body.ids.map(Number).filter(Boolean).slice(0, 50));
