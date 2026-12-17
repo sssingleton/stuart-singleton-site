@@ -4,7 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 d, out = sys.argv[1], sys.argv[2]; W,H = 1200,1500
 def fit(p):
-    im=Image.open(p).convert('RGB'); s=max(W/im.width,H/im.height)
+    im=Image.open(p).convert('RGB'); import os
+    b=float(os.environ.get('KEEP_TOP','1'))  # keep only the top part (drops signage near the bottom)
+    im=im.crop((0,0,im.width,round(im.height*b))); s=max(W/im.width,H/im.height)
     im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); l=(im.width-W)//2; t=(im.height-H)//2
     return np.asarray(im.crop((l,t,l+W,t+H)))
 ims=[fit(f'{d}/{k:02d}.jpg') for k in range(1,12)]
