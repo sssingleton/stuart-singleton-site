@@ -2,7 +2,7 @@
 import sys, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-d, out = sys.argv[1], sys.argv[2]; W,H = 1200,1500
+d, out = sys.argv[1], sys.argv[2]; W,H = 1500,1200
 def fit(p):
     im=Image.open(p).convert('RGB'); s=max(W/im.width,H/im.height)
     im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS); l=(im.width-W)//2; t=(im.height-H)//2
