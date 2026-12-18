@@ -107,11 +107,11 @@
   <div class="eyebrow">Products I use · Camera</div>
   <h1 class="hero">CAMERA<br>GEAR</h1>
   <p class="sub">What's in the bag for the photos and reels</p>
-  <p class="lead">Everything below is what I actually shoot with. The filters are how the light streaks, halos and doubled skylines in the <a href="/photos">gallery</a> happen in camera, not in post. Links open on Amazon.</p>
+  <p class="lead">Everything below is what I actually shoot with. The filters are how the light streaks, halos and doubled skylines in the <a href="/photos">gallery</a> happen in camera, not in post. Links open on Amazon, except the 3D printed pieces, which I designed myself.</p>
 
   <div id="gear"></div>
 
-  <p class="disclosure"><b>Disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Links on this page are affiliate links. The price you pay is the same; Amazon sends me a small commission that helps keep the prints and presets going.</p>
+  <p class="disclosure"><b>Disclosure:</b> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page are affiliate links. The price you pay is the same; Amazon sends me a small commission that helps keep the prints and presets going.</p>
 
   <footer>
     <a href="/">Home</a><a href="/photos">Photos</a><a href="/shop">Prints</a><a href="/book">Book a shoot</a>
@@ -133,6 +133,10 @@ const GEAR = [
     { slug:'kaleidoscope-prism-77', url:'https://amzn.to/4h55B4O', title:'Kaleidoscope glass prism, 77mm', desc:'Multiplies the scene around the edges. The doubled skyline shots come from this.' },
     { slug:'kf-spiral-halo-72', url:'https://amzn.to/4gTZuRR', title:'K&F Concept spiral halo filter, 72mm', desc:'Screws on. Swirls the highlights into a ring around the center of the frame. Best at night with point lights.' },
   ]},
+  { group:'3D printed, made by me', items:[
+    { slug:'3d-bokeh-kit', url:'/3d/bokeh-kit', own:true, cta:'Shop the kit →', title:'Bokeh Shape Kit for the XF 35mm f/1.4', desc:'My screw-in hood with six click-in inserts. Shoot wide open and the lights behind your subject turn into stars, snowflakes and trees. Printed and shipped by me, or print it yourself.' },
+    { slug:'3d-lens-hoods', url:'/3d/lens-hoods', own:true, cta:'Get the files →', title:'Screw-in lens hoods for the XF 35mm and XF 16-80mm', desc:'Slim hoods I designed for my two lenses, sized to the angle of view so the corners stay clean. 3D print files.' },
+  ]},
   { group:'Carry', items:[
     { slug:'besnfoto-messenger', url:'https://amzn.to/3T1UYHY', title:'Besnfoto canvas messenger bag', desc:'Small enough to not look like a camera bag. Body plus one lens plus filters.' },
     { slug:'lightdow-lens-pouches', url:'https://amzn.to/4hnTYal', title:'Neoprene lens pouches, 4 pack', desc:'Cheap protection for the spare lens and the filters rattling around in the bag.' },
@@ -145,10 +149,10 @@ const GEAR = [
     html += '<section class="group"><div class="group-h"><span>' + g.group + '</span><span>' + g.items.length + '</span></div>';
     g.items.forEach(function(it){
       n++;
-      html += '<a class="item" href="' + it.url + '" target="_blank" rel="noopener sponsored" data-slug="' + it.slug + '">'
+      html += '<a class="item" href="' + it.url + '"' + (it.own ? '' : ' target="_blank" rel="noopener sponsored"') + ' data-slug="' + it.slug + '">'
         + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
         + '<span><span class="t">' + it.title + '</span><div class="d">' + it.desc + '</div></span>'
-        + '<span class="cta">View on Amazon ↗</span></a>';
+        + '<span class="cta">' + (it.cta || 'View on Amazon ↗') + '</span></a>';
     });
     html += '</section>';
   });
