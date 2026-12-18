@@ -1,6 +1,6 @@
 import handler from '../../api/heliograph-mcp.js';
 import S from '../../api/_lib/heliograph-core.js';
-const call = async (body, method='POST') => { const r = await handler(new Request('https://x/mcp/heliograph', { method, headers:{'content-type':'application/json', accept:'application/json, text/event-stream'}, body: method==='POST'?JSON.stringify(body):undefined })); const t = await r.text(); return [r.status, t ? JSON.parse(t) : null]; };
+const call = async (body, method='POST') => { const r = await handler(new Request('https://x/mcp/sunbalance', { method, headers:{'content-type':'application/json', accept:'application/json, text/event-stream'}, body: method==='POST'?JSON.stringify(body):undefined })); const t = await r.text(); return [r.status, t ? JSON.parse(t) : null]; };
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 let [s, r] = await call({jsonrpc:'2.0', id:1, method:'initialize', params:{protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{name:'t',version:'1'}}});
 ok(s===200 && r.result.protocolVersion==='2025-06-18' && r.result.serverInfo.name==='sunbalance', 'initialize');
@@ -44,7 +44,7 @@ ok(r.result.structuredContent.presets[0].name==='Golden Hour' && r.result.conten
 // protocol edges
 [s, r] = await call({jsonrpc:'2.0', id:13, method:'nope'}); ok(r.error.code===-32601, 'unknown method');
 [s, r] = await call([{jsonrpc:'2.0', id:14, method:'ping'},{jsonrpc:'2.0', method:'notifications/initialized'}]); ok(Array.isArray(r) && r.length===1, 'batch');
-let g = await handler(new Request('https://x/mcp/heliograph',{headers:{accept:'text/event-stream'}})); ok(g.status===405, 'GET SSE → 405');
-g = await handler(new Request('https://x/mcp/heliograph')); ok(g.status===200 && (await g.json()).tools.length===2, 'GET info');
-const rr = await handler(new Request('https://x/mcp/heliograph', {method:'POST', body:'{bad'})); ok(rr.status===400, 'parse error 400');
+let g = await handler(new Request('https://x/mcp/sunbalance',{headers:{accept:'text/event-stream'}})); ok(g.status===405, 'GET SSE → 405');
+g = await handler(new Request('https://x/mcp/sunbalance')); ok(g.status===200 && (await g.json()).tools.length===2, 'GET info');
+const rr = await handler(new Request('https://x/mcp/sunbalance', {method:'POST', body:'{bad'})); ok(rr.status===400, 'parse error 400');
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
