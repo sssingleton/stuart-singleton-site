@@ -46,12 +46,12 @@
       "docs": { "llms_txt": "https://photos.stuartsingleton.com/llms.txt", "openapi": "https://photos.stuartsingleton.com/openapi.json" }
     },
     {
-      "id": "heliograph",
-      "name": "Heliograph",
+      "id": "sunbalance",
+      "name": "Sunbalance",
       "status": "beta",
       "description": "White balance from the sun: capture time and place in, sun height, light colour temperature and a Lightroom/Camera Raw .xmp preset out.",
       "transport": "streamable-http",
-      "url": "https://stuartsingleton.com/mcp/heliograph",
+      "url": "https://stuartsingleton.com/mcp/sunbalance",
       "tools": ["sun_white_balance", "sun_pack"],
       "auth": "none",
       "pricing": { "free": "free beta" },

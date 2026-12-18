@@ -1,4 +1,4 @@
-// /mcp/heliograph — Heliograph as an MCP server (Streamable HTTP, stateless JSON-RPC).
+// /mcp/sunbalance (and the original /mcp/heliograph, kept working): Sunbalance, the Heliograph lab's engine as an MCP server (Streamable HTTP, stateless JSON-RPC).
 // Quiet free beta per Decision 325: two tools, sun_white_balance and sun_pack. No paid tiers,
 // no Triad pack, no upsell copy here until Stuart launches the paid pack.
 // Same maths as the lab (labs/heliograph/core.js, wrapped by tools/heliograph-mcp/build.js).
@@ -15,13 +15,13 @@ const ICONS = [
   { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
 ];
 const SERVER = {
-  name: 'heliograph', title: 'Heliograph by Stuart Singleton', version: '0.1.2',
+  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.2.0',
   websiteUrl: 'https://stuartsingleton.com/heliograph', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SITE = 'https://stuartsingleton.com/heliograph';
 const INSTRUCTIONS =
-  'Heliograph gives a photo a white balance from the sun. Get the light right first, then the look. ' +
+  'Sunbalance gives a photo a white balance from the sun. Get the light right first, then the look. ' +
   'Use sun_white_balance when you know when and where a photo was taken (EXIF time + GPS, or a place name): ' +
   'it returns the sun height, the modelled colour temperature of the light and a Lightroom/Camera Raw .xmp preset. ' +
   'Use sun_pack for the 11 ready-made Heliograph Sun presets (blue hour to high sun, shade, overcast) when there is no time or place. ' +
@@ -240,7 +240,7 @@ async function sunWhiteBalance(a) {
     `Light on the subject (${light}): about ${lightK}K.`,
     `Lightroom white balance: Temp ${wb}, Tint ${tint >= 0 ? '+' : ''}${tint}.`,
     corr < 1
-      ? `Why ${wb} and not ${lightK}: Temp ${lightK} would make the light fully neutral and Daylight (5500) would keep all of its colour. Heliograph sits ${Math.round(corr * 100)}% of the way to neutral by default, so ${mood}% of the light's mood stays. Set neutral to 1 for a fully neutral balance.`
+      ? `Why ${wb} and not ${lightK}: Temp ${lightK} would make the light fully neutral and Daylight (5500) would keep all of its colour. Sunbalance sits ${Math.round(corr * 100)}% of the way to neutral by default, so ${mood}% of the light's mood stays. Set neutral to 1 for a fully neutral balance.`
       : 'Set fully neutral (neutral = 1).',
     `Nearest Sun Pack preset: ${near.id} ${near.name} (${near.lightroomTemp}K).`,
     `Time read as ${loc} local${t.zone ? ' (' + t.zone + ')' : ''}, ${offTxt} (${t.offSrc}), which is ${t.date.toISOString().slice(0, 16).replace('T', ' ')} UTC. Altitude ${Math.round(alt)} m (${altSrc}).${placeName ? ' Place: ' + placeName + '.' : ''}`,
