@@ -67,7 +67,7 @@
   "hasPart": [
     { "@type": "WebAPI", "name": "137 Lofi", "url": "https://lofi.137music.com/mcp", "documentation": "https://lofi.137music.com/llms.txt", "provider": { "@type": "Organization", "name": "137 Music" } },
     { "@type": "WebAPI", "name": "Stuart Singleton Photos", "url": "https://photos.stuartsingleton.com/mcp", "documentation": "https://photos.stuartsingleton.com/llms.txt", "provider": { "@type": "Person", "name": "Stuart Singleton" } },
-    { "@type": "WebAPI", "name": "Heliograph", "url": "https://stuartsingleton.com/mcp/heliograph", "documentation": "https://stuartsingleton.com/heliograph", "provider": { "@type": "Person", "name": "Stuart Singleton" } }
+    { "@type": "WebAPI", "name": "Sunbalance", "url": "https://stuartsingleton.com/mcp/sunbalance", "documentation": "https://stuartsingleton.com/sunbalance", "provider": { "@type": "Person", "name": "Stuart Singleton" } }
   ]
 }
 </script>
@@ -116,16 +116,17 @@
     </dl>
   </section>
 
-  <section class="server" id="heliograph">
-    <h3>Heliograph <span class="tag beta">free beta</span></h3>
+  <section class="server" id="sunbalance">
+    <h3>Sunbalance <span class="tag beta">free beta</span></h3>
     <p class="what">White balance from the sun. Give a photo's capture time and place and get the sun height, the colour temperature of the light and a ready-to-import Lightroom / Camera Raw preset.</p>
     <dl>
-      <dt>MCP</dt><dd><code>https://stuartsingleton.com/mcp/heliograph</code></dd>
+      <dt>MCP</dt><dd><code>https://stuartsingleton.com/mcp/sunbalance</code></dd>
       <dt>Tools</dt><dd><code>sun_white_balance</code> (time + place to Kelvin and .xmp preset), <code>sun_pack</code> (11 free daylight presets, blue hour to overcast)</dd>
       <dt>Auth</dt><dd>None.</dd>
       <dt>Price</dt><dd>Free.</dd>
       <dt>Privacy</dt><dd>Coordinates are used for the calculation only. Nothing is logged or stored.</dd>
-      <dt>Web app</dt><dd><a href="/heliograph">stuartsingleton.com/heliograph</a></dd>
+      <dt>Web app</dt><dd><a href="/sunbalance">stuartsingleton.com/sunbalance</a> (the Sunbalance lab, same engine)</dd>
+      <dt>Old URL</dt><dd><code>/mcp/sunbalance</code> still works.</dd>
     </dl>
   </section>
 
@@ -135,14 +136,14 @@
   "mcpServers": {
     "137-lofi":   { "type": "http", "url": "https://lofi.137music.com/mcp" },
     "ss-photos":  { "type": "http", "url": "https://photos.stuartsingleton.com/mcp" },
-    "heliograph": { "type": "http", "url": "https://stuartsingleton.com/mcp/heliograph" }
+    "sunbalance": { "type": "http", "url": "https://stuartsingleton.com/mcp/sunbalance" }
   }
 }</pre>
   <button class="copy" type="button" data-copy="mcp-config">Copy config</button>
   <p>Claude Code:</p>
 <pre>claude mcp add --transport http 137-lofi https://lofi.137music.com/mcp
 claude mcp add --transport http ss-photos https://photos.stuartsingleton.com/mcp
-claude mcp add --transport http heliograph https://stuartsingleton.com/mcp/heliograph</pre>
+claude mcp add --transport http sunbalance https://stuartsingleton.com/mcp/sunbalance</pre>
 
   <h2>03 · Other things you can read</h2>
   <ul>

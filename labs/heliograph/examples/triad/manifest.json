@@ -1,0 +1,105 @@
+{
+  "base": "/labs/heliograph/examples/triad/",
+  "presets": [
+    {
+      "id": "before",
+      "label": "Before"
+    },
+    {
+      "id": "01",
+      "label": "01 Blue Hour Deep \u00b7 Strong"
+    },
+    {
+      "id": "02",
+      "label": "02 Blue Hour \u00b7 Strong"
+    },
+    {
+      "id": "03",
+      "label": "03 Afterglow \u00b7 Strong"
+    },
+    {
+      "id": "04",
+      "label": "04 Sunset Sliver \u00b7 Strong"
+    },
+    {
+      "id": "05",
+      "label": "05 Golden Hour \u00b7 Strong"
+    },
+    {
+      "id": "06",
+      "label": "06 Low Sun \u00b7 Strong"
+    },
+    {
+      "id": "07",
+      "label": "07 Mid Morning \u00b7 Strong"
+    },
+    {
+      "id": "08",
+      "label": "08 High Sun \u00b7 Strong"
+    },
+    {
+      "id": "09",
+      "label": "09 Open Shade \u00b7 Strong"
+    },
+    {
+      "id": "10",
+      "label": "10 Overcast Low Sun \u00b7 Strong"
+    },
+    {
+      "id": "11",
+      "label": "11 Overcast \u00b7 Strong"
+    }
+  ],
+  "photos": [
+    {
+      "dir": "coast-rocks",
+      "pick": "08",
+      "alt": "Rocks on the Mediterranean coast"
+    },
+    {
+      "dir": "hillside-town",
+      "pick": "06",
+      "alt": "Pastel houses below a hillside"
+    },
+    {
+      "dir": "courtyard-gate",
+      "pick": "11",
+      "alt": "Iron gate into a courtyard"
+    },
+    {
+      "dir": "glass-towers",
+      "pick": "08",
+      "alt": "Glass towers against a blue sky"
+    },
+    {
+      "dir": "vt-pine",
+      "pick": "07",
+      "alt": "Pine on a Vermont ridge"
+    },
+    {
+      "dir": "harbor-town",
+      "pick": "07",
+      "alt": "Pastel harbor town below a green hillside"
+    },
+    {
+      "dir": "village-lane",
+      "pick": "07",
+      "alt": "Village street under the trees"
+    },
+    {
+      "dir": "hillside-roofs",
+      "pick": "07",
+      "alt": "Tiled rooftops below a wooded hillside"
+    },
+    {
+      "dir": "yellow-tree",
+      "pick": "07",
+      "alt": "Yellow autumn tree"
+    },
+    {
+      "dir": "nashville-tower",
+      "pick": "08",
+      "alt": "Downtown Nashville tower against a deep blue sky"
+    }
+  ]
+}
