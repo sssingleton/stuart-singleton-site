@@ -1412,6 +1412,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .admin-tab:hover { color: #999; }
   .admin-tab.active { color: #fff; border-bottom-color: #fff; }
   .admin-tabpane[hidden] { display: none !important; }
+  .admin-tabs .admin-tabs-spacer { flex: 1; }
+  .admin-tabs #admin-logout { margin: 0; align-self: center; }
+  .admin-cols-analytics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .admin-cols-analytics { grid-template-columns: 1fr; } }
+  /* Master review (2026-12-17): site photo beside the print master, so Stuart can check the edit matches. */
+  .mr-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .mr-count { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: #666; }
+  .mr-row { border: 1px solid #1a1a1a; padding: 14px; margin-bottom: 14px; }
+  .mr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mr-pair figure { margin: 0; }
+  .mr-pair img { width: 100%; height: 62vh; object-fit: contain; background: #080808; display: block; }
+  .mr-pair figcaption { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #666; margin-top: 6px; }
+  .mr-meta { font-family: var(--mono); font-size: 10px; color: #777; margin: 10px 0 8px; }
+  .mr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .mr-actions .admin-btn.on { border-color: #fff; color: #fff; }
+  .mr-actions input { flex: 1; min-width: 180px; background: #0d0d0d; border: 1px solid #222; color: #ccc; font-size: 12px; padding: 7px 9px; }
+  .mr-status { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #8a8; }
+  @media (max-width: 900px) { .mr-pair { grid-template-columns: 1fr; } .mr-pair img { height: 48vh; } }
   /* Bigger photos in the full-page workspace: thumbnails you can actually judge. */
   #admin-overlay.fullpage .admin-photo-thumb { width: 132px; height: 132px; object-fit: contain; background: #0d0d0d; }
   #admin-overlay.fullpage .admin-photo-row .fav-stars { font-size: 20px; }
@@ -2490,9 +2508,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="lab-card-tags"><span class="lab-tag lab-tag-beta">Beta</span><span class="lab-tag">Claude</span><span class="lab-tag">Plugins</span></div>
           <span class="lab-arrow">↗</span>
         </a>
-        <a class="lab-card" href="/heliograph">
+        <a class="lab-card" href="/sunbalance">
           <div class="lab-card-num">LAB_005</div>
-          <div class="lab-card-title">HELIOGRAPH</div>
+          <div class="lab-card-title">SUNBALANCE</div>
           <div class="lab-card-desc">Drop a photo. Sun height, place and altitude become a Lightroom white balance preset. Nothing uploaded.</div>
           <div class="lab-card-tags"><span class="lab-tag lab-tag-beta">Beta</span><span class="lab-tag">Lightroom</span><span class="lab-tag">Sun Math</span></div>
           <span class="lab-arrow">↗</span>
@@ -2916,7 +2934,8 @@ async function loadPhotos() {
   let rankDone = false;
   const rankP = loadGalleryRank().then(() => { rankDone = true; });
   try {
-    const { data, error } = await sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false });
+    // Paged: the API caps one response at 1,000 rows and there are more public photos than that.
+    const { data, error } = await sbSelectAll(() => sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false }).order('id'));
     if (error || !data || data.length === 0) throw new Error('empty');
     PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
     await Promise.all([attachMasterDims(), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
@@ -2949,9 +2968,9 @@ loadPhotos();
 // the web src as before.
 async function attachMasterDims() {
   try {
-    const { data, error } = await sb.from('photo_assets')
+    const { data, error } = await sbSelectAll(() => sb.from('photo_assets')
       .select('photo_id,width,height')
-      .eq('variant', 'print-master');
+      .eq('variant', 'print-master').order('id'));
     if (error || !data) return;
     const byId = {};
     data.forEach(a => {
@@ -3291,7 +3310,8 @@ let galleryView = (new URLSearchParams(location.search).get('view') === 'sets') 
 let GALLERY_RANK = new Map();
 async function loadGalleryRank() {
   try {
-    const r = await sb.rpc('gallery_photo_order');
+    // Paged: one row per public photo, and RPC results are capped at 1,000 rows like table reads.
+    const r = await sbSelectAll(() => sb.rpc('gallery_photo_order').order('pos').order('photo_id'));
     if (!r.error && Array.isArray(r.data)) GALLERY_RANK = new Map(r.data.map(x => [String(x.photo_id), Number(x.pos)]));
   } catch (e) {}
 }
@@ -6145,9 +6165,11 @@ let favMap = new Map(), favReady = false;
 const favSet = { has: function (id) { return favMap.has(Number(id)); }, get size() { return favMap.size; } };
 function favRating(id) { return favMap.get(Number(id)) || 0; }
 async function loadFavorites() {
-  var r = await sb.from('photo_favorites').select('photo_id,rating');
+  // Paged: the API caps one response at 1,000 rows, so an unpaged read silently dropped
+  // the newest ratings once the table passed 1,000 (they showed as unrated).
+  var r = await sbSelectAll(function () { return sb.from('photo_favorites').select('photo_id,rating').order('photo_id'); });
   if (r.error) { // rating column not there yet: fall back to plain favorites as 5 stars
-    r = await sb.from('photo_favorites').select('photo_id');
+    r = await sbSelectAll(function () { return sb.from('photo_favorites').select('photo_id').order('photo_id'); });
     if (r.error) { favReady = false; return; }
   }
   favMap = new Map((r.data || []).map(function (x) { return [Number(x.photo_id), Number(x.rating) || 5]; }));
@@ -6382,9 +6404,10 @@ let adminAuthed = false;
 function getAdminPanelHTML(fullpage) {
   // Modal mode = single stack, analytics inline (as before).
   // Fullpage mode (route /mr.manager), since 2026-12-16: two tabs so the photo list gets the screen.
-  //   Photos    = wide left column (Upload, Drop Inbox, Find, Collections, Print Sets, Manage Photos)
-  //               + narrow right rail (Print Requests, Quick Links, Sign Out)
-  //   Analytics = the Analytics section, full width.
+  //   Photos    = full width (Upload, Drop Inbox, Find, Collections, Print Sets, Manage Photos)
+  //   Review    = master review: site photo beside its print master (2026-12-17)
+  //   Analytics = Analytics + a right rail with Print Requests and Quick Links (moved here 2026-12-17)
+  //   Sign Out sits at the right end of the tab bar.
   const left = bulkSectionHTML() + dropSectionHTML() + findSectionHTML() + collectionsSectionHTML() + setsSectionHTML() + `
       <div class="admin-section">
         <div class="admin-section-title">Manage Photos <span id="photo-count" style="color:#2a2a2a;"></span></div>
@@ -6467,22 +6490,25 @@ function getAdminPanelHTML(fullpage) {
           <a href="https://vercel.com" target="_blank" class="admin-btn" style="text-decoration:none;">Vercel ↗</a>
         </div>
       </div>
-      <button id="admin-logout" onclick="adminLogout()">Sign Out</button>
 `;
-  if (!fullpage) return left + analytics + rail;
-  return adminTabsHTML() +
-    '<div class="admin-tabpane" data-pane="photos"><div class="admin-cols"><div class="admin-col-left">' + left + '</div><div class="admin-col-right">' + rail + '</div></div></div>' +
-    '<div class="admin-tabpane" data-pane="analytics" hidden>' + analytics + '</div>';
+  const logout = '<button id="admin-logout" onclick="adminLogout()">Sign Out</button>';
+  if (!fullpage) return left + analytics + rail + logout;
+  return adminTabsHTML(logout) +
+    '<div class="admin-tabpane" data-pane="photos"><div class="admin-col-left">' + left + '</div></div>' +
+    '<div class="admin-tabpane" data-pane="review" hidden>' + masterReviewHTML() + '</div>' +
+    '<div class="admin-tabpane" data-pane="analytics" hidden><div class="admin-cols-analytics"><div class="admin-col-left">' + analytics + '</div><div class="admin-col-right">' + rail + '</div></div></div>';
 }
-function adminTabsHTML() {
+function adminTabsHTML(extra) {
   return '<div class="admin-tabs" role="tablist">' +
     '<button type="button" class="admin-tab" role="tab" data-tab="photos" onclick="setAdminTab(\'photos\')">Photos</button>' +
+    '<button type="button" class="admin-tab" role="tab" data-tab="review" onclick="setAdminTab(\'review\')">Master Review <span id="mr-tab-count" style="color:#555;"></span></button>' +
     '<button type="button" class="admin-tab" role="tab" data-tab="analytics" onclick="setAdminTab(\'analytics\')">Analytics</button>' +
+    '<span class="admin-tabs-spacer"></span>' + (extra || '') +
     '</div>';
 }
 var _anLoaded = false;
 function setAdminTab(tab) {
-  if (tab !== 'analytics') tab = 'photos';
+  if (tab !== 'analytics' && tab !== 'review') tab = 'photos';
   document.querySelectorAll('#admin-panel .admin-tab').forEach(function (b) {
     var on = b.dataset.tab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -6490,6 +6516,7 @@ function setAdminTab(tab) {
   try { localStorage.setItem('ss_admin_tab', tab); } catch (e) {}
   // Analytics only loads (and starts its live poll) the first time its tab is opened.
   if (tab === 'analytics' && !_anLoaded) { _anLoaded = true; loadAnalytics(); }
+  if (tab === 'review' && !_mrLoaded) { _mrLoaded = true; loadMasterReview(); }
 }
 function showAdminPanel() {
   const panel = document.getElementById('admin-panel');
@@ -6502,11 +6529,128 @@ function showAdminPanel() {
   addHover('#admin-camera-picker .cam-btn');
   loadAdminPhotos();
   loadPrintRequests();
-  _anLoaded = false;
+  _anLoaded = false; _mrLoaded = false;
   if (fullpage) {
+    loadMasterReviewCount();
     var t = 'photos'; try { t = localStorage.getItem('ss_admin_tab') || 'photos'; } catch (e) {}
     setAdminTab(t);
   } else { _anLoaded = true; loadAnalytics(); }
+}
+
+// ══ MASTER REVIEW (2026-12-17) ══
+// Masters attached AFTER a photo was already on the site (Lightroom cloud pull, LaCie,
+// merges) may carry a different edit than the site image. This tab shows the two side by
+// side so Stuart can mark each one. Reads RPC master_review_queue() (admin-only); writes
+// table master_reviews (photo_id, asset_id, status match|prefer_master|wrong, note).
+// Marking never changes the photo, its master, hidden, for_sale or ratings.
+var _mrLoaded = false, _mrRows = [], _mrFilter = 'todo', _mrPage = 0;
+var MR_PAGE = 12;
+var MR_LABELS = { match: 'Same edit', prefer_master: 'Master is better', wrong: 'Wrong / needs re-export' };
+function masterReviewHTML() {
+  return '<div class="admin-section">' +
+    '<div class="admin-section-title">Master Review</div>' +
+    '<div class="mr-meta" style="margin:0 0 12px">Left: what the site shows. Right: the full-res print master we attached later. Mark whether the edit matches. Nothing on the site changes when you mark.</div>' +
+    '<div class="mr-bar dash-filters" id="mr-filters">' +
+      '<button class="dash-filter-btn active" data-mr="todo" onclick="setMrFilter(\'todo\')">To review</button>' +
+      '<button class="dash-filter-btn" data-mr="match" onclick="setMrFilter(\'match\')">Same edit</button>' +
+      '<button class="dash-filter-btn" data-mr="prefer_master" onclick="setMrFilter(\'prefer_master\')">Master is better</button>' +
+      '<button class="dash-filter-btn" data-mr="wrong" onclick="setMrFilter(\'wrong\')">Wrong</button>' +
+      '<button class="dash-filter-btn" data-mr="all" onclick="setMrFilter(\'all\')">All</button>' +
+      '<span class="mr-count" id="mr-count"></span>' +
+    '</div>' +
+    '<div id="mr-list"></div>' +
+    '<div class="mr-bar"><button class="admin-btn" id="mr-more" onclick="mrMore()" style="display:none">Show more</button></div>' +
+  '</div>';
+}
+async function loadMasterReviewCount() {
+  try {
+    var r = await sb.rpc('master_review_queue');
+    if (r.error) return;
+    _mrRows = r.data || [];
+    mrUpdateCounts();
+  } catch (e) {}
+}
+async function loadMasterReview() {
+  var list = document.getElementById('mr-list'); if (!list) return;
+  list.innerHTML = '<div class="mr-meta">Loading…</div>';
+  var r = await sb.rpc('master_review_queue');
+  if (r.error) { list.innerHTML = '<div class="mr-meta">Could not load: ' + escMr(r.error.message) + '</div>'; return; }
+  _mrRows = r.data || [];
+  mrUpdateCounts();
+  _mrPage = 0; renderMasterReview();
+}
+function mrUpdateCounts() {
+  var todo = _mrRows.filter(function (x) { return !x.status; }).length;
+  var tc = document.getElementById('mr-tab-count'); if (tc) tc.textContent = todo ? '(' + todo + ')' : '';
+  var c = document.getElementById('mr-count'); if (c) c.textContent = todo + ' to review · ' + (_mrRows.length - todo) + ' done';
+}
+function setMrFilter(f) {
+  _mrFilter = f; _mrPage = 0;
+  document.querySelectorAll('#mr-filters .dash-filter-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.mr === f); });
+  renderMasterReview();
+}
+function mrFiltered() {
+  return _mrRows.filter(function (x) {
+    if (_mrFilter === 'all') return true;
+    if (_mrFilter === 'todo') return !x.status;
+    return x.status === _mrFilter;
+  });
+}
+function mrMore() { _mrPage++; renderMasterReview(true); }
+function escMr(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+async function renderMasterReview(append) {
+  var list = document.getElementById('mr-list'); if (!list) return;
+  var rows = mrFiltered();
+  var slice = rows.slice(append ? _mrPage * MR_PAGE : 0, (_mrPage + 1) * MR_PAGE);
+  if (!append) list.innerHTML = rows.length ? '' : '<div class="mr-meta">Nothing here.</div>';
+  var more = document.getElementById('mr-more'); if (more) more.style.display = rows.length > (_mrPage + 1) * MR_PAGE ? '' : 'none';
+  for (var i = 0; i < slice.length; i++) {
+    var x = slice[i];
+    var div = document.createElement('div');
+    div.className = 'mr-row'; div.id = 'mr-row-' + x.photo_id;
+    div.innerHTML =
+      '<div class="mr-pair">' +
+        '<figure><img loading="lazy" alt="Site photo" src="' + escMr(findThumb(x.src).replace('width=560', 'width=1400')) + '"><figcaption>On the site</figcaption></figure>' +
+        '<figure><img loading="lazy" alt="Print master" data-mr-master="' + x.photo_id + '"><figcaption>Print master · ' + (x.mw || '?') + '×' + (x.mh || '?') + '</figcaption></figure>' +
+      '</div>' +
+      '<div class="mr-meta">#' + x.photo_id + ' · ' + escMr(x.title || '') + ' · ' + escMr(x.source_filename || '') +
+        (x.captured_at ? ' · shot ' + String(x.captured_at).slice(0, 10) : '') + (x.hidden ? ' · hidden' : '') +
+        ' · master added ' + String(x.master_at).slice(0, 10) + '</div>' +
+      '<div class="mr-actions">' +
+        Object.keys(MR_LABELS).map(function (k) {
+          return '<button class="admin-btn' + (x.status === k ? ' on' : '') + '" onclick="markMaster(' + x.photo_id + ',\'' + k + '\')">' + MR_LABELS[k] + '</button>';
+        }).join('') +
+        '<input type="text" placeholder="Note (optional)" id="mr-note-' + x.photo_id + '" value="' + escMr(x.note || '') + '">' +
+        '<span class="mr-status" id="mr-status-' + x.photo_id + '">' + (x.status ? escMr(MR_LABELS[x.status]) : '') + '</span>' +
+      '</div>';
+    list.appendChild(div);
+    mrLoadMaster(x);
+  }
+}
+async function mrLoadMaster(x) {
+  var img = document.querySelector('img[data-mr-master="' + x.photo_id + '"]'); if (!img) return;
+  try {
+    // Private bucket: signed URL, resized on the fly so we never pull the 30-60 MB original.
+    var r = await sb.storage.from(x.bucket).createSignedUrl(x.path, 3600, { transform: { width: 1400, quality: 75, resize: 'contain' } });
+    if (r.error) throw r.error;
+    img.src = r.data.signedUrl;
+  } catch (e) { img.alt = 'Master preview failed: ' + (e.message || e); }
+}
+async function markMaster(photoId, status) {
+  var x = _mrRows.find(function (r) { return r.photo_id === photoId; }); if (!x) return;
+  var noteEl = document.getElementById('mr-note-' + photoId);
+  var note = noteEl ? noteEl.value.trim() : '';
+  var st = document.getElementById('mr-status-' + photoId);
+  if (st) st.textContent = 'Saving…';
+  var r = await sb.from('master_reviews').upsert({ photo_id: photoId, asset_id: x.asset_id, status: status, note: note || null, reviewed_at: new Date().toISOString() });
+  if (r.error) { if (st) st.textContent = 'Error: ' + r.error.message; return; }
+  x.status = status; x.note = note;
+  if (st) st.textContent = MR_LABELS[status];
+  var row = document.getElementById('mr-row-' + photoId);
+  if (row) row.querySelectorAll('.mr-actions .admin-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + status + "'") > -1); });
+  mrUpdateCounts();
+  // In "To review", the marked one slides away so the next one is on top.
+  if (_mrFilter === 'todo' && row) setTimeout(function () { row.remove(); }, 350);
 }
 
 // ══ ADMIN ANALYTICS ══
@@ -9026,14 +9170,14 @@ function dPackCents(p) { if (!p) return PRESET_CENTS; return (MEMBER_CODE && p.m
 function dItemCents(d) { return dPackCents(dPackById(d.id)); }
 function dPriceLabel(p) {
   if (p.is_free) return 'Free';
-  if (p.member_price_cents != null && !MEMBER_CODE) return cartMoney(dPackCents(p)) + ' · ' + cartMoney(p.member_price_cents) + ' with your Sun Pack code';
+  if (p.member_price_cents != null && !MEMBER_CODE) return cartMoney(dPackCents(p)) + ' · ' + cartMoney(p.member_price_cents) + ' with your Sunbalance Pack code';
   return cartMoney(dPackCents(p)) + (MEMBER_CODE && p.member_price_cents != null ? ' · subscriber price' : '');
 }
 function dMemberFormHTML(p) {
   if (p.member_price_cents == null || MEMBER_CODE) return '';
-  return '<form class="dg-member" onsubmit="event.preventDefault();dApplyMember(this,\'' + p.id + '\')"><input name="code" placeholder="Sun Pack code, SP-XXXXXX" autocomplete="off" spellcheck="false"><button type="submit">Apply</button><div class="dg-member-msg">Got the free Sun Pack? The code from that email makes this ' + cartMoney(p.member_price_cents) + '. No code yet? <button type="button" class="shop-ship-link" onclick="dOpenFreeSun()">Get the Sun Pack free</button></div></form>';
+  return '<form class="dg-member" onsubmit="event.preventDefault();dApplyMember(this,\'' + p.id + '\')"><input name="code" placeholder="Sunbalance Pack code, SP-XXXXXX" autocomplete="off" spellcheck="false"><button type="submit">Apply</button><div class="dg-member-msg">Got the free Sunbalance Pack? The code from that email makes this ' + cartMoney(p.member_price_cents) + '. No code yet? <button type="button" class="shop-ship-link" onclick="dOpenFreeSun()">Get the Sun Pack free</button></div></form>';
 }
-function dOpenFreeSun() { var s = (DPACKS || []).find(function (x) { return x.slug === 'heliograph-sun-pack'; }); if (s) openPackDetail(s.id); }
+function dOpenFreeSun() { var s = (DPACKS || []).find(function (x) { return x.slug === 'sunbalance-pack' || x.slug === 'heliograph-sun-pack'; }); if (s) openPackDetail(s.id); }
 function dApplyMember(form, packId) {
   var code = String(form.code.value || '').trim().toUpperCase(), msg = form.querySelector('.dg-member-msg'), btn = form.querySelector('button[type=submit]');
   if (!code) return; btn.disabled = true; btn.textContent = 'Checking…';
@@ -9043,7 +9187,7 @@ function dApplyMember(form, packId) {
         MEMBER_CODE = code; try { localStorage.setItem('ss_member_code', code); } catch (e) {}
         try { ssTrack('member_code', { m: { ok: 1 } }); } catch (e) {}
         renderDigital(); openPackDetail(packId); try { if (document.getElementById('cart-modal').classList.contains('open')) renderCart(); } catch (e) {}
-      } else { btn.disabled = false; btn.textContent = 'Apply'; msg.textContent = 'That code didn\'t match a Sun Pack signup. Check the email it came in.'; }
+      } else { btn.disabled = false; btn.textContent = 'Apply'; msg.textContent = 'That code didn\'t match a Sunbalance Pack signup. Check the email it came in.'; }
     }).catch(function () { btn.disabled = false; btn.textContent = 'Apply'; msg.textContent = 'Couldn\'t check the code. Try again in a moment.'; });
 }
 function dcartTotalCents() { return profilePrice(dcartProfiles().length).cents + dcartPresets().reduce(function (n, d) { return n + dItemCents(d); }, 0); }
@@ -9162,7 +9306,7 @@ function loadDigitalPacks() {
   DPACKS_LOADING = q.then(function (r) {
     DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile') || (DPREVIEW_SLUG && p.slug === DPREVIEW_SLUG); });
     // Unlisted review of the Sun Pack before its sample_image_urls are set in the DB.
-    DPACKS.forEach(function (p) { if (DPREVIEW_SLUG === 'heliograph-sun-pack' && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['/labs/heliograph/examples/manifest.json']; });
+    DPACKS.forEach(function (p) { if ((p.slug === 'sunbalance-pack' || p.slug === 'heliograph-sun-pack') && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['/labs/heliograph/examples/manifest.json']; });
     DPACKS.sort(function (a, b) { return (a.sort_order - b.sort_order) || String(b.created_at).localeCompare(String(a.created_at)); });
     // Drop stale cart lines (pack deactivated since it was added).
     var ids = {}; DPACKS.forEach(function (p) { ids[p.id] = 1; });
@@ -9272,11 +9416,11 @@ function openPackDetail(id) {
     + (isPro ? scenePickerHTML() : '') + (gal ? '' : dSamplesHTML(p, cov)) + '</div>'
     + '<div class="dg-panel"><div class="dg-name">' + dEsc(p.name) + '</div><div class="dg-sub">' + dEsc(p.short_description || '') + '</div>'
     + (p.long_description ? '<p class="dg-long">' + dEsc(p.long_description) + '</p>' : '')
-    + (p.slug === 'heliograph-sun-pack' ? '<details class="dg-how"><summary>How it works</summary>'
+    + ((p.slug === 'sunbalance-pack' || p.slug === 'heliograph-sun-pack') ? '<details class="dg-how"><summary>How it works</summary>'
       + '<p>The colour of daylight depends on how high the sun is. Low sun crosses far more air, about 5.6 times as much at 10\u00b0 as straight overhead. Air scatters blue more than red, so the longer that path, the warmer the light. That is golden hour. After sunset the beam is gone and only the sky is left, which is why blue hour is blue.</p>'
       + '<p>Each preset is set from a model of that: where the sun sits, how much air its light passes through, and the colour that comes out, in Kelvin. Pick the one that matches when you shot and the white balance is set for that light, instead of being guessed from the picture like auto white balance.</p>'
       + '<p>They only touch white balance, so they work on top of an edit you already have. They do the most on raw files (RAF, DNG, CR2), where the white balance is still yours to set.</p>'
-      + '<p><a href="/heliograph">Work it out for one photo with Heliograph \u2192</a></p></details>' : '')
+      + '<p><a href="/sunbalance">Work it out for one photo with Sunbalance \u2192</a></p></details>' : '')
     + (p.includes ? '<div class="dg-kv"><span>Includes</span>' + dEsc(p.includes) + '</div>' : '')
     + (p.compatibility ? '<div class="dg-kv"><span>Works with</span>' + dEsc(p.compatibility) + '</div>' : '')
     + (p.is_free ? dFreeFormHTML(p) : '<div class="dg-price">' + (isPro ? '$5' : dEsc(dPriceLabel(p))) + (isPro ? '<span> · any 5 $20 · any 10 $35 · all 15 $45</span>' : '') + '</div>'

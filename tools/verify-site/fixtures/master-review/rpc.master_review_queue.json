@@ -1,0 +1,34 @@
+[
+  {
+    "photo_id": 101,
+    "asset_id": 9001,
+    "title": "Fixture: Broadway at dusk",
+    "source_filename": "DSCF0001.jpg",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-101.jpg",
+    "captured_at": "2026-05-01T19:00:00Z",
+    "master_at": "2026-12-15T12:00:00Z",
+    "mw": 7728,
+    "mh": 5152,
+    "hidden": false,
+    "status": null,
+    "note": null,
+    "bucket": "print-masters",
+    "path": "fixture/DSCF0001.jpg"
+  },
+  {
+    "photo_id": 102,
+    "asset_id": 9002,
+    "title": "Fixture: Riviera window",
+    "source_filename": "DSCF0002.jpg",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-102.jpg",
+    "captured_at": "2025-08-10T10:00:00Z",
+    "master_at": "2026-12-15T12:05:00Z",
+    "mw": 7728,
+    "mh": 5152,
+    "hidden": true,
+    "status": "match",
+    "note": "fixture: already marked",
+    "bucket": "print-masters",
+    "path": "fixture/DSCF0002.jpg"
+  }
+]
