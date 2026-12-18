@@ -2508,9 +2508,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="lab-card-tags"><span class="lab-tag lab-tag-beta">Beta</span><span class="lab-tag">Claude</span><span class="lab-tag">Plugins</span></div>
           <span class="lab-arrow">↗</span>
         </a>
-        <a class="lab-card" href="/heliograph">
+        <a class="lab-card" href="/sunbalance">
           <div class="lab-card-num">LAB_005</div>
-          <div class="lab-card-title">HELIOGRAPH</div>
+          <div class="lab-card-title">SUNBALANCE</div>
           <div class="lab-card-desc">Drop a photo. Sun height, place and altitude become a Lightroom white balance preset. Nothing uploaded.</div>
           <div class="lab-card-tags"><span class="lab-tag lab-tag-beta">Beta</span><span class="lab-tag">Lightroom</span><span class="lab-tag">Sun Math</span></div>
           <span class="lab-arrow">↗</span>
@@ -9278,7 +9278,7 @@ function loadDigitalPacks() {
   DPACKS_LOADING = q.then(function (r) {
     DPACKS = (r.data || []).filter(function (p) { return p.is_active || (DPREVIEW && p.kind === 'profile') || (DPREVIEW_SLUG && p.slug === DPREVIEW_SLUG); });
     // Unlisted review of the Sun Pack before its sample_image_urls are set in the DB.
-    DPACKS.forEach(function (p) { if (DPREVIEW_SLUG === 'heliograph-sun-pack' && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['/labs/heliograph/examples/manifest.json']; });
+    DPACKS.forEach(function (p) { if ((p.slug === 'sunbalance-pack' || p.slug === 'heliograph-sun-pack') && p.slug === DPREVIEW_SLUG && !(p.sample_image_urls || []).length) p.sample_image_urls = ['/labs/heliograph/examples/manifest.json']; });
     DPACKS.sort(function (a, b) { return (a.sort_order - b.sort_order) || String(b.created_at).localeCompare(String(a.created_at)); });
     // Drop stale cart lines (pack deactivated since it was added).
     var ids = {}; DPACKS.forEach(function (p) { ids[p.id] = 1; });
@@ -9388,11 +9388,11 @@ function openPackDetail(id) {
     + (isPro ? scenePickerHTML() : '') + (gal ? '' : dSamplesHTML(p, cov)) + '</div>'
     + '<div class="dg-panel"><div class="dg-name">' + dEsc(p.name) + '</div><div class="dg-sub">' + dEsc(p.short_description || '') + '</div>'
     + (p.long_description ? '<p class="dg-long">' + dEsc(p.long_description) + '</p>' : '')
-    + (p.slug === 'heliograph-sun-pack' ? '<details class="dg-how"><summary>How it works</summary>'
+    + ((p.slug === 'sunbalance-pack' || p.slug === 'heliograph-sun-pack') ? '<details class="dg-how"><summary>How it works</summary>'
       + '<p>The colour of daylight depends on how high the sun is. Low sun crosses far more air, about 5.6 times as much at 10\u00b0 as straight overhead. Air scatters blue more than red, so the longer that path, the warmer the light. That is golden hour. After sunset the beam is gone and only the sky is left, which is why blue hour is blue.</p>'
       + '<p>Each preset is set from a model of that: where the sun sits, how much air its light passes through, and the colour that comes out, in Kelvin. Pick the one that matches when you shot and the white balance is set for that light, instead of being guessed from the picture like auto white balance.</p>'
       + '<p>They only touch white balance, so they work on top of an edit you already have. They do the most on raw files (RAF, DNG, CR2), where the white balance is still yours to set.</p>'
-      + '<p><a href="/heliograph">Work it out for one photo with Heliograph \u2192</a></p></details>' : '')
+      + '<p><a href="/sunbalance">Work it out for one photo with Sunbalance \u2192</a></p></details>' : '')
     + (p.includes ? '<div class="dg-kv"><span>Includes</span>' + dEsc(p.includes) + '</div>' : '')
     + (p.compatibility ? '<div class="dg-kv"><span>Works with</span>' + dEsc(p.compatibility) + '</div>' : '')
     + (p.is_free ? dFreeFormHTML(p) : '<div class="dg-price">$5' + (isPro ? '<span> · any 5 $20 · any 10 $35 · all 15 $45</span>' : '') + '</div>'

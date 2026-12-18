@@ -1,11 +1,11 @@
-// /mcp/sunbalance (and the original /mcp/heliograph, kept working): Sunbalance, the Heliograph lab's engine as an MCP server (Streamable HTTP, stateless JSON-RPC).
+// /mcp/sunbalance (and the original /mcp/heliograph, kept working): Sunbalance, the Sunbalance lab's engine as an MCP server (Streamable HTTP, stateless JSON-RPC).
 // Quiet free beta per Decision 325: two tools, sun_white_balance and sun_pack. No paid tiers,
 // no Triad pack, no upsell copy here until Stuart launches the paid pack.
 // Same maths as the lab (labs/heliograph/core.js, wrapped by tools/heliograph-mcp/build.js).
 // Privacy: coordinates are used for the calculation only. Nothing is logged or stored, and the
 // .xmp it returns carries the sun height and Kelvin, not the place.
 import S from './_lib/heliograph-core.js';
-import PACK from './_lib/heliograph-sun-pack.js';
+import PACK from './_lib/sunbalance-pack.js';
 import tzlookup from './_lib/tz-lookup.js';
 
 export const config = { runtime: 'edge' };
@@ -16,15 +16,15 @@ const ICONS = [
 ];
 const SERVER = {
   name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.2.0',
-  websiteUrl: 'https://stuartsingleton.com/heliograph', icons: ICONS,
+  websiteUrl: 'https://stuartsingleton.com/sunbalance', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SITE = 'https://stuartsingleton.com/heliograph';
+const SITE = 'https://stuartsingleton.com/sunbalance';
 const INSTRUCTIONS =
   'Sunbalance gives a photo a white balance from the sun. Get the light right first, then the look. ' +
   'Use sun_white_balance when you know when and where a photo was taken (EXIF time + GPS, or a place name): ' +
   'it returns the sun height, the modelled colour temperature of the light and a Lightroom/Camera Raw .xmp preset. ' +
-  'Use sun_pack for the 11 ready-made Heliograph Sun presets (blue hour to high sun, shade, overcast) when there is no time or place. ' +
+  'Use sun_pack for the 11 ready-made Sunbalance presets (blue hour to high sun, shade, overcast) when there is no time or place. ' +
   'Kelvin values are true only for raw files; on JPEG/HEIC treat them as a relative shift. Built by Nashville photographer Stuart Singleton.';
 
 const TOOLS = [
@@ -34,7 +34,7 @@ const TOOLS = [
     description:
       'Work out the white balance for a photo from when and where it was taken. Give the capture time and a place ' +
       '(latitude/longitude, or a place name). Returns how high the sun was, the modelled colour temperature of the light, ' +
-      'a Lightroom temperature and a ready-to-import .xmp preset, plus the nearest Heliograph Sun Pack preset. ' +
+      'a Lightroom temperature and a ready-to-import .xmp preset, plus the nearest Sunbalance Pack preset. ' +
       'Use it when a photo looks too warm or too cool and you know its time and place, or to pick a starting white balance before grading.',
     inputSchema: {
       type: 'object',
@@ -58,9 +58,9 @@ const TOOLS = [
   },
   {
     name: 'sun_pack',
-    title: 'Heliograph Sun Pack',
+    title: 'Sunbalance Pack',
     description:
-      'The free Heliograph Sun Pack: 11 Lightroom/Camera Raw white balance presets built from the sun model, one per kind of daylight ' +
+      'The free Sunbalance Pack: 11 Lightroom/Camera Raw white balance presets built from the sun model, one per kind of daylight ' +
       '(Blue Hour Deep, Blue Hour, Afterglow, Sunset Sliver, Golden Hour, Low Sun, Mid Morning, High Sun, Open Shade, Overcast Low Sun, Overcast). ' +
       'Lists them with when to use each. Ask for one preset (by number or name) or all of them to get the .xmp files. ' +
       'The numbers are fixed, built for Nashville defaults (150 m, haze 0.3, 70% toward neutral). When the capture time and place are known, sun_white_balance is more accurate.',
@@ -73,7 +73,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     icons: ICONS,
-    annotations: { title: 'Heliograph Sun Pack', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: 'Sunbalance Pack', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 
@@ -93,7 +93,7 @@ class ToolInputError extends Error {}
 async function fetchJSON(url, ms = 2500) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'heliograph-mcp (stuartsingleton.com)' } });
+    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'sunbalance-mcp (stuartsingleton.com)' } });
     return r.ok ? await r.json() : null;
   } catch { return null; } finally { clearTimeout(t); }
 }
@@ -166,7 +166,7 @@ function makeXmp(name, desc, temp, tint) {
    <crs:Name>${alt(esc(name))}</crs:Name>
    <crs:ShortName>${alt('')}</crs:ShortName>
    <crs:SortName>${alt('')}</crs:SortName>
-   <crs:Group>${alt('Heliograph')}</crs:Group>
+   <crs:Group>${alt('Sunbalance')}</crs:Group>
    <crs:Description>${alt(esc(desc))}</crs:Description>
   </rdf:Description>
  </rdf:RDF>
@@ -181,7 +181,7 @@ const num = (v, lo, hi, dflt) => {
 };
 const xmpResource = (fileName, text) => ({
   type: 'resource',
-  resource: { uri: `heliograph://xmp/${encodeURIComponent(fileName)}`, mimeType: 'application/rdf+xml', text },
+  resource: { uri: `sunbalance://xmp/${encodeURIComponent(fileName)}`, mimeType: 'application/rdf+xml', text },
 });
 const packSummary = p => ({ id: p.id, name: p.name, lightroom_temp: p.lightroomTemp, tint: p.tint, light: p.light, modelled_light_k: p.modelledLightK, when_to_use: p.when, file: p.file });
 
@@ -229,7 +229,7 @@ async function sunWhiteBalance(a) {
   const wb = Math.round((5500 + corr * (sc.kelvin - 5500)) / 50) * 50;
   const near = nearestPreset(p.elevation, light);
   const mood = Math.round((1 - corr) * 100);
-  const name = `Heliograph ${wb}K ${tint >= 0 ? '+' : ''}${tint}`;
+  const name = `Sunbalance ${wb}K ${tint >= 0 ? '+' : ''}${tint}`;
   const desc = `Sun ${elev}° up, ${light}. Light ≈ ${lightK}K (haze ${haze}, ${Math.round(alt)} m); Lightroom temp = 5500 + ${corr}·(light − 5500), keeping ${mood}% of the mood. Raw files only for true Kelvin. ${SITE.replace('https://', '')}`;
   const xmp = a.include_xmp === false ? null : makeXmp(name, desc, wb, tint);
 
@@ -274,7 +274,7 @@ function sunPack(a) {
     list = [hit];
   }
   const withXmp = !!a.preset || a.include_xmp === true;
-  const text = (a.preset ? '' : 'Heliograph Sun Pack: 11 free white balance presets from the sun model (Nashville defaults: 150 m, haze 0.3, 70% toward neutral, tint 0). Group "Heliograph Sun" in Lightroom.\n') +
+  const text = (a.preset ? '' : 'Sunbalance Pack: 11 free white balance presets from the sun model (Nashville defaults: 150 m, haze 0.3, 70% toward neutral, tint 0). Group "Sunbalance" in Lightroom.\n') +
     list.map(p => `${p.id} ${p.name}: Temp ${p.lightroomTemp}. ${p.when}.`).join('\n') +
     '\nKelvin is exact on raw files only.' +
     (withXmp ? '' : '\nAsk for one preset by number or name, or set include_xmp to get the .xmp files. For a specific photo, sun_white_balance gives an exact value from its time and place.');
@@ -283,7 +283,7 @@ function sunPack(a) {
   return {
     content,
     structuredContent: {
-      pack: 'Heliograph Sun', count: list.length,
+      pack: 'Sunbalance', count: list.length,
       presets: list.map(p => (withXmp ? { ...packSummary(p), xmp: p.xmp } : packSummary(p))),
       lab: SITE,
     },

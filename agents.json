@@ -56,7 +56,7 @@
       "auth": "none",
       "pricing": { "free": "free beta" },
       "privacy": "Coordinates are used for the calculation only. Nothing is logged or stored.",
-      "docs": { "web_app": "https://stuartsingleton.com/heliograph" }
+      "docs": { "web_app": "https://stuartsingleton.com/sunbalance" }
     }
   ],
   "other_resources": [
