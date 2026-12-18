@@ -46,6 +46,12 @@ const topRoutes = [
   { loc: `${SITE}/guides/home-emergency-kit`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/sunbalance`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/lut-converter`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/bokeh-kit`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/lens-hoods`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/watch-case`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/gift-box`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/ruler`, priority: '0.5', changefreq: 'monthly' },
 ];
 
 // Per-photo print pages from the slug map.
