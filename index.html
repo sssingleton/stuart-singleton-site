@@ -9175,7 +9175,7 @@ function dPriceLabel(p) {
 }
 function dMemberFormHTML(p) {
   if (p.member_price_cents == null || MEMBER_CODE) return '';
-  return '<form class="dg-member" onsubmit="event.preventDefault();dApplyMember(this,\'' + p.id + '\')"><input name="code" placeholder="Sunbalance Pack code, SP-XXXXXX" autocomplete="off" spellcheck="false"><button type="submit">Apply</button><div class="dg-member-msg">Got the free Sunbalance Pack? The code from that email makes this ' + cartMoney(p.member_price_cents) + '. No code yet? <button type="button" class="shop-ship-link" onclick="dOpenFreeSun()">Get the Sun Pack free</button></div></form>';
+  return '<form class="dg-member" onsubmit="event.preventDefault();dApplyMember(this,\'' + p.id + '\')"><input name="code" placeholder="Sunbalance Pack code, SP-XXXXXX" autocomplete="off" spellcheck="false"><button type="submit">Apply</button><div class="dg-member-msg">Got the free Sunbalance Pack? The code from that email makes this ' + cartMoney(p.member_price_cents) + '. No code yet? <button type="button" class="shop-ship-link" onclick="dOpenFreeSun()">Get the Sunbalance Pack free</button></div></form>';
 }
 function dOpenFreeSun() { var s = (DPACKS || []).find(function (x) { return x.slug === 'sunbalance-pack' || x.slug === 'heliograph-sun-pack'; }); if (s) openPackDetail(s.id); }
 function dApplyMember(form, packId) {
