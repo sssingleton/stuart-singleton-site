@@ -3,7 +3,7 @@
   "name": "com.stuartsingleton/sunbalance",
   "title": "Sunbalance",
   "description": "Lightroom white balance from the sun: capture time and place in, Kelvin and an .xmp preset out.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://stuartsingleton.com/sunbalance",
   "icons": [{ "src": "https://stuartsingleton.com/labs/heliograph/icon.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "remotes": [{ "type": "streamable-http", "url": "https://stuartsingleton.com/mcp/sunbalance" }]
