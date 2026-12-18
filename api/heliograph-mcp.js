@@ -15,7 +15,7 @@ const ICONS = [
   { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
 ];
 const SERVER = {
-  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.2.0',
+  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.2.1',
   websiteUrl: 'https://stuartsingleton.com/sunbalance', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
