@@ -9536,7 +9536,7 @@ function dFreeSubmit(form, packId) {
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
     .then(function (x) {
       if (x.ok && x.d && x.d.ok) {
-        form.innerHTML = '<div class="dg-price">Free</div><div class="dg-free-done">Check your inbox. Your download link is on its way to <strong>' + dEsc(email) + '</strong>. If you don\'t see it in a few minutes, look in spam.</div>';
+        form.innerHTML = '<div class="dg-free-done">Check your inbox. Your download link is on its way to <strong>' + dEsc(email) + '</strong>. If you don\'t see it in a few minutes, look in spam.</div>';
         try { ssTrack('free_pack_signup', { m: { pack: packId } }); } catch (e) {}
       } else { btn.disabled = false; btn.textContent = 'Send it to me'; msg.textContent = (x.d && x.d.error) || 'Something went wrong. Try again.'; msg.classList.add('dg-err'); }
     }).catch(function () { btn.disabled = false; btn.textContent = 'Send it to me'; msg.textContent = 'Couldn\'t reach the server. Try again.'; msg.classList.add('dg-err'); });
