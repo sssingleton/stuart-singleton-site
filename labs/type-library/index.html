@@ -149,7 +149,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .blobs{display:none}
 .shell{max-width:none;margin:0;background:transparent;border-radius:0;box-shadow:none}
 .app{max-width:1440px;margin:0 auto}
-header.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);border-radius:0}
+header.top{background:color-mix(in srgb,var(--bg) 96%,transparent);border-bottom:1px solid var(--line);border-radius:0}
 .bar a{font:400 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .bar .logo{font:400 30px/1 var(--disp);letter-spacing:.04em;text-transform:none}
 .bar .lk{color:var(--dim);font-weight:400}.bar .lk.on{color:var(--ink);font-weight:400}
@@ -190,9 +190,10 @@ header.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom
 .lead{font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:22px 0 16px}
 #grid{gap:1px;background:none;border:0}
 @media(max-width:760px){#grid{gap:1px}}
-.card{border-radius:0;background:var(--card);aspect-ratio:4/5;transition:background .25s;box-shadow:0 0 0 1px var(--line)}
+.card{border-radius:0;background:var(--card);aspect-ratio:1;transition:background .25s;box-shadow:0 0 0 1px var(--line)}
 .card:hover,.card:focus-visible{background:#1a1916}
-.card .g{top:12%;font-size:clamp(64px,10vw,140px)}
+.card .g{top:15%;font-size:clamp(64px,10vw,150px)}
+@media(max-width:760px){.card{aspect-ratio:4/5}}
 .card .m{font:400 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#77736a}
 .card .m b{font:400 clamp(24px,2.2vw,32px)/1 var(--disp);letter-spacing:.03em;text-transform:none;margin-bottom:8px}
 .card .new{border-radius:0;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:6px 8px;top:14px;left:14px}
