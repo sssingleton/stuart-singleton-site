@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Mono:wght@300&family=Caveat:wght@500&family=Manrope:wght@300..800&family=Bebas+Neue&family=Share+Tech+Mono&family=DM+Sans:opsz,wght@9..40,300;9..40,500&display=swap" rel="stylesheet">
-<script>/* preview switch for the design pass: ?look=paper */if(new URLSearchParams(location.search).get('look')==='paper')document.documentElement.dataset.look='paper'</script>
+<script>/* light/dark switch: dark by default, remembers the visitor pick */try{if(localStorage.getItem('ssFontsLook')==='light')document.documentElement.dataset.look='paper'}catch(e){}</script>
 <style>
 :root{color-scheme:light;--bg:#f3eff1;--panel:#fff;--ink:#121212;--dim:#7b7780;--line:#ebe7ea;--card:#161615;--cream:#f1ead8;--acc:#ff5a36;--rose:#ff3d7f;--plum:#7a2cff}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
@@ -142,8 +142,8 @@ dialog::backdrop{background:#2a183055;backdrop-filter:blur(4px)}
 </style>
 <style id="look">
 /* Design pass (Dec 19): dark specimen look to match stuartsingleton.com. Overrides the base styles above. */
-:root{--bg:#050505;--panel:#050505;--ink:#f2eee6;--dim:#8f8a80;--line:#1f1e1b;--card:#0f0f0e;--cream:#f1ead8;--acc:#ff5a36;--raise:#121210;--mono:'Share Tech Mono',ui-monospace,monospace;--disp:'Bebas Neue',sans-serif;--sans:'DM Sans',system-ui,sans-serif;--plate:#f1ead8;--plate-ink:#0a0a09}
-:root[data-look=paper]{--bg:#ece5d3;--panel:#ece5d3;--ink:#121110;--dim:#6d675b;--line:#d5ccb6;--card:#121110;--raise:#f4efe2;--plate:#121110;--plate-ink:#f1ead8}
+:root{color-scheme:dark;--bg:#050505;--panel:#050505;--ink:#f2eee6;--dim:#8f8a80;--line:#1f1e1b;--card:#0f0f0e;--cream:#f1ead8;--acc:#ff5a36;--raise:#121210;--mono:'Share Tech Mono',ui-monospace,monospace;--disp:'Bebas Neue',sans-serif;--sans:'DM Sans',system-ui,sans-serif;--plate:#f1ead8;--plate-ink:#0a0a09}
+:root[data-look=paper]{color-scheme:light;--bg:#ece5d3;--panel:#ece5d3;--ink:#121110;--dim:#6d675b;--line:#d5ccb6;--card:#121110;--raise:#f4efe2;--plate:#121110;--plate-ink:#f1ead8}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .blobs{display:none}
@@ -243,7 +243,12 @@ dialog::backdrop{background:#000a}
 :root[data-look=paper] .card:hover,:root[data-look=paper] .card:focus-visible{background:#22201c}
 :root[data-look=paper] .mini{background:#121110;border-color:#121110}
 :root[data-look=paper] .tile{background:#121110}
-@media (prefers-reduced-motion:reduce){.tick.run{animation:none}.plate .ball{transition:none}}
+.mode{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;background:none;border:0;cursor:pointer;color:var(--dim);font:400 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;flex:none}
+.mode:hover{color:var(--ink)}
+.mode i{width:14px;height:14px;border-radius:50%;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .35s}
+:root[data-look=paper] .mode i{transform:rotate(180deg)}
+.reps .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.mode i{transition:none}.tick.run{animation:none}.plate .ball{transition:none}}
 </style>
 </head>
 <body>
@@ -256,6 +261,7 @@ dialog::backdrop{background:#000a}
     <a class="lk on" href="#top">Library</a>
     <a class="lk" href="#make">Handwriting lab</a>
         <span class="sp"></span>
+    <button class="mode" id="mode" type="button"><i aria-hidden="true"></i><span>Light</span></button>
     <a class="pill" href="#make">Make your font</a>
   </nav>
 </header>
@@ -348,7 +354,7 @@ function openDlg(x){$('dname').textContent=x.n;$('dmeta').textContent=x.c+' · '
   const d=$('dlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 $('dsize').addEventListener('input',e=>$('dtext').style.fontSize=e.target.value+'px');
 $('dclose').addEventListener('click',()=>$('dlg').close());
-tabs();grid();$('nF').textContent=fonts.filter(f=>!f.mine).length;$('nC').textContent=new Set(fonts.map(f=>f.c)).size;
+tabs();grid();$('nF').textContent=fonts.filter(f=>!f.mine).length;$('nC').textContent=new Set(fonts.map(f=>f.c)).size;{const M=$('mode'),R=document.documentElement,lab=()=>{const lt=R.dataset.look==='paper';M.lastChild.textContent=lt?'Dark':'Light';M.setAttribute('aria-label',lt?'Switch to dark mode':'Switch to light mode')};lab();M.addEventListener('click',()=>{const lt=R.dataset.look!=='paper';if(lt)R.dataset.look='paper';else delete R.dataset.look;try{localStorage.setItem('ssFontsLook',lt?'light':'dark')}catch(e){}lab()})}
 {let hi=0;const hero=()=>{const HF=fonts.filter(f=>!f.mine);if(!HF.length)return;const f=HF[hi%HF.length],ff=f.f+',sans-serif',g=$('heroG');
    const n=String(hi%HF.length+1).padStart(2,'0')+' / '+String(HF.length).padStart(2,'0');g.classList.add('swap');
    setTimeout(()=>{g.style.fontFamily=ff;$('heroS').style.fontFamily=ff;$('heroN').textContent=f.n;$('heroC').textContent=f.c;$('heroI').textContent=n;g.classList.remove('swap')},180);
