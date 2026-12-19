@@ -2979,7 +2979,7 @@ async function loadPhotos() {
     if (error || !data || data.length === 0) throw new Error('empty');
     PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
     await Promise.all([attachMasterDims(), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
-    if (!rankDone) rankP.then(() => { try { if (GALLERY_RANK.size && !shopMode && photoMode === 'gallery') renderPhotos(); } catch (e) {} });
+    if (!rankDone) rankP.then(() => { try { if (GALLERY_RANK.size && (shopMode || photoMode === 'gallery')) renderPhotos(); } catch (e) {} });
   } catch {
     PHOTOS = FALLBACK_PHOTOS;
   }
@@ -4150,7 +4150,8 @@ function renderShop() {
       : '';
   }
   const cards = [];
-  PHOTOS.forEach(p => {
+  // Same order as the gallery's All photos: Stuart's stars first, then newest (gallery_photo_order).
+  galleryRankSort(PHOTOS).forEach(p => {
     if (!p.for_sale) return; // shop = listed prints only
     if (!photoPassesShopFilters(p)) return; // structured shop filter bar
     const tags = getTagsArray(p);
