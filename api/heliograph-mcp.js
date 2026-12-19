@@ -392,7 +392,8 @@ async function nightWhiteBalance(a) {
       extra.sun = { elevation_deg: +sun.elevation.toFixed(1) };
       if (sc.kelvin && sun.elevation > -1) skyK = Math.round(sc.kelvin), skyTxt = `daylight with the sun ${sun.elevation.toFixed(1)}° up (about ${skyK}K)`;
       else if (sc.kelvin) skyK = Math.round(sc.kelvin), skyTxt = `the blue-hour sky with the sun ${Math.abs(sun.elevation).toFixed(1)}° down (about ${skyK}K)`;
-      else skyTxt = `a night sky (sun ${Math.abs(sun.elevation).toFixed(1)}° down); city sky glow is close to the lamps, so this leans on ${S.LAMPS[lamp].name.toLowerCase()} more`, skyK = 6500;
+      else skyTxt = `a night sky with the sun ${Math.abs(sun.elevation).toFixed(1)}° down (taken as about 6500K, since city sky glow is lit by the lamps too)`, skyK = 6500;
+      if (sun.elevation > 6) lines.push('Note: the sun was well up, so sun_white_balance fits daylight better; this mixes daylight with the lamp.');
     }
     const L = S.LAMPS[lamp];
     lightK = Math.round(S.mixK(skyK, L.k)); baseTint = Math.round(L.tint / 2); near = nightById('mixed'); label = `Sky + ${L.name}`;

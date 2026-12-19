@@ -640,7 +640,7 @@
     const b = e.target.closest('button'); if (!b) return;
     st.light = b.dataset.l;
     [...$('seg').children, ...$('seg2').children].forEach(x => x.classList.toggle('on', x === b));
-    if (!DAYLIGHT.includes(st.light)) { /* lamps carry their own green correction */
+    { /* lamps carry their own green correction; daylight goes back to 0 */
       st.tint = S.LAMPS[st.light] ? S.LAMPS[st.light].tint : 0;
       $('in-tint').value = st.tint; $('tintVal').textContent = 'tint ' + (st.tint >= 0 ? '+' : '') + st.tint;
     }
@@ -705,7 +705,7 @@
     const res = compute(); if (!res || !res.wb) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([presetXMP(res.wb, st.tint, res)], { type: 'application/rdf+xml' }));
-    a.download = `Sunbalance-${res.wb}K${st.tint >= 0 ? '+' : ''}${st.tint}.xmp`;
+    a.download = `${res.sc.night ? 'Sunbalance-Night' : 'Sunbalance'}-${res.wb}K${st.tint >= 0 ? '+' : ''}${st.tint}.xmp`;
     document.body.appendChild(a); a.click(); a.remove();
     try { window.__ssSend && window.__ssSend('heliograph_preset_download', null, { k: res.wb }); } catch (e) {}
   });
