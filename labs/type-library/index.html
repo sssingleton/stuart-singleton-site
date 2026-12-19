@@ -188,9 +188,9 @@ header.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom
 .tab[aria-pressed=true] span{color:var(--acc);-webkit-text-stroke-color:var(--acc)}
 .tab[aria-pressed=true] small{color:var(--ink);font-weight:400}
 .lead{font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:22px 0 16px}
-#grid{gap:1px;background:var(--line);border:1px solid var(--line)}
+#grid{gap:1px;background:none;border:0}
 @media(max-width:760px){#grid{gap:1px}}
-.card{border-radius:0;background:var(--card);aspect-ratio:4/5;transition:background .25s}
+.card{border-radius:0;background:var(--card);aspect-ratio:4/5;transition:background .25s;box-shadow:0 0 0 1px var(--line)}
 .card:hover,.card:focus-visible{background:#1a1916}
 .card .g{top:12%;font-size:clamp(64px,10vw,140px)}
 .card .m{font:400 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#77736a}
@@ -208,7 +208,7 @@ header.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom
 .steps{gap:1px;background:var(--line);border:1px solid var(--line)}
 .step{background:var(--raise);border:0;border-radius:0;padding:clamp(18px,2vw,26px)}
 .step h3{font:400 30px/1 var(--disp);letter-spacing:.03em;text-transform:uppercase}
-.sn{width:auto;height:auto;border-radius:0;background:none;color:var(--acc);font:400 12px/1 var(--mono);letter-spacing:.16em;place-items:start}
+.sn{display:block;width:auto;height:auto;border-radius:0;background:none;color:var(--acc);font:400 12px/1 var(--mono);letter-spacing:.16em}
 .sn::before{content:"STEP 0"}
 .sheet{border-radius:0;border:0;color:#16140f;background:#f7f3ea}
 .dz{border-radius:0;background:transparent;border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
@@ -349,8 +349,8 @@ $('dsize').addEventListener('input',e=>$('dtext').style.fontSize=e.target.value+
 $('dclose').addEventListener('click',()=>$('dlg').close());
 tabs();grid();$('nF').textContent=fonts.filter(f=>!f.mine).length;$('nC').textContent=new Set(fonts.map(f=>f.c)).size;
 {let hi=0;const hero=()=>{const HF=fonts.filter(f=>!f.mine);if(!HF.length)return;const f=HF[hi%HF.length],ff=f.f+',sans-serif',g=$('heroG');
-   g.classList.add('swap');setTimeout(()=>{g.style.fontFamily=ff;$('heroS').style.fontFamily=ff;g.classList.remove('swap')},180);
-   $('heroN').textContent=f.n;$('heroC').textContent=f.c;$('heroI').textContent=String(hi%HF.length+1).padStart(2,'0')+' / '+String(HF.length).padStart(2,'0');
+   const n=String(hi%HF.length+1).padStart(2,'0')+' / '+String(HF.length).padStart(2,'0');g.classList.add('swap');
+   setTimeout(()=>{g.style.fontFamily=ff;$('heroS').style.fontFamily=ff;$('heroN').textContent=f.n;$('heroC').textContent=f.c;$('heroI').textContent=n;g.classList.remove('swap')},180);
    const t=$('heroT');t.classList.remove('run');void t.offsetWidth;if(!rm)t.classList.add('run')};
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let tm=0;const go=()=>{clearInterval(tm);if(!rm)tm=setInterval(()=>{if(document.hidden)return;hi++;hero()},2600)};
  hero();go();const A=$('heroA');A.addEventListener('click',()=>{hi++;hero();go()});A.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hi++;hero();go()}})}
