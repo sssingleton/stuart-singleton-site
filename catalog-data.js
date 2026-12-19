@@ -28,31 +28,33 @@ const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 const SITE = 'https://stuartsingleton.com';
 
 // ---- MIRRORED FROM index.html (do not diverge) -----------------------------
+// Prices are SET prices without shipping (Option D, 2026-12-19): print_products.set_price_cents.
+// Shipping is added at checkout for the buyer's country.
 const PRINT_SIZES = [
-  { sku: 'GLOBAL-FAP-4X6',         label: '4x6"',         price: 2900,  framed: false, shortIn: 4,  longIn: 6,  ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-6X9',         label: '6x9"',         price: 3500,  framed: false, shortIn: 6,  longIn: 9,  ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-8X12',        label: '8x12"',        price: 4500,  framed: false, shortIn: 8,  longIn: 12, ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-16X24',       label: '16x24"',       price: 7900,  framed: false, shortIn: 16, longIn: 24, ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-24X36',       label: '24x36"',       price: 11500, framed: false, shortIn: 24, longIn: 36, ratio: 1.5 },
-  { sku: 'GLOBAL-CFPM-MOTH-8X12',  label: '8x12" Framed', price: 11900, framed: true,  shortIn: 8,  longIn: 12, ratio: 1.5 },
-  { sku: 'GLOBAL-CFPM-MOTH-16X24', label: '16x24" Framed',price: 24500, framed: true,  shortIn: 16, longIn: 24, ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-6X8',         label: '6x8"',         price: 2900,  framed: false, shortIn: 6,  longIn: 8,  ratio: 4/3 },
-  { sku: 'GLOBAL-FAP-9X12',        label: '9x12"',        price: 4500,  framed: false, shortIn: 9,  longIn: 12, ratio: 4/3 },
-  { sku: 'GLOBAL-FAP-12X16',       label: '12x16"',       price: 5900,  framed: false, shortIn: 12, longIn: 16, ratio: 4/3 },
+  { sku: 'GLOBAL-FAP-4X6',         label: '4x6"',         price: 1700,  framed: false, shortIn: 4,  longIn: 6,  ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-6X9',         label: '6x9"',         price: 2100,  framed: false, shortIn: 6,  longIn: 9,  ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-8X12',        label: '8x12"',        price: 3100,  framed: false, shortIn: 8,  longIn: 12, ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-16X24',       label: '16x24"',       price: 6400,  framed: false, shortIn: 16, longIn: 24, ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-24X36',       label: '24x36"',       price: 9700, framed: false, shortIn: 24, longIn: 36, ratio: 1.5 },
+  { sku: 'GLOBAL-CFPM-MOTH-8X12',  label: '8x12" Framed', price: 9000, framed: true,  shortIn: 8,  longIn: 12, ratio: 1.5 },
+  { sku: 'GLOBAL-CFPM-MOTH-16X24', label: '16x24" Framed',price: 21400, framed: true,  shortIn: 16, longIn: 24, ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-6X8',         label: '6x8"',         price: 1700,  framed: false, shortIn: 6,  longIn: 8,  ratio: 4/3 },
+  { sku: 'GLOBAL-FAP-9X12',        label: '9x12"',        price: 3100,  framed: false, shortIn: 9,  longIn: 12, ratio: 4/3 },
+  { sku: 'GLOBAL-FAP-12X16',       label: '12x16"',       price: 4400,  framed: false, shortIn: 12, longIn: 16, ratio: 4/3 },
   // Canvas (2026-11-02): 150 DPI floor, same as print_products.min_dpi and the checkout gate.
-  { sku: 'GLOBAL-CAN-8X12',      label: '8x12" Canvas',        price: 8900,  framed: false, material: 'canvas', shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-CAN-12X18',     label: '12x18" Canvas',       price: 11900, framed: false, material: 'canvas', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-CAN-16X24',     label: '16x24" Canvas',       price: 14900, framed: false, material: 'canvas', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-CAN-20X30',     label: '20x30" Canvas',       price: 17900, framed: false, material: 'canvas', shortIn: 20, longIn: 30, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-CAN-24X36',     label: '24x36" Canvas',       price: 21900, framed: false, material: 'canvas', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-FRA-CAN-8X12',  label: '8x12" Float Canvas',  price: 13900, framed: false, material: 'float',  shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-FRA-CAN-12X18', label: '12x18" Float Canvas', price: 17900, framed: false, material: 'float',  shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-FRA-CAN-16X24', label: '16x24" Float Canvas', price: 21900, framed: false, material: 'float',  shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-FRA-CAN-24X36', label: '24x36" Float Canvas', price: 31900, framed: false, material: 'float',  shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-CAN-8X12',      label: '8x12" Canvas',        price: 6000,  framed: false, material: 'canvas', shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-CAN-12X18',     label: '12x18" Canvas',       price: 8800, framed: false, material: 'canvas', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-CAN-16X24',     label: '16x24" Canvas',       price: 11800, framed: false, material: 'canvas', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-CAN-20X30',     label: '20x30" Canvas',       price: 14100, framed: false, material: 'canvas', shortIn: 20, longIn: 30, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-CAN-24X36',     label: '24x36" Canvas',       price: 17900, framed: false, material: 'canvas', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-FRA-CAN-8X12',  label: '8x12" Float Canvas',  price: 11000, framed: false, material: 'float',  shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-FRA-CAN-12X18', label: '12x18" Float Canvas', price: 14800, framed: false, material: 'float',  shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-FRA-CAN-16X24', label: '16x24" Float Canvas', price: 18800, framed: false, material: 'float',  shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-FRA-CAN-24X36', label: '24x36" Float Canvas', price: 27900, framed: false, material: 'float',  shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 },
   // Posters (2026-11-03): 170gsm silk, 150 DPI.
-  { sku: 'GLOBAL-BLP-8X12',      label: '8x12" Poster',        price: 3500,  framed: false, material: 'poster', shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-BLP-12X18',     label: '12x18" Poster',       price: 3900,  framed: false, material: 'poster', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
-  { sku: 'GLOBAL-BLP-16X24',     label: '16x24" Poster',       price: 4500,  framed: false, material: 'poster', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-BLP-8X12',      label: '8x12" Poster',        price: 2100,  framed: false, material: 'poster', shortIn: 8,  longIn: 12, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-BLP-12X18',     label: '12x18" Poster',       price: 2400,  framed: false, material: 'poster', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
+  { sku: 'GLOBAL-BLP-16X24',     label: '16x24" Poster',       price: 3000,  framed: false, material: 'poster', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
 ];
 // paper | framed | canvas | float | poster
 const sizeMaterial = s => s.material || (s.framed ? 'framed' : 'paper');

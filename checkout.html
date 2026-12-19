@@ -10,14 +10,27 @@
 </style>
 <script src="/meta-pixel.js" data-checkout></script>
 </head><body>
-<main><p id="msg">Taking you to secure checkout…</p><p class="mute" id="sub"></p></main>
+<main><p id="msg">Getting your order ready…</p>
+<div id="pick" style="display:none">
+  <p style="margin:0 0 10px">Where should your prints ship?</p>
+  <select id="cc" onchange="quote()" style="font:inherit;padding:8px 10px;border:1px solid #c9c3b6;background:#fff;min-width:220px"></select>
+  <p id="ship" class="mute" style="min-height:1.4em"></p>
+  <button id="go" onclick="go()" style="font:inherit;padding:12px 22px;background:#1a1a1a;color:#fff;border:0;cursor:pointer" disabled>Continue to secure checkout</button>
+  <p class="mute">Prints are priced without shipping. Shipping is what the print lab charges to send them to your country.</p>
+</div>
+<p class="mute" id="sub"></p></main>
 <script>
 /* Meta Shops checkout URL handler.
    Meta sends buyers here as /checkout?products=<content_id>:<qty>,<content_id>:<qty>[&coupon=CODE]
    content_id = catalog "id" column, e.g. 14-FAP-8X12 or 14-CFPM-MOTH-16X24
-   => photoId 14, sku GLOBAL-FAP-8X12. Prices are set server-side by create-checkout-session. */
+   => photoId 14, sku GLOBAL-FAP-8X12. Prices are set server-side by create-checkout-session.
+   2026-12-19 (Option D): set prices + shipping at cost for the buyer's country (pricing:"set").
+   The buyer confirms the country (prefilled from /api/geo), sees the shipping, then goes to Stripe. */
 var EDGE='https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/create-checkout-session';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY2RlZ2x4d3JhcHByaXdweHd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MzcyODUsImV4cCI6MjA4OTUxMzI4NX0.IMGxd2IIRvVWgA441aLFtH2VujrZgVRehv2Hb2qNEus';
+var COUNTRIES=['US','CA','AU','NZ','JP','PH','IN','GB','IE','FR','DE','NL','BE','LU','ES','PT','IT','AT','CH','DK','SE','NO','FI','IS','PL','CZ','SK','HU','SI','HR','RO','BG','GR','EE','LV','LT','MT'];
+function cname(c){try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)||c;}catch(e){return c;}}
+function money(c){return (c/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0});}
 function parse(){
   var raw=new URLSearchParams(location.search).get('products')||'';
   return raw.split(',').map(function(s){return s.trim();}).filter(Boolean).map(function(entry){
@@ -27,36 +40,62 @@ function parse(){
     return {photoId:parseInt(m[1],10),sku:sku,frameColor:framed?'black':null,variant:'print-master',copies:Math.max(1,Math.min(20,qty||1)),cid:id};
   }).filter(Boolean);
 }
-var TITLES=null;
+var TITLES=null, ITEMS=[], BAD=[];
 async function loadTitles(){
   try{ var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},2500);
     var r=await fetch('/catalog-titles.json',{signal:ctl.signal}); clearTimeout(t); if(r.ok) TITLES=await r.json(); }catch(e){}
 }
-async function session(items){
+async function call(items,extra){
   var res=await fetch(EDGE,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},
-    body:JSON.stringify({items:items,successUrl:location.origin+'/print-success',cancelUrl:location.origin+'/shop'})});
+    body:JSON.stringify(Object.assign({items:items,pricing:'set',successUrl:location.origin+'/print-success',cancelUrl:location.origin+'/shop'},extra||{}))});
   var data={}; try{data=await res.json();}catch(e){}
-  if(!res.ok||!data.url) throw new Error(data.error||('checkout unavailable ('+res.status+')'));
-  return data.url;
+  if(!res.ok) { var err=new Error(data.error||('checkout unavailable ('+res.status+')')); err.country=!!data.allowedCountries; throw err; }
+  return data;
 }
 function fail(msg,bad){
+  document.getElementById('pick').style.display='none';
   document.getElementById('msg').innerHTML='Sorry, '+(bad&&bad.length?'some of these prints are no longer available':'checkout hit a snag')+'. <a href="/shop">Browse the shop</a>';
   document.getElementById('sub').textContent=msg||'';
+}
+var seq=0;
+async function quote(){
+  var cc=document.getElementById('cc').value, el=document.getElementById('ship'), btn=document.getElementById('go');
+  btn.disabled=true; if(!cc){el.textContent='';return;}
+  var my=++seq; el.textContent='Working out shipping…';
+  try{ var q=await call(ITEMS,{quoteOnly:true,destination:cc}); if(my!==seq) return;
+    el.innerHTML='Prints '+money(q.subtotal)+' + shipping '+money(q.shippingCents)+' = <b>'+money(q.amountTotal)+'</b>';
+    btn.disabled=false;
+  }catch(e){ if(my!==seq) return; el.textContent=e.country?'These prints can\'t ship to '+cname(cc)+' yet.':e.message; }
+}
+async function go(){
+  var cc=document.getElementById('cc').value, btn=document.getElementById('go');
+  btn.disabled=true; btn.textContent='Redirecting…';
+  try{ var d=await call(ITEMS,{destination:cc}); location.replace(d.url); }
+  catch(e){ btn.disabled=false; btn.textContent='Continue to secure checkout'; document.getElementById('ship').textContent=e.message; }
 }
 (async function(){
   var items=parse();
   if(!items.length){ location.replace('/shop'); return; }
   await loadTitles();
   items.forEach(function(it){ if(TITLES&&TITLES[it.cid]) it.title=TITLES[it.cid]; delete it.cid; });
-  try{ location.replace(await session(items)); return; }catch(e){ var firstErr=e.message; }
-  // One line is bad (unlisted photo or retired size). Find it, check out the rest.
-  var good=[],bad=[];
-  for(var i=0;i<items.length;i++){
-    try{ await session([items[i]]); good.push(items[i]); }
-    catch(e){ bad.push(items[i].photoId+' '+items[i].sku.replace('GLOBAL-','')+': '+e.message); }
+  // Drop any line that can't be sold any more (unlisted photo or retired size). Quote only, creates nothing.
+  try{ await call(items,{quoteOnly:true}); ITEMS=items; }
+  catch(e){
+    for(var i=0;i<items.length;i++){
+      try{ await call([items[i]],{quoteOnly:true}); ITEMS.push(items[i]); }
+      catch(e2){ BAD.push(items[i].photoId+' '+items[i].sku.replace('GLOBAL-','')+': '+e2.message); }
+    }
+    if(!ITEMS.length){ fail(BAD.join(' · ')||e.message,BAD); return; }
   }
-  if(good.length&&bad.length){ try{ location.replace(await session(good)); return; }catch(e){ firstErr=e.message; } }
-  fail(bad.length?bad.join(' · '):firstErr,bad);
+  var geo=null; try{ var g=await fetch('/api/geo',{cache:'no-store'}); if(g.ok) geo=(await g.json()).country; }catch(e){}
+  var sel=document.getElementById('cc');
+  sel.innerHTML='<option value="">Choose a country</option>'+COUNTRIES.map(function(c){return [c,cname(c)];})
+    .sort(function(a,b){return a[1].localeCompare(b[1]);})
+    .map(function(o){return '<option value="'+o[0]+'"'+(o[0]===geo?' selected':'')+'>'+o[1]+'</option>';}).join('');
+  document.getElementById('msg').textContent=ITEMS.length+' print'+(ITEMS.length===1?'':'s')+' ready.';
+  if(BAD.length) document.getElementById('sub').textContent='Not available any more: '+BAD.join(' · ');
+  document.getElementById('pick').style.display='block';
+  quote();
 })();
 </script>
 </body></html>

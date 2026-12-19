@@ -141,7 +141,7 @@ function sizesTable(item) {
   ).join('\n');
   return `<table class="sizes">
       <caption class="sr">Available print sizes and prices</caption>
-      <thead><tr><th>Size</th><th>Format</th><th>Price (USD, shipping included)</th></tr></thead>
+      <thead><tr><th>Size</th><th>Format</th><th>Price (USD, plus shipping)</th></tr></thead>
       <tbody>
 ${rows}
       </tbody>
@@ -157,7 +157,7 @@ function aboutBlock(item) {
     : '';
   return `<h2>About this print</h2>${where}
     <p>${esc(item.sentence || item.description)}. Produced as a giclee print on archival fine art paper. Sizes are offered only at the photo's native aspect ratio, so the image is never cropped.${d}</p>
-    <p>Every print is made on demand by a professional print lab. Free shipping to 35 countries across North America, the UK, Europe, Australia, New Zealand and Japan (framed prints: US, UK and Europe). Secure checkout via Stripe.</p>`;
+    <p>Every print is made on demand by a professional print lab. Ships to 37 countries across North America, the UK, Europe, Asia and the Pacific, framed or unframed. Shipping is charged at cost for your country and shown before you pay. Secure checkout via Stripe.</p>`;
 }
 
 function relatedBlock(related) {
@@ -240,7 +240,7 @@ function pageHTML(item) {
   // Description: factual, no em dashes, includes price-from when known.
   // Uses item.sentence (properly cased) NOT item.description (image alt text) —
   // Google prints this verbatim in the SERP, so it has to read like a sentence.
-  const priceBit = item.priceRangeUSD ? ` Archival giclee prints from $${Math.round(item.priceRangeUSD.min)}, printed on demand, free shipping to 35 countries.` : ' Printed on demand, free shipping to 35 countries.';
+  const priceBit = item.priceRangeUSD ? ` Archival giclee prints from $${Math.round(item.priceRangeUSD.min)}, printed on demand, ships to 37 countries.` : ' Printed on demand, ships to 37 countries.';
   const desc = clampDesc(`${item.sentence || item.description}.${priceBit}`.replace(/\.\./g, '.'));
 
   return `<!DOCTYPE html>
@@ -344,7 +344,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/prints">Prints</a> / ${esc(item.title)}</nav>
     <img class="hero" src="${esc(item.heroImage)}" alt="${esc(item.description)}">
     <h1>${esc(item.title)}, Fine Art Print</h1>
-    <div class="price">${esc(priceLine(item))}, shipping included</div>
+    <div class="price">${esc(priceLine(item))}, plus shipping to your country</div>
     ${sizesTable(item)}
     <a class="cta" href="${esc(spaTarget)}">View print options and buy</a>
     <p class="muted" style="margin:2px 0 0;font-size:.85rem;">Ordering more than one? Add each print to your cart in the shop and check out once.</p>
@@ -379,9 +379,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 // popular tags for keyword-rich H2s, with a FAQ + FAQPage JSON-LD.
 const FAQ = [
   ['How are the prints made?',
-   'Every print is a giclee print on archival fine art paper, produced on demand by a professional print lab and shipped free to 35 countries across North America, the UK, Europe, Australia, New Zealand and Japan. Framed options use a classic frame with the print mounted behind motheye glaze. Canvas prints are gallery-wrapped on a 1.5 inch stretcher bar with mirrored edges, on their own or in a float frame.'],
+   'Every print is a giclee print on archival fine art paper, produced on demand by a professional print lab and shipped to 37 countries across North America, the UK, Europe, Asia and the Pacific. Framed options use a classic frame with the print mounted behind motheye glaze. Canvas prints are gallery-wrapped on a 1.5 inch stretcher bar with mirrored edges, on their own or in a float frame.'],
   ['How much do prints cost?',
-   'Unframed fine art prints run from $29 to $115 depending on size. Framed prints are $119 for 8x12 inches and $245 for 16x24 inches. Canvas prints run from $89 to $219, float framed canvas from $139 to $319, and posters from $35 to $45. All prices are in USD and include shipping to most countries on the list; framed and canvas pieces add a courier fee for a few farther destinations, shown before checkout.'],
+   'Unframed fine art prints run from $17 to $97 depending on size. Framed prints are $90 for 8x12 inches and $214 for 16x24 inches. Canvas prints run from $60 to $179, float framed canvas from $110 to $279, and posters from $21 to $30. All prices are in USD. Shipping is added at checkout at what the print lab charges to send it to your country, and you see it before you pay.'],
   ['Why do some photos offer fewer sizes?',
    'A size is offered only when the photo has enough resolution to print sharply at a 200 DPI floor, and only at the photo’s native aspect ratio so the image is never cropped. Larger sizes appear as full-resolution files are added.'],
   ['How do I buy a print?',
@@ -431,7 +431,7 @@ ${links}
   const faqHtml = FAQ.map(([q, a]) =>
     `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join('\n');
 
-  const desc = `Browse all ${items.length} fine art photography prints by Stuart Singleton: cities, landscapes and life on the road. Archival paper, free shipping to 35 countries, from $29.`;
+  const desc = `Browse all ${items.length} fine art photography prints by Stuart Singleton: cities, landscapes and life on the road. Archival paper, ships to 37 countries, from $17.`;
 
   return `<!DOCTYPE html>
 <html lang="en">
