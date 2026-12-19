@@ -122,6 +122,26 @@ header.top{position:sticky;top:0;z-index:5;background:#ffffffe8;backdrop-filter:
 .more{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:18px;background:#fff5f8;border:1px solid #ffd3e2}
 .more .next{margin-top:8px}
 .more[hidden]{display:none}
+.review{margin-top:18px;padding:18px;border-radius:18px;background:var(--card);color:var(--card-ink,inherit)}
+.review[hidden]{display:none}
+.rvhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.rvt{margin:0;font:400 28px/1 var(--disp,inherit);letter-spacing:.02em}
+.rvkey{display:flex;gap:14px;flex-wrap:wrap}.rvkey span{display:inline-flex;align-items:center;gap:6px}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--card-line,#bbb)}.k.ok{background:var(--card-line,#bbb)}.k.chk{background:#e8a33a;border-color:#e8a33a}.k.miss{border-style:dashed}.k.mine{background:#3f7be0;border-color:#3f7be0}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:14px}
+.lt{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid var(--card-line,#ccc);background:transparent;color:inherit;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px}
+.lt canvas{width:78%;height:78%}
+.lt .lc{position:absolute;top:3px;left:5px;font:11px/1 var(--mono,monospace);opacity:.6}
+.lt.chk{border-color:#e8a33a;box-shadow:inset 0 0 0 1.5px #e8a33a}.lt.chk::after,.lt.mine::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#e8a33a}
+.lt.mine{border-color:#3f7be0}.lt.mine::after{background:#3f7be0}
+.lt.miss{border-style:dashed}.lt.miss .lc{font-size:18px;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.45}
+.lt:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.seepage{margin-top:14px}.seepage summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:400 13px/1 var(--mono,inherit);letter-spacing:.12em;text-transform:uppercase}
+.rd .rdbody{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;margin-top:14px}
+@media(max-width:640px){.rd .rdbody{grid-template-columns:minmax(0,1fr)}.rdnow{flex-direction:row;flex-wrap:wrap}.rdnow canvas{width:110px;height:110px}}
+.rdnow{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.rdnow canvas{width:180px;height:180px;border-radius:10px;border:1px solid var(--card-line,#ccc)}
+#pad{width:100%;max-width:460px;aspect-ratio:1;border-radius:12px;background:#fbfbf8;touch-action:none;display:block;border:1px solid var(--card-line,#ccc)}
+.rdpad .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rdpad label.btn input{display:none}
 .fix{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px;padding-bottom:clamp(40px,6vw,80px)}
 .fix summary{cursor:pointer;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center}
 .fix .stage{margin-top:8px}
@@ -340,9 +360,14 @@ dialog::backdrop{background:#000a}
     </div>
     <div class="pages" id="pages" hidden><span class="small" id="pagesnote"></span><label class="btn">Add another page<input id="file3" type="file" accept="image/*"></label></div>
     <div class="more" id="more" hidden><div><b id="misstxt"></b><div class="next" id="next"></div></div><label class="btn pri">Add that photo<input id="file2" type="file" accept="image/*"></label></div>
+    <div class="review" id="review" hidden>
+      <div class="rvhead"><div><h3 class="rvt">Your letters</h3><p class="small" id="rvsum"></p></div>
+        <div class="rvkey small"><span><i class="k ok"></i>Looks right</span><span><i class="k chk"></i>Worth a look</span><span><i class="k miss"></i>Missing</span><span><i class="k mine"></i>Redone</span></div></div>
+      <div class="abc" id="abc" role="list" aria-label="Your alphabet"></div>
+      <details class="seepage"><summary>See how I read your photo</summary><div class="stage"><canvas id="view" width="1200" height="760"></canvas></div><p class="small">Orange boxes are letters I used. Grey boxes are marks I left out.</p></details>
+    </div>
     <textarea id="tester" aria-label="Type with your font">Meet me by the lake at dusk</textarea>
-    <details class="fix"><summary>Something look off? Check the letters</summary>
-      <div class="stage"><canvas id="view" width="1200" height="760"></canvas></div>
+    <details class="fix"><summary>More fixes: every mark, what the page says, ink</summary>
       <div class="warn" id="warn"></div>
       <div id="tiles" aria-label="Letters found"></div>
       <p class="small">Type over a wrong letter. Clear a box to leave a mark out, or type + to join a piece to the letter before it. The font rebuilds as you go.</p>
@@ -360,6 +385,14 @@ dialog::backdrop{background:#000a}
 <footer class="pad" id="license"><span>LAB_006 · Stuart Singleton</span><span>Every face in the library is our own design. Fonts made in the lab belong to whoever wrote them.</span></footer>
 </div></div>
 
+<dialog id="redo"><div class="dlg rd">
+  <div class="dh"><div><b id="rdt" style="font-size:20px"></b><div class="small" id="rdnote"></div></div><button class="btn" id="rdclose" type="button">Close</button></div>
+  <div class="rdbody">
+    <div class="rdnow"><span class="small">Now in your font</span><canvas id="rdcur" width="180" height="180"></canvas><button class="btn" id="rdok" type="button">It looks right</button><button class="btn" id="rdback" type="button" hidden>Go back to the photo one</button></div>
+    <div class="rdpad"><canvas id="pad" width="600" height="600" aria-label="Draw the letter here"></canvas>
+      <div class="row"><button class="btn" id="pundo" type="button">Undo</button><button class="btn" id="pclear" type="button">Clear</button><label class="btn">Snap just this letter<input id="psnap" type="file" accept="image/*" capture="environment"></label><button class="btn pri" id="puse" type="button">Use this</button></div>
+      <p class="small" id="phint"></p></div>
+  </div></div></dialog>
 <dialog id="dlg"><div class="dlg">
   <div class="dh"><div><b id="dname" style="font-size:20px"></b><div class="small" id="dmeta"></div></div><button class="btn" id="dclose">Close</button></div>
   <div class="row"><label class="small" for="dsize">Size</label><input id="dsize" type="range" min="24" max="120" value="64"><a class="btn" id="dget" href="#" target="_blank" rel="noopener">Get it</a></div>
@@ -432,6 +465,7 @@ $('print').addEventListener('click',()=>{document.fonts.load('600 40px Manrope')
 const AW=1200;let MH=20;
 let src=null;      // {img canvas full res}
 let gray=null,W=0,H=0,lab=null,comps=[],marks=[];  // analysis
+const OV=new Map();  // letters redone by hand: ch -> {canvas,x0,y0,x1,y1,base,cap}
 const view=$('view'),vx=view.getContext('2d');
 window.__lab={get marks(){return marks},get comps(){return comps},get H(){return H}};
 
@@ -445,6 +479,16 @@ function sampleCanvas(){
   grain(x,1600,1000,18);return c;
 }
 function loadSource(c){src=c;analyze()}
+/* Phones rarely hold the page level. Find the tilt from the rows of ink and turn the photo straight before reading it. */
+function skewOf(c){const k=Math.min(1,500/c.width),w=Math.max(2,Math.round(c.width*k)),h=Math.max(2,Math.round(c.height*k)),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(c,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+  const B=16,bw=Math.ceil(w/B),bh=Math.ceil(h/B),bm=new Float32Array(bw*bh);for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const q=((y/B)|0)*bw+((xx/B)|0);if(L[y*w+xx]>bm[q])bm[q]=L[y*w+xx]}
+  const P=[];for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const pp=bm[((y/B)|0)*bw+((xx/B)|0)];if(pp>60&&L[y*w+xx]<pp*.62)P.push(xx-w/2,y-h/2)}
+  if(P.length<200)return 0;
+  const score=a=>{const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),hist=new Float32Array(h*2+4);for(let i=0;i<P.length;i+=2){const yy=Math.round(P[i+1]*cs-P[i]*sn+h)+1;if(yy>=0&&yy<hist.length)hist[yy]++}let s2=0;for(const v of hist)s2+=v*v;return s2};
+  let best=0,bs=-1;for(let a=-12;a<=12;a+=.5){const v=score(a);if(v>bs){bs=v;best=a}}const c0=best;for(let a=c0-.5;a<=c0+.5;a+=.1){const v=score(a);if(v>bs){bs=v;best=a}}return best}
+function straighten(c){const a=skewOf(c);window.__skew=a;if(Math.abs(a)<.3)return c;const r=-a*Math.PI/180,n=document.createElement('canvas');n.width=c.width;n.height=c.height;const x=n.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n.width,n.height);
+  x.translate(n.width/2,n.height/2);x.rotate(r);x.drawImage(c,-c.width/2,-c.height/2);return n}
 function analyze(){
   const s=Math.min(1,AW/src.width);W=Math.round(src.width*s);H=Math.round(src.height*s);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(src,0,0,W,H);
@@ -463,6 +507,18 @@ function analyze(){
   vx.canvas.width=W;vx.canvas.height=H;draw();
 }
 function otsu(){const h=new Float64Array(256);let n=0;for(let i=0;i<W*H;i++){const v=gray[i];if(v>2){h[Math.min(255,v|0)]++;n++}}if(!n)return 28;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,t=28;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;t=i}}let c=0,p97=0;for(let i=255;i>=0;i--){c+=h[i];if(c>=n*.03){p97=i;break}}return Math.max(12,Math.min(80,Math.round(Math.max(t*.8,p97*.4))))}
+/* The printed sheet's title, notes and prompts are rows of small marks of one size. Handwriting is bigger, so judge size by
+   ink-weighted height (printed letters are many but light), then drop any row of 6+ small, evenly sized, close marks. */
+function dropPrinted(cs){if(cs.length<12)return cs;
+  const by=cs.map(c=>[c.y1-c.y0+1,c.n]).sort((a,b)=>a[0]-b[0]),tot=by.reduce((a,b)=>a+b[1],0);let acc=0,Hh=by[by.length-1][0];for(const [h,n] of by){acc+=n;if(acc>=tot*.5){Hh=h;break}}
+  const sm=cs.filter(c=>c.y1-c.y0+1<Hh*.55);if(sm.length<6)return cs;
+  const par=sm.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<sm.length;i++){const a=sm[i],ha=a.y1-a.y0+1,ca=(a.y0+a.y1)/2;
+    for(let j=i+1;j<sm.length;j++){const b=sm[j],hb=b.y1-b.y0+1,hm=Math.max(ha,hb),r=ha/hb;if(r<.45||r>2.2)continue;
+      if(Math.abs((b.y0+b.y1)/2-ca)>hm*.6&&Math.abs(b.y1-a.y1)>hm*.35)continue;
+      const gap=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1);if(gap>hm*2.6)continue;par[f(i)]=f(j)}}
+  const cnt=new Map();sm.forEach((_,i)=>cnt.set(f(i),(cnt.get(f(i))||0)+1));
+  const drop=new Set(sm.filter((_,i)=>cnt.get(f(i))>=4));return cs.filter(c=>!drop.has(c))}
 function segment(){
   const t=+$('thr').value,ink=new Uint8Array(W*H);for(let i=0;i<W*H;i++)ink[i]=gray[i]>t?1:0;
   lab=new Int32Array(W*H).fill(-1);comps=[];const st=[];
@@ -472,6 +528,7 @@ function segment(){
     comps.push(c)}
   let cs=comps.filter(c=>c.n>=6&&(c.x1-c.x0)<W*.5&&(c.y1-c.y0)<H*.5&&!((c.y1-c.y0)<=3&&(c.x1-c.x0)>12));
   {const dk=cs.map(c=>c.mx).sort((a,b)=>a-b),dm=dk[dk.length>>1]||0;cs=cs.filter(c=>c.mx>=dm*.5)}
+  cs=dropPrinted(cs);
   const hs=cs.map(c=>c.y1-c.y0+1).sort((a,b)=>a-b),mh=hs[hs.length>>1]||20;MH=mh;
   cs=cs.filter(c=>c.n>=Math.max(6,mh*mh*.008));
   // merge dots/accents onto the stroke below/above them
@@ -486,8 +543,13 @@ function segment(){
   let bands=mkB(0);const bigB=B=>{const hs=B.map(b=>b[1]-b[0]).sort((a,b)=>b-a);return B.filter(b=>b[1]-b[0]>hs[0]*.35).length};
   for(let k=1;k<=8&&bigB(bands)<nexp;k++){const nb=mkB(k);if(bigB(nb)>bigB(bands))bands=nb}
   {const inB=b=>keep.filter(c=>{const m=(c.y0+c.y1)/2;return m>=b[0]&&m<b[1]});
+   // rows of clearly smaller marks than the handwriting rows are the sheet's printed text (title, prompts, notes)
+   while(bands.length>nexp){const sz=bands.map(b=>{const h=inB(b).map(c=>c.y1-c.y0+1).sort((x,y)=>x-y);return h.length?h[h.length>>1]:0}),ref=[...sz].sort((x,y)=>y-x).slice(0,nexp),rm=ref[ref.length>>1]||0;
+     let bi=-1,bv=1e9;sz.forEach((v,i)=>{if(v<rm*.8&&v<bv){bv=v;bi=i}});if(bi<0)break;const drop=new Set(inB(bands[bi]));for(let i=keep.length-1;i>=0;i--)if(drop.has(keep[i]))keep.splice(i,1);bands.splice(bi,1)}
    while(bands.length>nexp){const hs=bands.map(b=>b[1]-b[0]),ref=[...hs].sort((a,b)=>b-a).slice(0,nexp),med=ref[ref.length>>1]||0;
-     let bi=-1,bh=1e9;bands.forEach((b,i)=>{const h=b[1]-b[0];if(h<med*.5&&h<bh&&inB(b).length>=3){bi=i;bh=h}});if(bi<0)break;
+     let bi=-1,bh=1e9;bands.forEach((b,i)=>{const h=b[1]-b[0];if(h<med*.5&&h<bh&&inB(b).length>=1){bi=i;bh=h}});
+     if(bi<0){const ink=bands.map(b=>inB(b).reduce((a,c)=>a+c.n,0)),mi=[...ink].sort((a,b)=>a-b)[ink.length>>1];let lo=-1,lv=1e18;ink.forEach((v,i)=>{if(v<mi*.35&&v<lv){lv=v;lo=i}});bi=lo}
+     if(bi<0)break;
      const drop=new Set(inB(bands[bi]));for(let i=keep.length-1;i>=0;i--)if(drop.has(keep[i]))keep.splice(i,1);bands.splice(bi,1)}}
   for(let i=1;i<bands.length&&bands.length>nexp;i++){const p=bands[i-1],q=bands[i],gap=q[0]-p[1];if(gap<.45*Math.min(p[1]-p[0],q[1]-q[0])){p[1]=q[1];bands.splice(i--,1)}}
   {const med=bands.map(b=>b[1]-b[0]).sort((x,y)=>x-y)[bands.length>>1]||0;for(let i=0;i<bands.length&&bands.length>1;i++){const b=bands[i];if(b[1]-b[0]<med*.3){const j=i===0?1:i===bands.length-1?i-1:(b[0]-bands[i-1][1]<bands[i+1][0]-b[1]?i-1:i+1);bands[j]=[Math.min(bands[j][0],b[0]),Math.max(bands[j][1],b[1])];bands.splice(i--,1)}}}
@@ -526,20 +588,57 @@ function splitTo(w,k){w=w.slice();const t=+$('thr').value;let guard=0;
     const nm={x0:best,x1:m.x1,y0:ny1>=0?ny0:m.y0,y1:ny1>=0?ny1:m.y1,ids:[nid],n:nn,line:m.line,base:m.base,cap:m.cap};if(nn<4||m.n-nn<4)break;m.x1=best-1;if(ly1>=0){m.y0=ly0;m.y1=ly1}m.n-=nn;
     w.splice(bi+1,0,nm);marks.splice(marks.indexOf(m)+1,0,nm)}
   return w}
-function assign(){const parts=$('said').value.split(/\n?-{3,}\n?/).map(t=>t.split('\n').map(l=>l.trim().split(/\s+/).filter(Boolean).map(w=>[...w])).filter(l=>l.length));
-  const byLine=[];marks.forEach(m=>{m.ch='';(byLine[m.line]=byLine[m.line]||[]).push(m)});let msg='',skipped=0;const sc=W/src.width,ptr=parts.map(()=>0);
-  byLine.forEach(ms=>{const cy=ms.reduce((a,m)=>a+(m.y0+m.y1)/2,0)/ms.length;let pi=0;TOPS.forEach((t,i)=>{if(t*sc<=cy&&i<parts.length)pi=i});const L=parts[pi]||[];
-    if(ptr[pi]>=L.length){skipped+=ms.length;return}const exp=L[ptr[pi]++],flat=exp.flat();
-    if(flat.length===ms.length){ms.forEach((m,j)=>m.ch=flat[j]);return}
-    let fw=words(ms);if(fw.length!==exp.length){const alt=wordsK(ms,exp.length);if(alt)fw=alt}
-    if(fw.length===exp.length){fw.forEach((w,i)=>{if(w.length>exp[i].length)w=mergeTo(w,exp[i].length);else if(w.length<exp[i].length)w=splitTo(w,exp[i].length);if(w.length===exp[i].length)w.forEach((m,j)=>m.ch=exp[i][j]);else skipped+=w.length});return}
-    let k=0;for(let w of fw){let q=k;while(q<exp.length&&exp[q].length!==w.length)q++;if(q<exp.length){w.forEach((m,j)=>m.ch=exp[q][j]);k=q+1}else skipped+=w.length}});
+/* Match one line's marks to the words written there, all at once (dynamic programming).
+   A letter may be several marks (pieces, dots); one mark may hold touching letters, cut where the ink is thinnest;
+   a letter can be missing and a stray mark can be skipped. Each letter gets a flag when the fit looks doubtful. */
+const EW=c=>/[mwMW@&]/.test(c)?1.5:/[iljI!.,'1:;|]/.test(c)?.42:/[ftrJ]/.test(c)?.68:1;
+function colInk(m){const t=+$('thr').value,ids=new Set(m.ids),w=m.x1-m.x0+1,col=new Float32Array(w);
+  for(let y=m.y0;y<=m.y1;y++)for(let x=m.x0;x<=m.x1;x++){const i=y*W+x;if(ids.has(lab[i])&&gray[i]>t)col[x-m.x0]++}return col}
+function cutsAt(col,letters){const k=letters.length,Wd=col.length,E=letters.map(EW),sc=Wd/E.reduce((a,b)=>a+b,0);let mx=1;for(const v of col)if(v>mx)mx=v;
+  const memo=new Map();const f=(pos,i)=>{const key=pos*8+i;if(memo.has(key))return memo.get(key);let r;const e=E[i]*sc;
+    if(i===k-1){const d=((Wd-pos)-e)/e;r=[d*d,[]]}else{r=[1e18,[]];for(let c=pos+Math.max(2,Math.floor(e*.4));c<=Math.min(Wd-2,pos+Math.floor(e*1.8));c++){const d=(c-pos-e)/e,v=col[c]/mx*3+d*d,q=f(c,i+1);if(v+q[0]<r[0])r=[v+q[0],[c,...q[1]]]}}
+    memo.set(key,r);return r};const r=f(0,0);return {cuts:r[1],ink:r[1].length?r[1].reduce((a,c)=>a+col[c]/mx,0)/r[1].length:1}}
+function fitLine(ms,text){const ch=[...text],n=ms.length,wd=ms.map(m=>m.x1-m.x0+1),gp=ms.slice(1).map((m,i)=>m.x0-ms[i].x1);
+  const lets=ch.filter(c=>c!==' ');if(!n||!lets.length)return [];
+  const sc=wd.reduce((a,b)=>a+b,0)/lets.reduce((a,c)=>a+EW(c),0),pos=gp.filter(g=>g>0).sort((a,b)=>a-b),med=Math.max(1,pos[pos.length>>1]||MH*.15),SP=2.2;
+  const cutMemo=new Map(),cutOf=(gi,ci,k)=>{const key=gi*4096+ci*8+k;if(!cutMemo.has(key)){const col=colInk(ms[gi]);cutMemo.set(key,col.length<k*4?{cuts:[],ink:9}:cutsAt(col,ch.slice(ci,ci+k)))}return cutMemo.get(key)};
+  const memo=new Map();
+  const f=(gi,ci)=>{const key=gi*4096+ci;if(memo.has(key))return memo.get(key);let best=[1e18,null];
+    if(ci===ch.length)best=[(n-gi)*2.5,null];
+    else if(ch[ci]===' '){const g=gi>0&&gi<n?gp[gi-1]/med:SP;const r=f(gi,ci+1);best=[r[0]+Math.max(0,SP-g)*1.5,{sp:1,next:[gi,ci+1]}]}
+    else{const tryIt=(cost,step,nx)=>{const r=f(nx[0],nx[1]);if(cost+r[0]<best[0])best=[cost+r[0],{...step,next:nx}]};
+      tryIt(3,{miss:1},[gi,ci+1]);if(gi<n)tryIt(2.5,{skip:1},[gi+1,ci]);
+      let run=0;while(ci+run<ch.length&&ch[ci+run]!==' ')run++;
+      const after=(gnext,cnext)=>cnext<ch.length&&ch[cnext]!==' '&&gnext<n?Math.max(0,gp[gnext-1]/med-SP*.8):0;
+      for(let m=1;m<=4&&gi+m<=n;m++){const w=ms[gi+m-1].x1-ms[gi].x0+1,e=EW(ch[ci])*sc,lr=Math.log(Math.max(w,1)/e);let c=2*lr*lr+.15*(m-1);
+        for(let q=gi;q<gi+m-1;q++)c+=Math.max(0,gp[q]/med-1)*1.2;c+=after(gi+m,ci+1);tryIt(c,{gi,m,ci,k:1,lr},[gi+m,ci+1])}
+      if(gi<n)for(let k=2;k<=Math.min(run,5);k++){const e=ch.slice(ci,ci+k).reduce((a,c)=>a+EW(c),0)*sc,lr=Math.log(Math.max(wd[gi],1)/e),cu=cutOf(gi,ci,k);
+        tryIt(2*lr*lr+.6+cu.ink*4+after(gi+1,ci+k),{gi,m:1,ci,k,lr,cu},[gi+1,ci+k])}}
+    memo.set(key,best);return best};
+  const plan=[];let st=[0,0];for(let g=0;g<400;g++){const r=f(st[0],st[1]);if(!r[1])break;plan.push(r[1]);st=r[1].next}return plan}
+function cutMark(m,bx){const t=+$('thr').value,nid=comps.length;comps.push({x0:bx,x1:m.x1,y0:m.y0,y1:m.y1,n:0,ids:[nid]});const ids=new Set(m.ids);
+  let ny0=1e9,ny1=-1,ly0=1e9,ly1=-1,nn=0;
+  for(let y=m.y0;y<=m.y1;y++)for(let x=m.x0;x<=m.x1;x++){const i=y*W+x;if(!ids.has(lab[i]))continue;if(x>=bx){lab[i]=nid;if(gray[i]>t){nn++;if(y<ny0)ny0=y;if(y>ny1)ny1=y}}else if(gray[i]>t){if(y<ly0)ly0=y;if(y>ly1)ly1=y}}
+  const nm={x0:bx,x1:m.x1,y0:ny1>=0?ny0:m.y0,y1:ny1>=0?ny1:m.y1,ids:[nid],n:nn,line:m.line,base:m.base,cap:m.cap};m.x1=bx-1;if(ly1>=0){m.y0=ly0;m.y1=ly1}m.n-=nn;return nm}
+function assign(){const parts=$('said').value.split(/\n?-{3,}\n?/).map(t=>t.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(Boolean));
+  const byLine=[];marks.forEach(m=>{m.ch='';m.flag='';(byLine[m.line]=byLine[m.line]||[]).push(m)});let skipped=0,missed=0;const sc=W/src.width,ptr=parts.map(()=>0);
+  byLine.forEach(ms=>{if(!ms)return;const cy=ms.reduce((a,m)=>a+(m.y0+m.y1)/2,0)/ms.length;let pi=0;TOPS.forEach((t,i)=>{if(t*sc<=cy&&i<parts.length)pi=i});const L=parts[pi]||[];
+    if(ptr[pi]>=L.length){skipped+=ms.length;return}const text=L[ptr[pi]++];ms.sort((a,b)=>a.x0-b.x0);
+    for(const st of fitLine(ms,text)){
+      if(st.miss){missed++;continue}if(st.skip||st.sp)continue;
+      if(st.k===1){const a=ms[st.gi];for(let q=st.gi+1;q<st.gi+st.m;q++){const b=ms[q];a.x0=Math.min(a.x0,b.x0);a.x1=Math.max(a.x1,b.x1);a.y0=Math.min(a.y0,b.y0);a.y1=Math.max(a.y1,b.y1);a.ids=a.ids.concat(b.ids);a.n+=b.n;b.gone=1}
+        a.ch=[...text][st.ci];{const nr=EW(a.ch)<.5;a.flag=st.lr>(nr?1.05:.75)?'wide':st.lr<-(nr?1:.85)?'narrow':''}continue}
+      // one mark holds k touching letters: cut it where the ink is thinnest
+      const a=ms[st.gi],xs=st.cu.cuts.map(c=>a.x0+c),chs=[...text].slice(st.ci,st.ci+st.k);let cur=a;const made=[a];
+      for(const bx of xs){const nm=cutMark(cur,bx);made.push(nm);marks.splice(marks.indexOf(cur)+1,0,nm);cur=nm}
+      made.forEach((m,q)=>{m.ch=chs[q];m.flag='touching'})}});
   marks=marks.filter(m=>!m.gone);
-  if(skipped)msg=`${skipped} mark${skipped>1?'s':''} didn't match the words you wrote (letters touching or split), so ${skipped>1?'they were':'it was'} left out. Fix them below or rewrite those words with more space.`;
-  $('warn').textContent=msg;tiles();draw();coverage();rebuild()}
+  const odd=marks.filter(m=>m.ch&&m.flag).length;
+  $('warn').textContent=skipped?`${skipped} marks were outside the lines I expected and were left out.`:'';
+  tiles();draw();coverage();rebuild()}
 let rbT=0;function rebuild(){clearTimeout(rbT);rbT=setTimeout(()=>{if(window.opentype)buildFont();else $('bnote').textContent='The font tools are still loading…'},120)}
-function groups(){const out=[];for(const m of marks){if(!m.ch)continue;const p=out[out.length-1];if(m.ch==='+'){if(p){p.x0=Math.min(p.x0,m.x0);p.x1=Math.max(p.x1,m.x1);p.y0=Math.min(p.y0,m.y0);p.y1=Math.max(p.y1,m.y1);p.ids=p.ids.concat(m.ids)}continue}out.push({...m,ids:[...m.ids]})}return out}
-function have(){return new Set(groups().map(m=>m.ch))}
+function groups(){const out=[];for(const m of marks){if(!m.ch)continue;if(m.ch==='+'&&out.length&&m.flag)out[out.length-1].flag=m.flag;const p=out[out.length-1];if(m.ch==='+'){if(p){p.x0=Math.min(p.x0,m.x0);p.x1=Math.max(p.x1,m.x1);p.y0=Math.min(p.y0,m.y0);p.y1=Math.max(p.y1,m.y1);p.ids=p.ids.concat(m.ids)}continue}out.push({...m,ids:[...m.ids]})}return out}
+function have(){const h=new Set(groups().map(m=>m.ch));for(const c of OV.keys())h.add(c);return h}
 const WORDS='quiz jazz fox box wax vex jinx zip quick jump jog jam joy kiwi vow yak zone quilt waltz fjord lynx zebra gym oxygen equip quay jolly kayak vivid buzz fizz hymn sky why wry glyph puzzle jigsaw quartz squawk vixen sphinx boxy cozy lazy dozen frozen hazy maze job object major subject keyword wizard galaxy luxury jacket monkey'.split(' ');
 function nextLine(miss){
   const low=new Set(miss.filter(c=>/[a-z]/.test(c)));const out=[];
@@ -550,20 +649,93 @@ function nextLine(miss){
   return parts.join('\n')||'Nothing missing. Build it!';
 }
 function coverage(){const h=have(),miss=SET.filter(c=>!h.has(c)),got=SET.length-miss.length;
-  $('status').textContent=!marks.length?"Couldn't find any writing. Try a brighter, closer photo of dark ink on light paper.":isSample?'Showing a sample hand so you can see it work.':`Read ${got} of ${SET.length} characters.`;
-  $('more').hidden=!miss.length||isSample;$('misstxt').textContent=`Missing ${miss.length}: write just these, snap them, and they're added to the same font.`;$('next').textContent=nextLine(miss)}
+  $('status').textContent=!marks.length?"Couldn't find any writing. Try a brighter, closer photo of dark ink on light paper.":isSample?'Showing a sample hand so you can see it work.':`Read ${got} of ${SET.length} characters.${chkN()?` ${chkN()} worth a look below.`:''}`;
+  $('more').hidden=!miss.length||isSample;$('misstxt').textContent=`Missing ${miss.length}: write just these, snap them, and they're added to the same font.`;$('next').textContent=nextLine(miss);renderABC()}
+
+/* ---------- your letters: review every character, redo any of them ---------- */
+const ABC=[...'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ','0123456789','.,!?&@#'].flatMap(x=>[...x]);
+const WHY={touching:'It touched the letter next to it, so I cut it apart.',wide:'It came out wider than your other letters, so it may hold a bit of a neighbour.',narrow:'It came out narrower than expected, so part of it may be missing.'};
+function bestOf(ch){if(OV.has(ch))return OV.get(ch);const ms=groups().filter(m=>m.ch===ch);return ms.find(m=>!m.flag)||ms[0]||null}
+function stateOf(ch){if(OV.has(ch))return 'mine';const m=bestOf(ch);return !m?'miss':m.flag?'chk':'ok'}
+function chkN(){return ABC.filter(c=>stateOf(c)==='chk').length}
+function inkColor(){return getComputedStyle($('review')).color||'#222'}
+function glyphTo(cv,m,color){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!m)return;let c,cw,ch,base,cap;
+  if(m.canvas){cw=m.x1-m.x0+1;ch=m.y1-m.y0+1;c=document.createElement('canvas');c.width=cw;c.height=ch;const q=c.getContext('2d');q.drawImage(m.canvas,m.x0,m.y0,cw,ch,0,0,cw,ch);
+    const d=q.getImageData(0,0,cw,ch);for(let i=0;i<d.data.length;i+=4){const v=d.data[i];d.data[i+3]=v<160?255:0}q.putImageData(d,0,0)}
+  else{c=thumb(m);cw=c.width;ch=c.height}
+  base=m.base-m.y0;cap=m.cap||ch;
+  // same scale for every tile: a cap-height letter fills 62% of the box; letters sit on a shared baseline
+  const k=cv.height*.62/cap,dw=cw*k,dh=ch*k,bx=(cv.width-dw)/2,by=cv.height*.8-base*k;
+  const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(c,bx,by,dw,dh);tx.globalCompositeOperation='source-in';tx.fillStyle=color;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,0,0)}
+function renderABC(){const box=$('abc');if(!box)return;$('review').hidden=!src;if(!src)return;box.innerHTML='';const col=inkColor();let n={ok:0,chk:0,miss:0,mine:0};
+  for(const ch of ABC){const st=stateOf(ch);n[st]++;const b=document.createElement('button');b.type='button';b.className='lt '+st;b.setAttribute('role','listitem');
+    b.setAttribute('aria-label',`${ch}: ${{ok:'looks right',chk:'worth a look',miss:'missing',mine:'redone by hand'}[st]}. Tap to redo.`);
+    const l=document.createElement('span');l.className='lc';l.textContent=ch;b.appendChild(l);
+    if(st!=='miss'){const cv=document.createElement('canvas');cv.width=96;cv.height=96;b.appendChild(cv);glyphTo(cv,bestOf(ch),col)}
+    b.addEventListener('click',()=>openRedo(ch));box.appendChild(b)}
+  const parts=[];if(n.ok+n.mine)parts.push(`${n.ok+n.mine} look right`);if(n.chk)parts.push(`${n.chk} worth a look`);if(n.miss)parts.push(`${n.miss} missing`);
+  $('rvsum').textContent=(isSample?'The sample hand. ':'')+parts.join(', ')+'. Tap any letter to redo it: draw it here, or snap a photo of just that letter.'}
+/* proportions measured from the photo, so a redrawn letter matches the rest */
+function handStats(){const gs=groups().filter(m=>m.cap),med=a=>{a=a.filter(v=>isFinite(v)&&v>0).sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+  const xr=med(gs.filter(m=>/[acemnorsuvwxz]/.test(m.ch)).map(m=>(m.base-m.y0)/m.cap)),pen=med(gs.filter(m=>/[lI1!]/.test(m.ch)).map(m=>m.n/(m.y1-m.y0+1)/m.cap));
+  return {xr:xr>.3&&xr<.9?xr:.6,pen:pen>.02&&pen<.2?pen:.07}}
+const PB=450,PC=300;let RD=null;
+function guides(ch){const st=handStats(),xh=PB-PC*st.xr,lines=[[PB-PC,'cap'],[xh,'x'],[PB,'base'],[PB+PC*.33,'desc']];return {st,xh,lines}}
+function slot(ch,g){if(/[acemnorsuvwxz]/.test(ch))return [g.xh,PB];if(/[gpqy]/.test(ch))return [g.xh,PB+PC*.33];if(ch==='j')return [PB-PC*.82,PB+PC*.33];
+  if(ch==='.')return [PB-PC*.15,PB];if(ch===',')return [PB-PC*.15,PB+PC*.12];if(ch==='Q')return [PB-PC,PB+PC*.12];return [PB-PC,PB]}
+function padDraw(){const c=$('pad'),x=c.getContext('2d');x.clearRect(0,0,600,600);x.fillStyle='#fbfbf8';x.fillRect(0,0,600,600);
+  for(const [y,k] of RD.g.lines){x.strokeStyle=k==='base'?'#9a9a94':'#d4d4cd';x.lineWidth=k==='base'?3:2;x.setLineDash(k==='base'?[]:[14,12]);x.beginPath();x.moveTo(20,y);x.lineTo(580,y);x.stroke()}x.setLineDash([]);
+  const [t,b]=slot(RD.ch,RD.g);x.fillStyle='rgba(63,123,224,.07)';x.fillRect(20,t,560,b-t);
+  x.fillStyle='#b5b5ae';x.font='500 18px '+getComputedStyle(document.body).fontFamily;x.fillText('baseline',24,PB-8);
+  x.drawImage(inkOnly(),0,0)}
+function inkOnly(){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');if(RD.base)x.drawImage(RD.base,0,0);
+  x.strokeStyle='#161616';x.fillStyle='#161616';x.lineCap='round';x.lineJoin='round';x.lineWidth=RD.pen;
+  for(const s of RD.strokes){if(s.length===1){x.beginPath();x.arc(s[0][0],s[0][1],RD.pen/2,0,7);x.fill();continue}x.beginPath();x.moveTo(s[0][0],s[0][1]);for(const p of s.slice(1))x.lineTo(p[0],p[1]);x.stroke()}return c}
+function openRedo(ch){const g=guides(ch);RD={ch,g,strokes:[],base:null,pen:Math.max(6,Math.min(40,g.st.pen*PC))};const st=stateOf(ch);
+  $('rdt').textContent=`Redo “${ch}”`;$('rdnote').textContent=st==='miss'?'This one is missing from your photo.':st==='chk'?(WHY[(bestOf(ch)||{}).flag]||'This one may not have read cleanly.'):st==='mine'?'You redid this one by hand.':'This one read cleanly. Redo it if you like.';
+  glyphTo($('rdcur'),bestOf(ch),'#232323');$('rdok').hidden=st!=='chk';$('rdback').hidden=st!=='mine';
+  $('phint').textContent='Write it in the blue band, sitting on the baseline. Use your finger, a stylus or a mouse.';padDraw();$('redo').showModal()}
+{const c=$('pad');let cur=null;const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+  c.addEventListener('pointerdown',e=>{if(!RD)return;e.preventDefault();c.setPointerCapture(e.pointerId);cur=[pt(e)];RD.strokes.push(cur);padDraw()});
+  c.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e]))cur.push(pt(ev));padDraw()});
+  const end=()=>{cur=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+$('pundo').addEventListener('click',()=>{if(RD&&RD.strokes.length){RD.strokes.pop();padDraw()}else if(RD&&RD.base){RD.base=null;padDraw()}});
+$('pclear').addEventListener('click',()=>{if(RD){RD.strokes=[];RD.base=null;padDraw()}});
+$('rdclose').addEventListener('click',()=>$('redo').close());
+$('rdok').addEventListener('click',()=>{for(const m of marks)if(m.ch===RD.ch)m.flag='';$('redo').close();renderABC();rebuild()});
+$('rdback').addEventListener('click',()=>{OV.delete(RD.ch);$('redo').close();renderABC();coverage();rebuild()});
+$('puse').addEventListener('click',()=>{const c=inkOnly(),d=c.getContext('2d').getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
+  for(let y=0;y<600;y++)for(let x=0;x<600;x++)if(d[(y*600+x)*4+3]>40&&d[(y*600+x)*4]<160){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0){$('phint').textContent='Nothing drawn yet. Write the letter in the blue band first.';return}
+  const w=document.createElement('canvas');w.width=w.height=600;const wx=w.getContext('2d');wx.fillStyle='#fff';wx.fillRect(0,0,600,600);wx.drawImage(c,0,0);
+  OV.set(RD.ch,{ch:RD.ch,canvas:w,x0,y0,x1,y1,base:PB,cap:PC,n:1,ids:[]});$('redo').close();coverage();rebuild()});
+/* a photo of one letter: find its ink, then size it into the band for that letter */
+$('psnap').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!RD)return;const img=new Image();img.onload=()=>{
+  const k=Math.min(1,700/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);URL.revokeObjectURL(img.src);
+  const c2=straighten(c),d=c2.getContext('2d').getImageData(0,0,w,h).data,L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+  const so=[...L].sort((a,b)=>a-b),paper=so[Math.floor(so.length*.9)],dark=so[Math.floor(so.length*.01)],th=dark+(paper-dark)*.5,ink=new Uint8Array(w*h);for(let i=0;i<w*h;i++)ink[i]=L[i]<th?1:0;
+  // keep the biggest blobs away from the photo's edges (shadows, the table)
+  const labl=new Int32Array(w*h).fill(-1),blobs=[];for(let i=0;i<w*h;i++){if(!ink[i]||labl[i]>=0)continue;const st=[i],b={n:0,x0:w,y0:h,x1:0,y1:0,edge:false,id:blobs.length};labl[i]=b.id;
+    while(st.length){const p=st.pop(),y=(p/w)|0,xx=p-y*w;b.n++;if(xx<b.x0)b.x0=xx;if(xx>b.x1)b.x1=xx;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;if(xx<3||y<3||xx>w-4||y>h-4)b.edge=true;
+      for(const q of [p-1,p+1,p-w,p+w]){if(q<0||q>=w*h||Math.abs((q%w)-xx)>1)continue;if(ink[q]&&labl[q]<0){labl[q]=b.id;st.push(q)}}}blobs.push(b)}
+  const big=Math.max(0,...blobs.filter(b=>!b.edge).map(b=>b.n)),keep=new Set(blobs.filter(b=>!b.edge&&b.n>=Math.max(8,big*.04)).map(b=>b.id));
+  if(!keep.size){$('phint').textContent="I couldn't find a letter in that photo. Try dark ink on plain paper, close up.";return}
+  let x0=w,y0=h,x1=0,y1=0;for(const b of blobs)if(keep.has(b.id)){x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
+  const [t,bt]=slot(RD.ch,RD.g),sc=(bt-t)/(y1-y0+1),bw=(x1-x0+1)*sc,o=document.createElement('canvas');o.width=o.height=600;const ox=o.getContext('2d'),od=ox.createImageData(600,600);
+  for(let y=0;y<600;y++)for(let xx=0;xx<600;xx++){const sx=Math.floor(x0+(xx-(300-bw/2))/sc),sy=Math.floor(y0+(y-t)/sc);if(sx<x0||sx>x1||sy<y0||sy>y1)continue;const q=sy*w+sx;if(keep.has(labl[q])){const o4=(y*600+xx)*4;od.data[o4]=od.data[o4+1]=od.data[o4+2]=22;od.data[o4+3]=255}}
+  ox.putImageData(od,0,0);RD.base=o;RD.strokes=[];padDraw();$('phint').textContent='Here it is on the lines. Draw over it to touch it up, then press Use this.'};img.src=URL.createObjectURL(f)});
 
 /* ---------- tracing + font ---------- */
 function traceMark(m){
   // render crop at higher res from full source, mask by component
-  const s=src.width/W,want=Math.min(4,Math.max(1,180/(m.cap||40)));
+  const S=m.canvas||src,s=m.canvas?1:src.width/W,want=Math.min(4,Math.max(1,180/(m.cap||40)));
   const sx=m.x0*s,sy=m.y0*s,sw=(m.x1-m.x0+1)*s,sh=(m.y1-m.y0+1)*s;
   const w=Math.max(2,Math.round((m.x1-m.x0+1)*want)),h=Math.max(2,Math.round((m.y1-m.y0+1)*want));
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(S,sx,sy,sw,sh,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
   // local threshold: midpoint between paper and ink inside crop
   let mn=255,mx=0;const v=new Float32Array(w*h);for(let i=0;i<w*h;i++){v[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];if(v[i]<mn)mn=v[i];if(v[i]>mx)mx=v[i]}
   const th=(mn+mx)/2,on=new Uint8Array((w+2)*(h+2)),W2=w+2;
-  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const ax=m.x0+Math.floor(xx/want),ay=m.y0+Math.floor(y/want);let ok=false;
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const ax=m.x0+Math.floor(xx/want),ay=m.y0+Math.floor(y/want);let ok=!!m.canvas;
     for(let dy=-1;dy<=1&&!ok;dy++)for(let dx=-1;dx<=1&&!ok;dx++){const q=(ay+dy)*W+ax+dx;if(q>=0&&q<W*H&&m.ids.includes(lab[q]))ok=true}
     if(ok&&v[y*w+xx]<th)on[(y+1)*W2+xx+1]=1}
   // boundary edges, filled pixel on the right in screen coords
@@ -583,7 +755,8 @@ function traceMark(m){
 function buildFont(){
   if(!window.opentype){$('bnote').textContent='The font library did not load. Check your connection and try again.';return}
   const name=($('fname').value.trim()||'My Hand').replace(/[^\w \-]/g,'');
-  const pick=new Map();groups().forEach(m=>{const a=pick.get(m.ch)||[];if(!a.length)pick.set(m.ch,a);if(a.length<3)a.push(m)});
+  const pick=new Map();const gs=groups().filter(m=>!OV.has(m.ch));gs.sort((a,b)=>(a.flag?1:0)-(b.flag?1:0));
+  gs.forEach(m=>{const a=pick.get(m.ch)||[];if(!a.length)pick.set(m.ch,a);if(a.length<3&&(!m.flag||!a.length||a.every(q=>q.flag)))a.push(m)});for(const [c,m] of OV)pick.set(c,[m]);
   if(!pick.size){$('bnote').textContent='No letters yet.';return}
   const glyphs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new opentype.Path()}),new opentype.Glyph({name:'space',unicode:32,advanceWidth:260,path:new opentype.Path()})];
   const mk=(m,name,uni)=>{const t=traceMark(m),s=700/(m.cap*t.want),p=new opentype.Path(),lb=40;
@@ -618,9 +791,9 @@ async function saveOtf(buf,name){const fn=name.replace(/\s+/g,'-')+'.otf',blob=n
 $('dl').addEventListener('click',()=>{if(lastFont)saveOtf(lastFont.buf,lastFont.name)});
 
 /* ---------- inputs ---------- */
-function readFile(f,append,done){if(!f)return;const img=new Image();img.onload=()=>{let c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+function readFile(f,append,done){if(!f)return;const img=new Image();img.onload=()=>{let c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c=straighten(c);
   let lines=expected();if(append&&src){const pg=append==='page';const n=document.createElement('canvas');n.width=Math.max(src.width,c.width);n.height=src.height+c.height;const x=n.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n.width,n.height);x.drawImage(src,0,0);x.drawImage(c,0,src.height);TOPS.push(src.height);c=n;lines=$('said').value.trim()+'\n---\n'+(pg?PAGE:$('next').textContent)}else TOPS=[0];
-  isSample=false;$('said').value=lines;if(!append&&$('fname').value==='Sample Hand')$('fname').value='My Hand';loadSource(c);URL.revokeObjectURL(img.src);pagesUI();if(done)done()};img.src=URL.createObjectURL(f)}
+  isSample=false;if(!append)OV.clear();$('said').value=lines;if(!append&&$('fname').value==='Sample Hand')$('fname').value='My Hand';loadSource(c);URL.revokeObjectURL(img.src);pagesUI();if(done)done()};img.src=URL.createObjectURL(f)}
 function pagesUI(){const n=TOPS.length;$('pages').hidden=isSample;$('pagesnote').textContent=n>1?`${n} pages read.`:'Filled in more than one page?'}
 function readMany(fs){fs=[...fs].filter(f=>f.type.startsWith('image/'));let i=0;const go=()=>{if(i<fs.length){const f=fs[i];readFile(f,i++?'page':false,go)}};go()}
 $('file').addEventListener('change',e=>{readMany(e.target.files);e.target.value=''});
@@ -628,7 +801,7 @@ $('file3').addEventListener('change',e=>{readFile(e.target.files[0],'page');e.ta
 $('file2').addEventListener('change',e=>{readFile(e.target.files[0],true);e.target.value=''});
 const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
 dz.addEventListener('drop',e=>readMany(e.dataTransfer.files));
-function showSample(){isSample=true;TOPS=[0];$('pages').hidden=true;$('said').value=SAMPLE;$('fname').value='Sample Hand';loadSource(sampleCanvas())}
+function showSample(){isSample=true;OV.clear();TOPS=[0];$('pages').hidden=true;$('said').value=SAMPLE;$('fname').value='Sample Hand';loadSource(sampleCanvas())}
 $('sample').addEventListener('click',showSample);
 $('thr').addEventListener('input',()=>{if(src){segment();draw()}});
 $('assign').addEventListener('click',()=>{if(src){segment();draw()}});
@@ -638,13 +811,13 @@ document.fonts.load('500 92px Caveat').then(showSample);
 /* Same contract as the planned MCP tool make_font_from_image: image in, font + report out. */
 window.SSType={template:TEMPLATE,page:PAGE,drawSheet,
   async makeFont(image,{text,name='My Hand'}={}){const ims=Array.isArray(image)?image:[image],cs=[];
-    for(const im of ims){const bmp=await createImageBitmap(im);const k=Math.min(1,2400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);cs.push(c)}
+    for(const im of ims){const bmp=await createImageBitmap(im);const k=Math.min(1,2400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);cs.push(straighten(c))}
     let c=cs[0];const tops=[0];if(cs.length>1){c=document.createElement('canvas');c.width=Math.max(...cs.map(x=>x.width));c.height=cs.reduce((a,x)=>a+x.height,0);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);let y=0;cs.forEach((p,i)=>{if(i)tops.push(y);x.drawImage(p,0,y);y+=p.height})}
     if(text==null)text=cs.length>1?cs.map(()=>PAGE).join('\n---\n'):TEMPLATE;
-    isSample=false;TOPS=tops;$('said').value=text;$('fname').value=name;src=c;
+    isSample=false;OV.clear();TOPS=tops;$('said').value=text;$('fname').value=name;src=c;
     const s0=Math.min(1,AW/src.width);W=Math.round(src.width*s0);H=Math.round(src.height*s0);clearTimeout(rbT);analyze();clearTimeout(rbT);
     const r=await buildFont();const h=have(),miss=SET.filter(ch=>!h.has(ch));
-    return {name,otf:r&&r.buf,characters:r?r.characters:[],versions:r?r.versions:0,missing:miss,next_line:nextLine(miss),warning:$('warn').textContent||null}}};
+    return {name,otf:r&&r.buf,characters:r?r.characters:[],versions:r?r.versions:0,missing:miss,check:ABC.filter(c=>stateOf(c)==='chk'),next_line:nextLine(miss),warning:$('warn').textContent||null}}};
 }
 </script>
 </body>
