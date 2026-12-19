@@ -136,6 +136,68 @@
     return [r / g, 1, b / g];
   }
 
-  const api = { sunPosition, airMass, sceneKelvin, beamXYZ, xyzToCCT, kelvinRGB, whiteLinear };
+
+  /* ---------- after dark: moon + lamps ---------- */
+
+  /* Moon position + phase, low precision (about 0.3°; Meeus-style series as in SunCalc).
+     Topocentric (parallax) and refraction corrected, so it matches what you see. */
+  function moonPosition(date, lat, lon) {
+    const d = date.getTime() / 86400000 + 2440587.5 - 2451545;
+    const L = (218.316 + 13.176396 * d) * D2R, M = (134.963 + 13.064993 * d) * D2R, F = (93.272 + 13.229350 * d) * D2R;
+    const l = L + 6.289 * D2R * Math.sin(M), b = 5.128 * D2R * Math.sin(F), dist = 385001 - 20905 * Math.cos(M);
+    const e = 23.4397 * D2R;
+    const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+    const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+    const lst = (280.16 + 360.9856235 * d) * D2R + lon * D2R;
+    const H = lst - ra, phi = lat * D2R;
+    let h = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+    h -= Math.asin(6378.14 / dist) * Math.cos(h); /* parallax */
+    let elev = h * R2D;
+    if (elev > -1) elev += 1.02 / Math.tan((elev + 10.3 / (elev + 5.11)) * D2R) / 60; /* refraction (Bennett) */
+    const az = mod(Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) * R2D + 180, 360);
+    /* phase from the sun-moon elongation */
+    const sM = (357.5291 + 0.98560028 * d) * D2R;
+    const sL = sM + (1.9148 * Math.sin(sM) + 0.02 * Math.sin(2 * sM)) * D2R + 102.9372 * D2R + Math.PI;
+    const sRa = Math.atan2(Math.sin(sL) * Math.cos(e), Math.cos(sL)), sDec = Math.asin(Math.sin(e) * Math.sin(sL));
+    const phiE = Math.acos(Math.sin(sDec) * Math.sin(dec) + Math.cos(sDec) * Math.cos(dec) * Math.cos(sRa - ra));
+    const inc = Math.atan2(149598000 * Math.sin(phiE), dist - 149598000 * Math.cos(phiE));
+    const angle = Math.atan2(Math.cos(sDec) * Math.sin(sRa - ra), Math.sin(sDec) * Math.cos(dec) - Math.cos(sDec) * Math.sin(dec) * Math.cos(sRa - ra));
+    const illumination = (1 + Math.cos(inc)) / 2;
+    const phase = 0.5 + 0.5 * inc * (angle < 0 ? -1 : 1) / Math.PI; /* 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter */
+    return { elevation: elev, azimuth: az, illumination, phase, distanceKm: dist };
+  }
+  function moonPhaseName(ph) {
+    const n = ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full moon', 'waning gibbous', 'last quarter', 'waning crescent'];
+    return n[Math.round(mod(ph, 1) * 8) % 8];
+  }
+
+  /* Moonlight is sunlight off grey-brown rock: lunar albedo roughly doubles from 400 to 700 nm,
+     so the moon is warmer than the sun (about 4100-4300K high up), then the air reddens it like the sun. */
+  const MOON0 = SUN0.map((s, i) => s * (1 + 0.0033 * (WL[i] - 400)));
+  function moonlightK(elev, altM, haze) {
+    if (!(elev > -0.5)) return null;
+    const am = airMass(elev), p = Math.exp(-altM / 8434), beta = HAZE_BETA(haze) * Math.exp(-altM / 1500);
+    const beam = specToXYZ(MOON0.map((s0, i) => s0 * Math.exp(-(TAU_R[i] * p + beta * (WL[i] / 1000) ** -1.3) * am)));
+    const sky = specToXYZ(MOON0.map((s0, i) => s0 * TAU_R[i]));
+    const fd = Math.min(0.5, 0.1 + 0.1 * haze + 0.3 * Math.exp(-Math.max(elev, 0) / 12));
+    return Math.max(1800, Math.min(12500, xyzToCCT(mix(beam, sky, fd))));
+  }
+
+  /* Lamps. k = typical correlated colour temperature; tint = Lightroom tint that takes out the
+     green the light sits above the blackbody line (sodium and fluorescent are spiky, not smooth,
+     so these are the usual starting points, not exact). */
+  const LAMPS = {
+    candle:      { k: 1850, tint: 0,  name: 'Candlelight',       when: 'Candles, fire, oil lamps' },
+    tungsten:    { k: 2850, tint: 0,  name: 'Tungsten',          when: 'Incandescent bulbs, older house lamps, halogen spots' },
+    warm_led:    { k: 2700, tint: 6,  name: 'Warm LED',          when: 'Warm white LED bulbs, string lights, most homes and bars now' },
+    cool_led:    { k: 5000, tint: 6,  name: 'Cool LED',          when: 'Daylight/cool white LED panels, shops, offices, phone torches' },
+    fluorescent: { k: 4000, tint: 18, name: 'Fluorescent',       when: 'Tube lights: garages, stations, older offices (green cast)' },
+    sodium:      { k: 2100, tint: 25, name: 'Sodium Street Light', when: 'Orange high-pressure sodium street lights; can\'t be fully neutral' },
+    led_street:  { k: 4000, tint: 4,  name: 'LED Street Light',  when: 'Newer white LED street lights and car parks' },
+  };
+  /* Two lights at once (e.g. blue-hour sky and warm lamps): meet in the middle in mired. */
+  const mixK = (a, b, f = 0.5) => 1e6 / ((1 - f) * 1e6 / a + f * 1e6 / b);
+
+  const api = { sunPosition, airMass, sceneKelvin, beamXYZ, xyzToCCT, kelvinRGB, whiteLinear, moonPosition, moonPhaseName, moonlightK, LAMPS, mixK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SolarCore = api;
 })(typeof window !== 'undefined' ? window : this);

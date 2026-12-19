@@ -52,7 +52,7 @@
       "description": "White balance from the sun: capture time and place in, sun height, light colour temperature and a Lightroom/Camera Raw .xmp preset out.",
       "transport": "streamable-http",
       "url": "https://stuartsingleton.com/mcp/sunbalance",
-      "tools": ["sun_white_balance", "sun_pack"],
+      "tools": ["sun_white_balance", "sun_pack", "night_white_balance", "night_pack"],
       "auth": "none",
       "pricing": { "free": "free beta" },
       "privacy": "Coordinates are used for the calculation only. Nothing is logged or stored.",
