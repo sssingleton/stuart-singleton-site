@@ -50,7 +50,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       "name": "Stuart Singleton",
       "url": "https://stuartsingleton.com/",
       "jobTitle": ["Photographer", "Songwriter", "Record Producer", "Software Developer"],
-      "description": "Nashville-based photographer, songwriter and producer who also builds software. Sells archival fine art prints of his photography, shipped free to 35 countries across North America, Europe, Australia, New Zealand and Japan.",
+      "description": "Nashville-based photographer, songwriter and producer who also builds software. Sells archival fine art prints of his photography, shipped to 37 countries across North America, Europe, Asia and the Pacific.",
       "knowsAbout": ["Photography", "Fine art printing", "Songwriting", "Music production", "Web development"],
       "address": { "@type": "PostalAddress", "addressLocality": "Nashville", "addressRegion": "TN", "addressCountry": "US" },
       "sameAs": [
@@ -2020,7 +2020,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="set-foot">
       <div class="set-total" id="set-total"></div>
       <button class="print-checkout-btn" id="set-add-btn" onclick="addSetToCart()" disabled>Pick 3</button>
-      <p class="print-note" style="margin:0;">3 or more paper prints 15% off · 5 for 20% · 10 for 25% · free shipping</p>
+      <p class="print-note" style="margin:0;">3 or more paper prints 15% off · 5 for 20% · 10 for 25% · shipping added at checkout</p>
     </div>
   </div>
 </div>
@@ -2035,7 +2035,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="cart-lines" id="cart-lines"></div>
     <div class="cart-foot" id="cart-foot" style="display:none;">
       <div class="cart-bulk" id="cart-bulk"></div>
-      <div class="cart-subtotal"><span id="cart-subtotal-label">Subtotal · <span style="color:#3a7a3a">free shipping</span></span><strong id="cart-subtotal-amt">$0</strong></div>
+      <div class="cart-subtotal"><span id="cart-subtotal-label">Subtotal · plus shipping</span><strong id="cart-subtotal-amt">$0</strong></div>
       <p class="ship-limit-note" id="cart-ship-note" style="display:none;">
         Your cart has a framed print, which ships across the US, UK and Europe but not
         to Canada, Australia, New Zealand, Japan or Iceland.
@@ -2045,7 +2045,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="ship-status" id="cart-ship-status"></div>
       <div class="print-error" id="cart-error"></div>
       <button class="print-checkout-btn" id="cart-checkout-btn" onclick="checkoutCart()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Proceed to Checkout →</button>
-      <p class="print-note" style="margin:0;">Printed on demand via Prodigi · Free shipping to <button type="button" onclick="openShipModal()">35 countries</button> · Secure checkout via Stripe</p>
+      <p class="print-note" style="margin:0;">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
     </div>
   </div>
 </div>
@@ -2122,7 +2122,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="print-checkout-btn" id="print-checkout-btn" onclick="submitPrintOrder()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">
         Buy It Now →
       </button>
-      <p class="print-note">Printed on demand via Prodigi · Free shipping to <button type="button" onclick="openShipModal()">35 countries</button> · Secure checkout via Stripe</p>
+      <p class="print-note">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
     </div>
   </div>
 </div>
@@ -2132,7 +2132,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="ship-inner">
     <h3>Where prints ship <button type="button" onclick="closeShipModal()">✕ close</button></h3>
     <div id="ship-modal-body"></div>
-    <div class="ship-key"><i></i>paper + framed &nbsp; <i class="paper"></i>paper only (frames cost more to fly there than they're worth) &nbsp;·&nbsp; Shipping is free everywhere on the list. Somewhere else? <button type="button" onclick="closeShipModal();askAboutShipping('country')">Message me</button> — I'll get a quote.</div>
+    <div class="ship-key">Every print, framed or not, ships to every country on the list. Shipping is what the printer charges to send it there, added at checkout. Somewhere else? <button type="button" onclick="closeShipModal();askAboutShipping('country')">Message me</button> — I'll get a quote.</div>
   </div>
 </div>
 
@@ -3686,7 +3686,7 @@ function gxRenderSide(p) {
       <button type="button" class="pd-icon" onclick="gxCopyLink(this)">Copy link</button></div>
     ${colls.length ? `<div class="pd-in">In <b>${colls.length}</b> collection${colls.length === 1 ? '' : 's'}</div><div class="pd-colls">${colls.map(card).join('')}</div>` : ''}
     <div class="pd-actions">${p.for_sale
-      ? `<button type="button" class="pd-buy" onclick="openPrintModal('${p.id}')">Buy a print →</button><div class="pd-note">Fine art paper or framed · free shipping</div>`
+      ? `<button type="button" class="pd-buy" onclick="openPrintModal('${p.id}')">Buy a print →</button><div class="pd-note">Fine art paper or framed · ships to 37 countries</div>`
       : `<button type="button" class="pd-buy ghost" onclick="openRequestModal('${p.id}')">Request a print</button><div class="pd-note">Not listed yet · ask and I'll make it available</div>`}</div>`;
 }
 function gxOpenColl(i, el) {
@@ -3755,7 +3755,7 @@ function openStack(slug, srcEl, opts) {
   const n = members.length;
   gxSx.querySelector('.gx-crumb').textContent = 'sets';
   gxSx.querySelector('.sx-head').innerHTML = `<div><div class="sx-eyebrow">Print set · ${n} photos</div><h2 class="sx-title">${gxEsc(set.name)}</h2>
-    <div class="sx-sub">${shop ? `Pick any ${SET_MIN} or more · <b>${bulkPct(SET_MIN)}% off</b> · free shipping` : 'A series, shot together'}</div></div>
+    <div class="sx-sub">${shop ? `Pick any ${SET_MIN} or more · <b>${bulkPct(SET_MIN)}% off</b>` : 'A series, shot together'}</div></div>
     ${shop ? `<button type="button" class="sx-shop" onclick="gxShopSet('${gxEsc(slug)}')">Shop this set →</button>` : ''}`;
   const cols = window.innerWidth <= 600 ? 2 : Math.min(4, Math.max(2, n <= 4 ? n : Math.floor((window.innerWidth - 144) / 300)));
   const grid = gxSx.querySelector('.sx-grid');
@@ -4034,8 +4034,8 @@ function openSetModal(slug, opts) {
   // nothing reloads, reorders or changes height.
   document.getElementById('set-title').textContent = set.name;
   document.getElementById('set-sub').innerHTML = photos.length === SET_MIN
-    ? 'Set of ' + SET_MIN + ' · <b>' + bulkPct(SET_MIN) + '% off</b> · free shipping'
-    : photos.length + ' photos · pick any ' + SET_MIN + ' or more · <b>3 for ' + bulkPct(3) + '% off · 5 for ' + bulkPct(5) + '% · 10 for ' + bulkPct(10) + '%</b> · free shipping';
+    ? 'Set of ' + SET_MIN + ' · <b>' + bulkPct(SET_MIN) + '% off</b>'
+    : photos.length + ' photos · pick any ' + SET_MIN + ' or more · <b>3 for ' + bulkPct(3) + '% off · 5 for ' + bulkPct(5) + '% · 10 for ' + bulkPct(10) + '%</b>';
   document.getElementById('set-grid').innerHTML = photos.map(function (p) {
     var ar = (p.img_w && p.img_h) ? (p.img_w + ' / ' + p.img_h) : '2 / 3';
     return '<button type="button" class="set-tile" style="--ar:' + ar + '" data-id="' + p.id + '" onclick="toggleSetPhoto(\'' + p.id + '\')"><img src="' + thumbURL(p.src || '', 760, 70) + '" srcset="' + thumbSrcset(p.src || '', [480, 760, 1100]) + '" sizes="(max-width:600px) 48vw, 280px" alt="" loading="lazy" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'' + thumbURL(p.src || '', 960, 70) + '\'"><span class="set-tick"></span><span class="set-na">not in this size</span></button>';
@@ -4149,7 +4149,7 @@ function renderShop() {
   if (headEl) {
     headEl.innerHTML = forSaleCount
       ? `<div class="shop-head-row"><span class="shop-head-title">Fine-Art Prints</span><span class="shop-head-count">${forSaleCount} available</span></div>
-         <div class="shop-head-sub">Museum-quality giclée prints &amp; framed editions · printed on demand · free shipping to <button type="button" class="shop-ship-link" onclick="openShipModal()">35 countries</button></div>
+         <div class="shop-head-sub">Museum-quality giclée prints &amp; framed editions · printed on demand · ships to <button type="button" class="shop-ship-link" onclick="openShipModal()">37 countries</button></div>
          <div class="shop-bulk">Any 3 paper prints 15% off · 5 for 20% · 10 for 25% · comes off in your cart</div>` + shopSetsHTML()
       : '';
   }
@@ -4605,7 +4605,7 @@ function setPhotoMode(mode) {
   if (bBtn) bBtn.classList.toggle('active', isBook);
   if (hero) hero.textContent = isShop ? 'SHOP' : isBook ? 'BOOK' : 'PHOTOS';
   if (sub) sub.textContent = isShop
-    ? 'fine-art prints · ships to 35 countries'
+    ? 'fine-art prints · ships to 37 countries'
     : isBook
       ? 'bands · portraits · live shows · nashville'
       : 'nashville · brentwood · on the road';
@@ -7778,7 +7778,7 @@ function applyProductSeo(photo) {
   var avail = offered.length ? 'InStock' : 'PreOrder';
 
   var desc = title + ' fine art print by Stuart Singleton.' +
-    (lo != null ? ' Prints from $' + Math.round(lo / 100) + ', printed on demand, free shipping to 35 countries.' : ' Printed on demand, free shipping to 35 countries.') +
+    (lo != null ? ' Prints from $' + Math.round(lo / 100) + ', printed on demand, ships to 37 countries.' : ' Printed on demand, ships to 37 countries.') +
     ' Secure checkout.';
 
   document.title = title + ', Fine Art Print | Stuart Singleton';
@@ -8044,7 +8044,7 @@ const ROUTE_META = {
   ],
   '/shop': [
     'Buy Fine Art Photography Prints | Stuart Singleton',
-    'Shop archival giclee prints of Stuart Singleton’s photography. Framed and unframed, from $29, printed on demand with free shipping to 35 countries.'
+    'Shop archival giclee prints of Stuart Singleton’s photography. Framed and unframed, from $17, printed on demand and shipped to 37 countries.'
   ],
   '/photos': [
     'Photography Gallery | Stuart Singleton',
@@ -8166,6 +8166,25 @@ const PRINT_SIZES = [
   { sku: 'GLOBAL-BLP-12X18',     label: '12×18" Poster',       price: 3900,  framed: false, material: 'poster', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
   { sku: 'GLOBAL-BLP-16X24',     label: '16×24" Poster',       price: 4500,  framed: false, material: 'poster', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
 ];
+// ══ SET PRICES, SHIPPING AT CHECKOUT (Option D, 2026-12-19) ══
+// Prints are priced WITHOUT shipping (print_products.set_price_cents, mirrored here) and the
+// order pays Prodigi's real Standard shipping to the buyer's country, worked out by
+// create-checkout-session v38 (pricing:"set"). The buyer must pick a country before checkout.
+// 🔴 MIRRORS print_products.set_price_cents. Change both together. The `price` values in
+// PRINT_SIZES above are the old all-in prices; they are swapped for these below.
+var SET_PRICING = true;
+var SET_PRICES = {
+  'GLOBAL-FAP-4X6': 1700, 'GLOBAL-FAP-6X8': 1700, 'GLOBAL-FAP-6X9': 2100, 'GLOBAL-FAP-8X10': 2100,
+  'GLOBAL-FAP-8X12': 3100, 'GLOBAL-FAP-9X12': 3100, 'GLOBAL-FAP-12X16': 4400, 'GLOBAL-FAP-12X18': 4400,
+  'GLOBAL-FAP-16X24': 6400, 'GLOBAL-FAP-18X24': 7000, 'GLOBAL-FAP-24X36': 9700,
+  'GLOBAL-BLP-8X12': 2100, 'GLOBAL-BLP-12X18': 2400, 'GLOBAL-BLP-16X24': 3000,
+  'GLOBAL-CAN-8X12': 6000, 'GLOBAL-CAN-12X18': 8800, 'GLOBAL-CAN-16X24': 11800, 'GLOBAL-CAN-20X30': 14100, 'GLOBAL-CAN-24X36': 17900,
+  'GLOBAL-FRA-CAN-8X12': 11000, 'GLOBAL-FRA-CAN-12X18': 14800, 'GLOBAL-FRA-CAN-16X24': 18800, 'GLOBAL-FRA-CAN-24X36': 27900,
+  'GLOBAL-CFPM-MOTH-8X12': 9000, 'GLOBAL-CFPM-8X10': 9000, 'GLOBAL-CFPM-MOTH-16X24': 21400,
+};
+if (SET_PRICING) PRINT_SIZES.forEach(function (s) { if (SET_PRICES[s.sku]) s.price = SET_PRICES[s.sku]; });
+function setPriceFor(sku, fallback) { var u = String(sku || '').toUpperCase(); return (SET_PRICING && SET_PRICES[u]) ? SET_PRICES[u] : fallback; }
+
 // paper | framed | canvas | float. Paper is the only material with bulk discounts and a
 // white-border finish; framed + float take a frame colour.
 function sizeMaterial(s) { return (s && s.material) || (s && s.framed ? 'framed' : 'paper'); }
@@ -8330,6 +8349,36 @@ function shipPrintItems() {
   return _printSku ? [{ sku: _printSku, copies: copies }] : [{ sku: 'GLOBAL-FAP-8X12', copies: 1 }];
 }
 function shipCartItems() { return CART.map(function (it) { return { sku: it.sku, copies: it.copies || 1 }; }); }
+// ── Option D: live shipping for the chosen country (create-checkout-session v38, quoteOnly) ──
+// One quote per (country, cart) pair, cached for the page. Single prints come from the hourly
+// Prodigi quote table; carts with more than one copy get one live Prodigi quote for the whole box.
+var SET_SHIP = {};
+function setQuotePrintItems() {
+  var copies = parseInt((document.getElementById('print-copies') || {}).value || 1, 10) || 1;
+  if (!_printPhotoId || !_printSku) return [];
+  var mat = skuMaterial(_printSku);
+  return [{ photoId: _printPhotoId, sku: _printSku, frameColor: materialTakesColor(mat) ? _printFrameColor : null, variant: mat === 'paper' ? _printVariant : 'print-master', copies: copies }];
+}
+function setQuoteCartItems() { return CART.map(function (it) { return { photoId: it.photoId, sku: it.sku, frameColor: it.frameColor, variant: it.variant, copies: it.copies || 1 }; }); }
+function setShipKey(cc, items) { return cc + '|' + items.map(function (it) { return [it.photoId, it.sku, it.frameColor || '', it.variant || '', it.copies].join(':'); }).join(','); }
+function setShipGet(cc, items) { return SET_SHIP[setShipKey(cc, items)] || null; }
+function setShipFetch(cc, items, done) {
+  var key = setShipKey(cc, items);
+  if (SET_SHIP[key] && SET_SHIP[key].state !== 'error') { if (SET_SHIP[key].state !== 'loading' && done) done(SET_SHIP[key]); return; }
+  SET_SHIP[key] = { state: 'loading' };
+  fetch(SUPA_EDGE + '/create-checkout-session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
+    body: JSON.stringify({ items: items, pricing: 'set', destination: cc, quoteOnly: true, successUrl: 'x', cancelUrl: 'x' })
+  }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (res) {
+      var d = res.d || {};
+      SET_SHIP[key] = res.ok && d.quote
+        ? { state: 'ok', cents: d.shippingCents || 0, total: d.amountTotal, subtotal: d.subtotal }
+        : (d.allowedCountries ? { state: 'blocked', msg: d.error } : { state: 'error', msg: d.error || 'Shipping could not be worked out just now.' });
+      if (done) done(SET_SHIP[key]);
+    })
+    .catch(function () { SET_SHIP[key] = { state: 'error', msg: 'Shipping could not be worked out just now.' }; if (done) done(SET_SHIP[key]); });
+}
 // What to send create-checkout-session as `destination`. Only when a fee applies or the buyer
 // chose a country themselves; otherwise the v32 behaviour (every shared country) is kept.
 function shipDestForCheckout(items) {
@@ -8342,7 +8391,7 @@ function shipDestForCheckout(items) {
 function shipCountryOptions(current) {
   var set = {};
   SHIP_PAPER.forEach(function (c) { set[c] = 1; });
-  Object.keys(SHIP_FEES || {}).forEach(function (c) { set[c] = 1; });
+  if (!SET_PRICING) Object.keys(SHIP_FEES || {}).forEach(function (c) { set[c] = 1; });
   if (current) set[current] = 1;
   return Object.keys(set).map(function (c) { return [c, shipCountryName(c)]; })
     .sort(function (a, b) { return a[1].localeCompare(b[1]); });
@@ -8360,6 +8409,15 @@ function pickShipDest(v) {
 // (/api/geo) and the fee table both arrive asynchronously.
 function shipPrintTotal() {
   if (!_printSku) return;
+  if (SET_PRICING) {
+    var sc = parseInt(document.getElementById('print-copies').value || 1, 10);
+    var scc = shipDest(), sq = scc ? setShipGet(scc, setQuotePrintItems()) : null;
+    var row = document.getElementById('print-total-row');
+    row.innerHTML = sq && sq.state === 'ok'
+      ? 'Total: <strong>' + cartMoney(sq.total) + '</strong> &middot; incl. ' + cartMoney(sq.cents) + ' shipping to ' + shipCountryName(scc)
+      : 'Total: <strong>' + cartMoney(_printPriceCents * sc) + '</strong> &middot; plus shipping';
+    return;
+  }
   var copies = parseInt(document.getElementById('print-copies').value || 1, 10);
   var cc = shipDest(), q = cc ? shipQuote(cc, shipPrintItems()) : { fee: 0, blocked: false };
   var items = _printPriceCents * copies;
@@ -8373,6 +8431,17 @@ function shipCartTotals() {
   var cc = shipDest(), q = cc ? shipQuote(cc, shipCartItems()) : { fee: 0, blocked: false };
   var amt = document.getElementById('cart-subtotal-amt'), lbl = document.getElementById('cart-subtotal-label');
   if (!amt) return;
+  if (SET_PRICING) {
+    var sq = cc && CART.length ? setShipGet(cc, setQuoteCartItems()) : null;
+    if (sq && sq.state === 'ok') {
+      amt.textContent = cartMoney(sq.total + dcartTotalCents());
+      if (lbl) lbl.innerHTML = 'Total · incl. ' + cartMoney(sq.cents) + ' shipping to ' + shipCountryName(cc);
+    } else {
+      amt.textContent = cartMoney(cartTotalCents() + dcartTotalCents());
+      if (lbl) lbl.innerHTML = 'Subtotal · plus shipping';
+    }
+    return;
+  }
   if (q.fee && !q.blocked) {
     amt.textContent = cartMoney(cartTotalCents() + q.fee + dcartTotalCents());
     if (lbl) lbl.innerHTML = 'Total · incl. ' + cartMoney(q.fee) + ' express shipping';
@@ -8391,7 +8460,31 @@ function renderShipStatusV2(el, elId, photoId, safari) {
       + (cc ? '' : '<option value="">choose a country</option>')
       + shipCountryOptions(cc).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cc ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('')
       + '<option value="__other">Somewhere else…</option></select>';
-    if (!cc) { el.className = 'ship-status'; el.innerHTML = 'Ship to ' + sel + safari; return; }
+    if (!cc) { el.className = 'ship-status'; el.innerHTML = 'Ship to ' + sel + (SET_PRICING ? ' · pick your country to see shipping' : '') + safari; return; }
+    if (SET_PRICING) {
+      var qItems = elId === 'cart-ship-status' ? setQuoteCartItems() : setQuotePrintItems();
+      if (!qItems.length) { el.className = 'ship-status'; el.innerHTML = 'Ship to ' + sel + safari; return; }
+      var sq = setShipGet(cc, qItems);
+      if (!sq || sq.state === 'loading') {
+        el.className = 'ship-status'; el.innerHTML = 'Ship to ' + sel + ' · working out shipping…' + safari;
+        if (!sq) setShipFetch(cc, qItems, function () { try { renderShipStatus(elId, false, photoId); } catch (e) {} });
+        return;
+      }
+      if (sq.state === 'ok') {
+        el.className = 'ship-status ok';
+        el.innerHTML = 'Ship to ' + sel + ' · ' + cartMoney(sq.cents) + ' shipping, tracked' + safari;
+        return;
+      }
+      if (sq.state === 'blocked') {
+        el.className = 'ship-status no';
+        el.innerHTML = 'Ship to ' + sel + ' · not shipping there yet. <button type="button" onclick="askAboutShipping(\'country\')">Message me</button> and I\'ll get you a quote.' + safari;
+        if (!_shipBlockedLogged[cc + ':s']) { _shipBlockedLogged[cc + ':s'] = 1; try { ssTrack('ship_blocked', { id: photoId, m: { country: cc, set: 1 } }); } catch (e) {} }
+        return;
+      }
+      el.className = 'ship-status warn';
+      el.innerHTML = 'Ship to ' + sel + ' · ' + sq.msg + ' <button type="button" onclick="SET_SHIP={};renderShipStatus(\'' + elId + '\',false,' + (photoId || 'null') + ')">Try again</button>' + safari;
+      return;
+    }
     var q = shipQuote(cc, items);
     var framedAny = items.some(function (it) { return shipIsFramed(it.sku); });
     var key = cc + ':' + (framedAny ? 'f' : 'p');
@@ -8447,7 +8540,8 @@ function openShipModal() {
   if (body && !body.innerHTML) {
     body.innerHTML = SHIP_REGIONS.map(function (r) {
       return '<div class="ship-region"><b>' + r[0] + '</b>' + r[1].map(function (cc) {
-        return '<span class="' + (SHIP_FRAMED.indexOf(cc) === -1 ? 'paper' : '') + '" title="' + (SHIP_FRAMED.indexOf(cc) === -1 ? 'paper prints only' : 'paper + framed') + '">' + shipCountryName(cc) + '</span>';
+        var po = !SET_PRICING && SHIP_FRAMED.indexOf(cc) === -1;
+        return '<span class="' + (po ? 'paper' : '') + '" title="' + (po ? 'paper prints only' : 'paper + framed') + '">' + shipCountryName(cc) + '</span>';
       }).join('') + '</div>';
     }).join('');
   }
@@ -8858,12 +8952,12 @@ function updatePrintTotal() {
   const copies = parseInt(document.getElementById('print-copies').value || 1, 10);
   const total = (_printPriceCents * copies) / 100;
   const formatted = total.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 });
-  if (SHIP_V2) {
+  if (SHIP_V2 || SET_PRICING) {
     shipPrintTotal();
     try { renderShipStatus('print-ship-status', shipIsFramed(_printSku), _printPhotoId); } catch (e) {}
     return;
   }
-  document.getElementById('print-total-row').innerHTML = `Total: <strong>${formatted}</strong> &middot; <span style="color:#3a7a3a">free shipping</span>`;
+  document.getElementById('print-total-row').innerHTML = `Total: <strong>${formatted}</strong>`;
 }
 
 async function submitPrintOrder() {
@@ -8873,6 +8967,7 @@ async function submitPrintOrder() {
   const btn = document.getElementById('print-checkout-btn');
   const errEl = document.getElementById('print-error');
   errEl.textContent = '';
+  if (SET_PRICING && !shipDest()) { errEl.textContent = 'Choose the country the print ships to, just above.'; return; }
   btn.disabled = true;
   btn.textContent = 'Redirecting…';
 
@@ -8888,7 +8983,7 @@ async function submitPrintOrder() {
         frameColor: materialTakesColor(skuMaterial(_printSku)) ? _printFrameColor : null,
         variant: skuMaterial(_printSku) === 'paper' ? _printVariant : 'print-master', // 'print-master' (full bleed) or 'bordered'
         copies,
-        destination: shipDestForCheckout([{ sku: _printSku, copies }]),
+        ...(SET_PRICING ? { pricing: 'set', destination: shipDest() } : { destination: shipDestForCheckout([{ sku: _printSku, copies }]) }),
         successUrl: `${window.location.origin}/print-success`,
         cancelUrl: `${window.location.origin}/shop`
       })
@@ -8921,7 +9016,8 @@ function cartLoad() {
 }
 function cartSave() { try { localStorage.setItem(CART_KEY, JSON.stringify(CART)); } catch (e) {} }
 function cartCount() { return CART.reduce(function (n, it) { return n + (it.copies || 1); }, 0) + dcartCount(); }
-function cartSubtotalCents() { return CART.reduce(function (s, it) { return s + (it.priceCents || 0) * (it.copies || 1); }, 0); }
+function cartUnitCents(it) { return setPriceFor(it.sku, it.priceCents || 0); }
+function cartSubtotalCents() { return CART.reduce(function (s, it) { return s + cartUnitCents(it) * (it.copies || 1); }, 0); }
 // Bulk tiers: [minimum paper copies, percent off each paper print]. Paper only.
 // 🔴 MIRRORS create-checkout-session v31 (BULK_TIERS). The edge fn sets the real price;
 // this copy only shows the buyer the same number before Stripe. Change both together.
@@ -8934,7 +9030,7 @@ function cartPaperCount() { return CART.reduce(function (n, it) { return n + (ca
 function cartTotalCents() {
   var pct = bulkPct(cartPaperCount());
   return CART.reduce(function (s, it) {
-    var unit = it.priceCents || 0;
+    var unit = cartUnitCents(it);
     if (pct && cartIsPaper(it)) unit = Math.round(unit * (100 - pct) / 100);
     return s + unit * (it.copies || 1);
   }, 0);
@@ -9023,7 +9119,7 @@ function renderCart() {
       + '<img src="' + thumb + '" alt="" onerror="this.onerror=null;this.src=\'' + it.thumb + '\'">'
       + '<div class="cart-line-info"><div class="cart-line-title">' + it.sizeLabel + '</div>'
       + '<div class="cart-line-meta">' + finish + '</div></div>'
-      + '<div class="cart-line-right"><div class="cart-line-price">' + cartMoney(it.priceCents * it.copies) + '</div>'
+      + '<div class="cart-line-right"><div class="cart-line-price">' + cartMoney(cartUnitCents(it) * it.copies) + '</div>'
       + '<div class="cart-qty"><button onclick="changeCartQty(' + i + ',-1)">−</button><span>' + it.copies + '</span><button onclick="changeCartQty(' + i + ',1)">+</button></div>'
       + '<button class="cart-remove" onclick="removeCartItem(' + i + ')">remove</button></div>'
       + '</div>';
@@ -9032,13 +9128,13 @@ function renderCart() {
   renderCartBulk();
   if (!CART.length) { dcartDigitalOnlyFoot(); if (foot) foot.style.display = 'flex'; try { addHover('.cart-remove, #cart-checkout-btn'); } catch (e) {} return; }
   dcartPrintFoot();
-  if (SHIP_V2) shipCartTotals();
+  if (SHIP_V2 || SET_PRICING) shipCartTotals();
   // Framed lines restrict the WHOLE order to US/GB (create-checkout-session filters
   // allowed_countries on anyFramed), so say so before the Stripe address step.
   var shipNote = document.getElementById('cart-ship-note');
   if (shipNote) {
     var hasFramed = CART.some(function (it) { return String(it.sku || '').toUpperCase().indexOf('GLOBAL-CFPM') === 0; });
-    shipNote.style.display = hasFramed ? 'block' : 'none';
+    shipNote.style.display = hasFramed && !SET_PRICING ? 'block' : 'none';
     try { renderShipStatus('cart-ship-status', hasFramed, CART[0] && CART[0].photoId); } catch (e) {}
   }
   if (foot) foot.style.display = 'flex';
@@ -9078,6 +9174,7 @@ async function checkoutCart() {
   var btn = document.getElementById('cart-checkout-btn');
   var errEl = document.getElementById('cart-error');
   errEl.textContent = '';
+  if (SET_PRICING && !shipDest()) { errEl.textContent = 'Choose the country your prints ship to, just above.'; return; }
   btn.disabled = true; btn.textContent = 'Redirecting…';
   try {
     var res = await fetch(SUPA_EDGE + '/create-checkout-session', {
@@ -9085,7 +9182,8 @@ async function checkoutCart() {
       headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY },
       body: JSON.stringify({
         items: CART.map(function (it) { return { photoId: it.photoId, sku: it.sku, frameColor: it.frameColor, variant: it.variant, copies: it.copies }; }),
-        destination: shipDestForCheckout(shipCartItems()),
+        pricing: SET_PRICING ? 'set' : undefined,
+        destination: SET_PRICING ? shipDest() : shipDestForCheckout(shipCartItems()),
         successUrl: window.location.origin + '/print-success',
         cancelUrl: window.location.origin + '/shop'
       })
@@ -9302,7 +9400,7 @@ function dcartDigitalOnlyFoot() {
 function dcartPrintFoot() {
   var st = document.getElementById('cart-ship-status'); if (st) st.style.display = '';
   var note = document.querySelector('#cart-foot .print-note');
-  if (note) note.innerHTML = 'Printed on demand via Prodigi · Free shipping to <button type="button" onclick="openShipModal()">35 countries</button> · Secure checkout via Stripe' + (DCART.length ? ' · downloads arrive right after' : '');
+  if (note) note.innerHTML = 'Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe' + (DCART.length ? ' · downloads arrive right after' : '');
 }
 
 async function checkoutShopCart() {
@@ -9322,7 +9420,10 @@ async function checkoutShopCart() {
     };
     if (CART.length) {
       body.items = CART.map(function (it) { return { photoId: it.photoId, sku: it.sku, frameColor: it.frameColor, variant: it.variant, copies: it.copies }; });
-      try { body.destination = shipDestForCheckout(shipCartItems()); } catch (e) {}
+      if (SET_PRICING) {
+        if (!shipDest()) { errEl.textContent = 'Choose the country your prints ship to, just above.'; btn.disabled = false; btn.textContent = 'Proceed to Checkout →'; return; }
+        body.pricing = 'set'; body.destination = shipDest();
+      } else { try { body.destination = shipDestForCheckout(shipCartItems()); } catch (e) {} }
     }
     var res = await fetch(SUPA_EDGE + '/create-digital-checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY }, body: JSON.stringify(body)
@@ -9396,7 +9497,7 @@ function syncShopTabs(isShop) {
   var empty = document.getElementById('shop-empty'); if (empty && digital) empty.style.display = 'none';
   if (wrap) wrap.style.display = digital ? 'block' : 'none';
   var sub = document.getElementById('photos-locations');
-  if (sub) sub.textContent = shopTab === 'profiles' ? 'halation film profiles · lightroom + mobile + luts' : shopTab === 'presets' ? 'lightroom presets · instant download' : 'fine-art prints · ships to 35 countries';
+  if (sub) sub.textContent = shopTab === 'profiles' ? 'halation film profiles · lightroom + mobile + luts' : shopTab === 'presets' ? 'lightroom presets · instant download' : 'fine-art prints · ships to 37 countries';
   if (digital) renderDigital();
   var path = shopTab === 'prints' ? '/shop' : '/shop/' + shopTab;
   if (window.location.pathname !== path && !/^\/shop\/(profiles|presets)\/[a-z0-9-]+$/.test(window.location.pathname)) {

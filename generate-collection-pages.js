@@ -135,7 +135,7 @@ function collectionHTML(c, items, others) {
     <nav class="crumbs"><a href="/">Home</a> / <a href="/collections">Collections</a> / ${esc(c.name)}</nav>
     <h1>${esc(h1)}</h1>
     ${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}
-    <p class="meta">${items.length} prints${from ? ` · from $${from}` : ''} · archival paper, printed on demand, free shipping to 35 countries</p>
+    <p class="meta">${items.length} prints${from ? ` · from $${from}` : ''} · archival paper, printed on demand, ships to 37 countries</p>
     <div class="grid">
 ${items.map(tileHTML).join('\n')}
     </div>
@@ -149,7 +149,7 @@ ${FOOTER}
 function hubHTML(list) {
   const canonical = `${SITE}/collections`;
   const title = 'Photography Print Collections | Stuart Singleton';
-  const desc = `Browse fine art photography prints by theme: ${list.slice(0, 5).map(x => x.c.name.toLowerCase()).join(', ')} and more. Archival paper, free shipping.`;
+  const desc = `Browse fine art photography prints by theme: ${list.slice(0, 5).map(x => x.c.name.toLowerCase()).join(', ')} and more. Archival paper, printed on demand.`;
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': canonical, url: canonical, name: 'Photography Print Collections', description: desc,
     hasPart: list.map(x => ({ '@type': 'CollectionPage', url: `${SITE}/collections/${x.c.slug}`, name: x.c.h1 || x.c.name })) };
   const cards = list.map(x => {
