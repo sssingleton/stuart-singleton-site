@@ -245,6 +245,7 @@ dialog::backdrop{background:#000a}
 :root[data-look=paper] .tile{background:#121110}
 .mode{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;background:none;border:0;cursor:pointer;color:var(--dim);font:400 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;flex:none}
 .mode:hover{color:var(--ink)}
+@media(max-width:430px){.bar .lk{display:none}.pill{padding:12px 12px}}
 .mode i{width:14px;height:14px;border-radius:50%;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .35s}
 :root[data-look=paper] .mode i{transform:rotate(180deg)}
 .reps .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
