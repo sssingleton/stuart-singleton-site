@@ -78,6 +78,9 @@ header.top{position:sticky;top:0;z-index:5;background:#ffffffe8;backdrop-filter:
 .step{position:relative;display:flex;flex-direction:column;gap:10px;background:#faf8f9;border:1px solid var(--line);border-radius:18px;padding:18px}
 .step h3{margin:0;font-size:19px}
 .sn{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.reps{display:flex;gap:8px}.reps .btn{flex:1}.reps .btn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#printsheet{display:none}
+@media print{@page{size:letter landscape;margin:0}body>*:not(#printsheet){display:none!important}#printsheet{display:block!important}#printsheet img{display:block;width:11in;height:8.5in}}
 .sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:500 clamp(16px,1.4vw,20px)/1.5 Caveat,cursive;white-space:pre;overflow-x:auto}
 .drop{cursor:pointer}
 .drop input{display:none}
@@ -175,7 +178,7 @@ dialog::backdrop{background:#2a183055;backdrop-filter:blur(4px)}
         <p>Write three lines, snap a photo, get a font. Nothing to set up, and the photo never leaves your device.</p>
     </div>
     <div class="steps">
-      <div class="step"><span class="sn">1</span><h3>Write this</h3><div class="sheet" id="sheet"></div><p class="small">Any pen, plain paper. Print the letters with a small gap between them.</p></div>
+      <div class="step"><span class="sn">1</span><h3>Write this</h3><div class="sheet" id="sheet"></div><div class="reps" role="group" aria-label="How many times to write it"><button class="btn" type="button" data-r="1" aria-pressed="true">Once</button><button class="btn" type="button" data-r="3" aria-pressed="false">3 times</button></div><p class="small" id="repnote"></p><div class="row"><button class="btn" type="button" id="print">Print the sheet</button></div></div>
       <label class="step drop" id="drop"><span class="sn">2</span><h3>Snap it</h3><span class="dz"><b>Drop a photo here</b><span>or tap to take or choose one</span></span><input id="file" type="file" accept="image/*"><span class="small" id="status">Showing a sample hand so you can see it work.</span></label>
       <div class="step"><span class="sn">3</span><h3>Your font</h3><div class="mini" id="mini">Aa Gg 27</div><div class="row"><button class="btn pri" id="dl">Download .otf</button></div><p class="small" id="bnote">Building…</p></div>
     </div>
@@ -244,7 +247,23 @@ tabs();grid();
 
 /* ---------- lab ---------- */
 const TEMPLATE='the quick brown fox jumps over the lazy dog\nSPHINX OF BLACK QUARTZ, JUDGE MY VOW\n0123456789 . ! ? & @ #';
-const SET=[...new Set(TEMPLATE.replace(/\s+/g,''))].sort();const SAMPLE=TEMPLATE;$('sheet').textContent=TEMPLATE;let isSample=true;
+const SET=[...new Set(TEMPLATE.replace(/\s+/g,''))].sort();const SAMPLE=TEMPLATE;$('sheet').textContent=TEMPLATE;
+let REPS=1;const expected=()=>Array(REPS).fill(TEMPLATE).join('\n');
+const REPNOTE={1:'Any pen, plain paper. Leave a small gap between letters. Letters you write more than once already rotate in the font.',3:'Write it 3 times. Each letter keeps 3 versions and the font rotates them, so repeats look hand made.'};
+function setReps(r){REPS=r;document.querySelectorAll('.reps .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===r)));$('repnote').textContent=REPNOTE[r]}
+document.querySelectorAll('.reps .btn').forEach(b=>b.addEventListener('click',()=>setReps(+b.dataset.r)));setReps(1);
+/* Printable sheet: everything printed is light grey so the lab reads only your pen. Letter landscape at 300 dpi. */
+function drawSheet(reps,c){c=c||document.createElement('canvas');const Wd=3300,Hd=2550;c.width=Wd;c.height=Hd;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,Wd,Hd);const L=Array(reps).fill(TEMPLATE.split('\n')).flat(),n=L.length,top=300,bot=Hd-200,pitch=Math.min(440,(bot-top)/n);
+  x.fillStyle='#cfcfcf';x.font='600 40px Manrope,sans-serif';x.fillText('Handwriting lab  ·  write each line on the row under it, dark pen, small gaps between letters',150,170);
+  x.font='500 34px Manrope,sans-serif';x.textAlign='right';x.fillText('stuartsingleton.com/fonts',Wd-150,Hd-110);x.textAlign='left';
+  const y0=top+((bot-top)-pitch*n)/2;
+  L.forEach((t,i)=>{const yt=y0+i*pitch,fs=Math.min(44,pitch*.17);x.fillStyle='#cfcfcf';x.font=`500 ${fs}px Manrope,sans-serif`;x.fillText(t,150,yt+fs);
+    const by=yt+pitch*.78;x.strokeStyle='#d6d6d6';x.lineWidth=3;x.setLineDash([26,22]);x.beginPath();x.moveTo(150,by);x.lineTo(Wd-150,by);x.stroke();x.setLineDash([])});
+  return c}
+function printSheet(){const c=drawSheet(REPS);c.toBlob(b=>{let ps=$('printsheet');if(!ps){ps=document.createElement('div');ps.id='printsheet';ps.appendChild(document.createElement('img'));document.body.appendChild(ps)}
+  const im=ps.firstChild;if(im.src)URL.revokeObjectURL(im.src);im.onload=()=>window.print();im.alt='Handwriting lab sheet';im.src=URL.createObjectURL(b)},'image/png')}
+$('print').addEventListener('click',()=>{document.fonts.load('600 40px Manrope').then(printSheet,printSheet)});let isSample=true;
 const AW=1200;let MH=20;
 let src=null;      // {img canvas full res}
 let gray=null,W=0,H=0,lab=null,comps=[],marks=[];  // analysis
@@ -278,15 +297,16 @@ function analyze(){
   segment();
   vx.canvas.width=W;vx.canvas.height=H;draw();
 }
-function otsu(){const h=new Float64Array(256);let n=0;for(let i=0;i<W*H;i++){const v=gray[i];if(v>2){h[Math.min(255,v|0)]++;n++}}if(!n)return 28;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,t=28;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;t=i}}return Math.max(12,Math.min(60,Math.round(t*.8)))}
+function otsu(){const h=new Float64Array(256);let n=0;for(let i=0;i<W*H;i++){const v=gray[i];if(v>2){h[Math.min(255,v|0)]++;n++}}if(!n)return 28;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,t=28;for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;t=i}}let c=0,p97=0;for(let i=255;i>=0;i--){c+=h[i];if(c>=n*.03){p97=i;break}}return Math.max(12,Math.min(80,Math.round(Math.max(t*.8,p97*.4))))}
 function segment(){
   const t=+$('thr').value,ink=new Uint8Array(W*H);for(let i=0;i<W*H;i++)ink[i]=gray[i]>t?1:0;
   lab=new Int32Array(W*H).fill(-1);comps=[];const st=[];
-  for(let i=0;i<W*H;i++){if(!ink[i]||lab[i]>=0)continue;const id=comps.length,c={x0:1e9,y0:1e9,x1:-1,y1:-1,n:0,ids:[id]};lab[i]=id;st.push(i);
-    while(st.length){const p=st.pop(),y=(p/W)|0,xx=p-y*W;c.n++;if(xx<c.x0)c.x0=xx;if(xx>c.x1)c.x1=xx;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;
+  for(let i=0;i<W*H;i++){if(!ink[i]||lab[i]>=0)continue;const id=comps.length,c={x0:1e9,y0:1e9,x1:-1,y1:-1,n:0,mx:0,ids:[id]};lab[i]=id;st.push(i);
+    while(st.length){const p=st.pop(),y=(p/W)|0,xx=p-y*W;c.n++;if(gray[p]>c.mx)c.mx=gray[p];if(xx<c.x0)c.x0=xx;if(xx>c.x1)c.x1=xx;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;
       for(const q of [p-1,p+1,p-W,p+W,p-W-1,p-W+1,p+W-1,p+W+1]){if(q<0||q>=W*H)continue;const qx=q%W;if(Math.abs(qx-xx)>1)continue;if(ink[q]&&lab[q]<0){lab[q]=id;st.push(q)}}}
     comps.push(c)}
   let cs=comps.filter(c=>c.n>=6&&(c.x1-c.x0)<W*.5&&(c.y1-c.y0)<H*.5&&!((c.y1-c.y0)<=3&&(c.x1-c.x0)>12));
+  {const dk=cs.map(c=>c.mx).sort((a,b)=>a-b),dm=dk[dk.length>>1]||0;cs=cs.filter(c=>c.mx>=dm*.5)}
   const hs=cs.map(c=>c.y1-c.y0+1).sort((a,b)=>a-b),mh=hs[hs.length>>1]||20;MH=mh;
   cs=cs.filter(c=>c.n>=Math.max(6,mh*mh*.008));
   // merge dots/accents onto the stroke below/above them
@@ -394,19 +414,32 @@ function traceMark(m){
 function buildFont(){
   if(!window.opentype){$('bnote').textContent='The font library did not load. Check your connection and try again.';return}
   const name=($('fname').value.trim()||'My Hand').replace(/[^\w \-]/g,'');
-  const pick=new Map();groups().forEach(m=>{if(!pick.has(m.ch))pick.set(m.ch,m)});
+  const pick=new Map();groups().forEach(m=>{const a=pick.get(m.ch)||[];if(!a.length)pick.set(m.ch,a);if(a.length<3)a.push(m)});
   if(!pick.size){$('bnote').textContent='No letters yet.';return}
   const glyphs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new opentype.Path()}),new opentype.Glyph({name:'space',unicode:32,advanceWidth:260,path:new opentype.Path()})];
-  for(const [ch,m] of pick){const t=traceMark(m),s=700/(m.cap*t.want),p=new opentype.Path(),lb=40;
+  const mk=(m,name,uni)=>{const t=traceMark(m),s=700/(m.cap*t.want),p=new opentype.Path(),lb=40;
     const fx=X=>Math.round(lb+(X-1)*s),fy=Y=>Math.round(((m.base-m.y0)*t.want-(Y-1))*s);
     for(const l of t.loops){const n=l.length,mid=i=>[(l[i][0]+l[(i+1)%n][0])/2,(l[i][1]+l[(i+1)%n][1])/2];let st=mid(n-1);p.moveTo(fx(st[0]),fy(st[1]));
       for(let i=0;i<n;i++){const md=mid(i);p.quadraticCurveTo(fx(l[i][0]),fy(l[i][1]),fx(md[0]),fy(md[1]))}p.close()}
-    glyphs.push(new opentype.Glyph({name:'u'+ch.codePointAt(0).toString(16),unicode:ch.codePointAt(0),advanceWidth:Math.round(t.w*s+lb*2),path:p}))}
+    const o={name,advanceWidth:Math.round(t.w*s+lb*2),path:p};if(uni!=null)o.unicode=uni;return new opentype.Glyph(o)};
+  // each letter you wrote more than once keeps up to 3 versions; the font rotates them (calt) so repeats don't look copied
+  const base=[],alt1=[],alt2=[];
+  for(const [ch,ms] of pick){const u=ch.codePointAt(0),nm='u'+u.toString(16);base.push(glyphs.length);glyphs.push(mk(ms[0],nm,u));const b=glyphs.length-1;
+    if(ms[1]){alt1.push([b,glyphs.length]);glyphs.push(mk(ms[1],nm+'.alt1'))}
+    if(ms[2]){alt2.push([b,glyphs.length]);glyphs.push(mk(ms[2],nm+'.alt2'))}}
   const font=new opentype.Font({familyName:name,styleName:'Regular',unitsPerEm:1000,ascender:900,descender:-300,glyphs});
+  if(alt1.length){const cov=g=>({format:1,glyphs:g.slice().sort((a,b)=>a-b)}),srt=p=>p.slice().sort((a,b)=>a[0]-b[0]),
+      one=p=>({lookupType:1,lookupFlag:0,subtables:[{substFormat:2,coverage:cov(srt(p).map(x=>x[0])),substitute:srt(p).map(x=>x[1])}]}),
+      lookups=[one(alt1)],subs=[];
+    if(alt2.length){lookups.push(one(alt2));subs.push({substFormat:3,backtrackCoverage:[cov(alt1.map(x=>x[1]))],inputCoverage:[cov(alt2.map(x=>x[0]))],lookaheadCoverage:[],lookupRecords:[{sequenceIndex:0,lookupListIndex:1}]})}
+    subs.push({substFormat:3,backtrackCoverage:[cov(base)],inputCoverage:[cov(alt1.map(x=>x[0]))],lookaheadCoverage:[],lookupRecords:[{sequenceIndex:0,lookupListIndex:0}]});
+    lookups.push({lookupType:6,lookupFlag:0,subtables:subs});
+    const ls={defaultLangSys:{reserved:0,reqFeatureIndex:0xffff,featureIndexes:[0]},langSysRecords:[]};
+    font.tables.gsub={version:1,scripts:[{tag:'DFLT',script:ls},{tag:'latn',script:ls}],features:[{tag:'calt',feature:{featureParams:0,lookupListIndexes:[lookups.length-1]}}],lookups}}
   const buf=font.toArrayBuffer(),fam='Made '+name+' '+Date.now();
   return new FontFace(fam,buf).load().then(ff=>{document.fonts.add(ff);$('tester').style.fontFamily=`'${fam}',Caveat,cursive`;
     $('mini').style.fontFamily=`'${fam}',Caveat,cursive`;if(!isSample){fonts=fonts.filter(f=>f.n!==name);fonts.unshift({n:name,c:'Handmade',f:`'${fam}'`,g:[...pick.keys()].includes('A')&&pick.has('a')?'Aa':[...pick.keys()].slice(0,2).join(''),s:pick.size+' characters',t:TEX[fonts.length%TEX.length],mine:1});tabs();grid()}
-    $('bnote').textContent=`${isSample?'Sample font':'"'+name+'"'}: ${pick.size} characters. Type below to try it.${isSample?'':' It is also the first card in the library.'}`;lastFont={buf,name};window.__lastFont=lastFont;return {buf,name,characters:[...pick.keys()]}})
+    $('bnote').textContent=`${isSample?'Sample font':'"'+name+'"'}: ${pick.size} characters${alt1.length?`, ${alt1.length} with extra versions that rotate as you type`:''}. Type below to try it.${isSample?'':' It is also the first card in the library.'}`;lastFont={buf,name};window.__lastFont=lastFont;return {buf,name,characters:[...pick.keys()],versions:alt1.length+alt2.length}})
    .catch(()=>{$('bnote').textContent='That font could not load. Open "Check the letters" below and fix any wrong ones.'});
 }
 let lastFont=null,dls=null;
@@ -417,7 +450,7 @@ $('dl').addEventListener('click',()=>{if(lastFont)saveOtf(lastFont.buf,lastFont.
 
 /* ---------- inputs ---------- */
 function readFile(f,append){if(!f)return;const img=new Image();img.onload=()=>{let c=document.createElement('canvas');const s=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  let lines=TEMPLATE;if(append&&src){const n=document.createElement('canvas');n.width=Math.max(src.width,c.width);n.height=src.height+c.height;const x=n.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n.width,n.height);x.drawImage(src,0,0);x.drawImage(c,0,src.height);TOPS.push(src.height);c=n;lines=$('said').value.trim()+'\n---\n'+$('next').textContent}else TOPS=[0];
+  let lines=expected();if(append&&src){const n=document.createElement('canvas');n.width=Math.max(src.width,c.width);n.height=src.height+c.height;const x=n.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n.width,n.height);x.drawImage(src,0,0);x.drawImage(c,0,src.height);TOPS.push(src.height);c=n;lines=$('said').value.trim()+'\n---\n'+$('next').textContent}else TOPS=[0];
   isSample=false;$('said').value=lines;if(!append&&$('fname').value==='Sample Hand')$('fname').value='My Hand';loadSource(c);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)}
 $('file').addEventListener('change',e=>{readFile(e.target.files[0],false);e.target.value=''});
 $('file2').addEventListener('change',e=>{readFile(e.target.files[0],true);e.target.value=''});
@@ -431,12 +464,12 @@ $('fname').addEventListener('change',rebuild);
 
 document.fonts.load('500 92px Caveat').then(showSample);
 /* Same contract as the planned MCP tool make_font_from_image: image in, font + report out. */
-window.SSType={template:TEMPLATE,
+window.SSType={template:TEMPLATE,drawSheet,
   async makeFont(image,{text=TEMPLATE,name='My Hand'}={}){const bmp=await createImageBitmap(image);const c=document.createElement('canvas');const k=Math.min(1,2400/Math.max(bmp.width,bmp.height));c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
     isSample=false;TOPS=[0];$('said').value=text;$('fname').value=name;src=c;
     const s0=Math.min(1,AW/src.width);W=Math.round(src.width*s0);H=Math.round(src.height*s0);clearTimeout(rbT);analyze();clearTimeout(rbT);
     const r=await buildFont();const h=have(),miss=SET.filter(ch=>!h.has(ch));
-    return {name,otf:r&&r.buf,characters:r?r.characters:[],missing:miss,next_line:nextLine(miss),warning:$('warn').textContent||null}}};
+    return {name,otf:r&&r.buf,characters:r?r.characters:[],versions:r?r.versions:0,missing:miss,next_line:nextLine(miss),warning:$('warn').textContent||null}}};
 }
 </script>
 </body>
