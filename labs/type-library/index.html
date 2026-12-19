@@ -518,7 +518,11 @@ function dropPrinted(cs){if(cs.length<12)return cs;
       if(Math.abs((b.y0+b.y1)/2-ca)>hm*.6&&Math.abs(b.y1-a.y1)>hm*.35)continue;
       const gap=Math.max(a.x0,b.x0)-Math.min(a.x1,b.x1);if(gap>hm*2.6)continue;par[f(i)]=f(j)}}
   const cnt=new Map();sm.forEach((_,i)=>cnt.set(f(i),(cnt.get(f(i))||0)+1));
-  const drop=new Set(sm.filter((_,i)=>cnt.get(f(i))>=4));return cs.filter(c=>!drop.has(c))}
+  // a run of small marks right beside tall handwritten ones is lowercase writing (the "rown" of brown), not printed text
+  const big=cs.filter(c=>c.y1-c.y0+1>=Hh*.75),grp=new Map();sm.forEach((c,i)=>{const r=f(i);if(cnt.get(r)>=4){if(!grp.has(r))grp.set(r,[]);grp.get(r).push(c)}});
+  const drop=new Set();for(const g of grp.values()){const x0=Math.min(...g.map(c=>c.x0)),x1=Math.max(...g.map(c=>c.x1)),y0=Math.min(...g.map(c=>c.y0)),y1=Math.max(...g.map(c=>c.y1)),hm=y1-y0+1;
+    const near=big.some(b=>b.x1>=x0-hm*3&&b.x0<=x1+hm*3&&Math.min(b.y1,y1)-Math.max(b.y0,y0)>=hm*.6);if(!near)g.forEach(c=>drop.add(c))}
+  return cs.filter(c=>!drop.has(c))}
 function segment(){
   const t=+$('thr').value,ink=new Uint8Array(W*H);for(let i=0;i<W*H;i++)ink[i]=gray[i]>t?1:0;
   lab=new Int32Array(W*H).fill(-1);comps=[];const st=[];
