@@ -26,7 +26,7 @@ Two things that are load-bearing, do not "simplify" them away:
 
 Fonts are vendored (Share Tech Mono, Bebas Neue — the real site faces, SIL OFL).
 
-## /fonts share card (`/og-fonts-v1.gif`, `.mp4`, `.jpg`)
+## /fonts share card (`/og-fonts-v2.gif`, `.mp4`, `.jpg`)
 
 Same pipeline, in the /fonts page look: charcoal paper, a stack of light grey
 specimen cards, one grain on top. The front card flips through 12 library faces
@@ -37,11 +37,11 @@ finished card on SSS Display Cut.
 cd _og_build
 python3 render_fonts.py                 # -> frames_fonts/ + poster_fonts.png
 ffmpeg -y -framerate 15 -i frames_fonts/f%03d.png \
-  -c:v libx264 -pix_fmt yuv420p -crf 20 -preset slow -movflags +faststart ../og-fonts-v1.mp4
+  -c:v libx264 -pix_fmt yuv420p -crf 20 -preset slow -movflags +faststart ../og-fonts-v2.mp4
 ffmpeg -y -framerate 15 -i frames_fonts/f%03d.png \
   -vf "fps=12,split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
-  -loop 0 ../og-fonts-v1.gif
-python3 -c "from PIL import Image; Image.open('poster_fonts.png').convert('RGB').save('../og-fonts-v1.jpg',quality=90)"
+  -loop 0 ../og-fonts-v2.gif
+python3 -c "from PIL import Image; Image.open('poster_fonts.png').convert('RGB').save('../og-fonts-v2.jpg',quality=90)"
 ```
 
 Keep `labs/type-library/index.html` under 1 MB: Apple's Messages preview stops
