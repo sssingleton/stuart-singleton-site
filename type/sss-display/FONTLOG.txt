@@ -1,0 +1,12 @@
+SSS Display, version 1.000 (Dec 19, 2026)
+
+A display family by Stuart Singleton, built from Bebas Neue by Ryoichi Tsunekawa (Dharma Type).
+Styles:
+  Cut    45 degree corner cuts on the top right and bottom left of each letter
+  Split  one thin horizontal gap just above the middle of each letter
+  Triple three thin horizontal stripes through the bottom of each letter
+
+Files: OTF for desktop apps, TTF as an alternate, WOFF2 for the web.
+License: SIL Open Font License 1.1 (see OFL.txt). Free to use for any work, including commercial;
+the font files themselves may not be sold on their own, and OFL.txt must travel with them.
+Changes from Bebas Neue: outlines cut as above, hinting removed, renamed.
