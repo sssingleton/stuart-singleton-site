@@ -174,6 +174,10 @@
   .seg button{background:none;border:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:10px 4px;cursor:pointer;color:var(--ink)}
   .seg button+button{border-left:1px solid var(--ink)}
   .seg button.on{background:var(--ink);color:var(--paper)}
+  .nightlab{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin:12px 0 6px}
+  .seg.night button{border-top:1px solid var(--ink)}
+  .seg.night button:nth-child(-n+3){border-top:0}
+  .seg.night button:nth-child(3n+1){border-left:0}
   .slider{display:grid;gap:5px}
   .slider .ends{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
   .slider .ends b{color:var(--ink);font-weight:400}
@@ -340,6 +344,8 @@
         <div class="step"><span class="n">03</span><span class="t">Light on the subject</span></div>
         <fieldset>
           <div class="seg" id="seg"><button type="button" data-l="sun" class="on">Sun</button><button type="button" data-l="shade">Shade</button><button type="button" data-l="overcast">Overcast</button></div>
+          <div class="nightlab">After dark · Sunbalance Night</div>
+          <div class="seg night" id="seg2"><button type="button" data-l="moon">Moon</button><button type="button" data-l="candle">Candle</button><button type="button" data-l="tungsten">Tungsten</button><button type="button" data-l="warm_led">Warm LED</button><button type="button" data-l="cool_led">Cool LED</button><button type="button" data-l="fluorescent">Fluoro</button><button type="button" data-l="sodium">Sodium</button><button type="button" data-l="led_street">LED street</button><button type="button" data-l="mixed">Sky + lamps</button></div>
           <div class="slider">
             <div class="ends"><span>Clean air</span><b id="hazeVal">haze 30</b><span>Heavy haze</span></div>
             <input type="range" id="in-haze" min="0" max="100" value="30" aria-label="Haze">

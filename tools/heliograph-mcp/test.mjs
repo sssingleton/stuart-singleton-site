@@ -5,7 +5,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
 let [s, r] = await call({jsonrpc:'2.0', id:1, method:'initialize', params:{protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{name:'t',version:'1'}}});
 ok(s===200 && r.result.protocolVersion==='2025-06-18' && r.result.serverInfo.name==='sunbalance', 'initialize');
 [s] = await call({jsonrpc:'2.0', method:'notifications/initialized'}); ok(s===202, 'notification → 202');
-[s, r] = await call({jsonrpc:'2.0', id:2, method:'tools/list'}); ok(r.result.tools.map(t=>t.name).join()==='sun_white_balance,sun_pack', 'tools/list: '+r.result.tools.map(t=>t.name));
+[s, r] = await call({jsonrpc:'2.0', id:2, method:'tools/list'}); ok(r.result.tools.map(t=>t.name).join()==='sun_white_balance,sun_pack,night_white_balance,night_pack', 'tools/list: '+r.result.tools.map(t=>t.name));
 const all = JSON.stringify(r);
 ok(!/triad|upsell|license|price|\$/i.test(all), 'no Triad / paid / price wording in tools');
 // Golden hour Nashville, offset given, altitude given (no network)
@@ -28,7 +28,7 @@ for (const [light, time, want] of [['shade','2026-06-01T12:00','09'],['overcast'
 }
 // night
 [s, r] = await call({jsonrpc:'2.0', id:6, method:'tools/call', params:{name:'sun_white_balance', arguments:{time:'2026-11-24T22:00', latitude:36.16, longitude:-86.78, altitude_m:150}}});
-ok(r.result.structuredContent.phase==='night', 'night handled');
+ok(r.result.structuredContent.phase==='night' && r.result.structuredContent.next==='night_white_balance', 'night → points to night_white_balance');
 // bad input
 [s, r] = await call({jsonrpc:'2.0', id:7, method:'tools/call', params:{name:'sun_white_balance', arguments:{time:'yesterday', latitude:36, longitude:-86}}});
 ok(r.result.isError && /ISO 8601/.test(r.result.content[0].text), 'bad time → isError');
@@ -41,10 +41,30 @@ ok(r.result.structuredContent.count===11 && r.result.content.length===1, 'sun_pa
 ok(r.result.structuredContent.presets[0].name==='Golden Hour' && r.result.content[1].resource.text.includes('crs:Temperature="3950"'), 'sun_pack preset 5 → Golden Hour xmp verbatim');
 [s, r] = await call({jsonrpc:'2.0', id:11, method:'tools/call', params:{name:'sun_pack', arguments:{preset:'open shade'}}}); ok(r.result.structuredContent.presets[0].id==='09', 'by name');
 [s, r] = await call({jsonrpc:'2.0', id:12, method:'tools/call', params:{name:'sun_pack', arguments:{include_xmp:true}}}); ok(r.result.content.length===12, 'all 11 xmp'); console.log('  all-pack response bytes:', JSON.stringify(r).length);
+
+// ---- Sunbalance Night ----
+const nwb = async args => (await call({jsonrpc:'2.0', id:20, method:'tools/call', params:{name:'night_white_balance', arguments:args}}))[1].result;
+let n = await nwb({source:'tungsten', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===3650 && n.structuredContent.nearest_night_preset.id==='02', 'tungsten → 3650, preset 02');
+n = await nwb({source:'fluorescent'}); ok(n.structuredContent.lightroom.tint===18 && /Sunbalance Night/.test(n.structuredContent.xmp) && /crs:Tint="\+18"/.test(n.structuredContent.xmp), 'fluorescent tint +18, xmp group Sunbalance Night');
+n = await nwb({source:'candle', neutral:1, include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2000, 'candle fully neutral clamps to 2000');
+n = await nwb({source:'sodium', include_xmp:false}); ok(/one colour/.test(n.content[0].text), 'sodium warns it cannot go neutral');
+n = await nwb({source:'mixed', include_xmp:false}); ok(n.structuredContent.mix.sky_k===9000 && n.structuredContent.light_k===4329, 'mixed default = 9000K sky + tungsten');
+n = await nwb({source:'mixed', lamp:'warm_led', time:'2026-11-24T16:50', latitude:36.16, longitude:-86.78, altitude_m:150, include_xmp:false}); ok(n.structuredContent.mix.sky_k>7000 && n.structuredContent.lightroom.tint===3, `mixed at blue hour w/ warm LED → sky ${n.structuredContent.mix.sky_k}K`);
+// full moon 24 Dec 2026, Nashville midnight: moon high
+n = await nwb({source:'moon', time:'2026-12-24T23:30', latitude:36.16, longitude:-86.78, altitude_m:150, include_xmp:false});
+console.log(n.content[0].text);
+ok(n.structuredContent.moon.illumination>0.95 && n.structuredContent.light_k>4000 && n.structuredContent.light_k<4700, `full moon high → ${n.structuredContent.light_k}K`);
+// new moon 8 Dec → no moonlight
+n = await nwb({source:'moon', time:'2026-12-08T23:00', latitude:36.16, longitude:-86.78, altitude_m:150}); ok(n.structuredContent.kelvin===null && /No moonlight/.test(n.content[0].text), 'new moon → no moonlight');
+n = await nwb({source:'moon'}); ok(n.isError && /time and a place/.test(n.content[0].text), 'moon without time → isError');
+n = await nwb({source:'neon'}); ok(n.isError, 'bad source → isError');
+[s, r] = await call({jsonrpc:'2.0', id:21, method:'tools/call', params:{name:'night_pack', arguments:{}}}); ok(r.result.structuredContent.count===10 && r.result.content.length===1, 'night_pack list (10)');
+[s, r] = await call({jsonrpc:'2.0', id:22, method:'tools/call', params:{name:'night_pack', arguments:{preset:'moonlit'}}}); ok(r.result.structuredContent.presets[0].id==='09' && r.result.content[1].resource.text.includes('crs:Temperature="3400"'), 'night_pack by name → Moonlit Blue xmp');
+[s, r] = await call({jsonrpc:'2.0', id:23, method:'tools/call', params:{name:'night_pack', arguments:{include_xmp:true}}}); ok(r.result.content.length===11, 'all 10 night xmp');
 // protocol edges
 [s, r] = await call({jsonrpc:'2.0', id:13, method:'nope'}); ok(r.error.code===-32601, 'unknown method');
 [s, r] = await call([{jsonrpc:'2.0', id:14, method:'ping'},{jsonrpc:'2.0', method:'notifications/initialized'}]); ok(Array.isArray(r) && r.length===1, 'batch');
 let g = await handler(new Request('https://x/mcp/sunbalance',{headers:{accept:'text/event-stream'}})); ok(g.status===405, 'GET SSE → 405');
-g = await handler(new Request('https://x/mcp/sunbalance')); ok(g.status===200 && (await g.json()).tools.length===2, 'GET info');
+g = await handler(new Request('https://x/mcp/sunbalance')); ok(g.status===200 && (await g.json()).tools.length===4, 'GET info');
 const rr = await handler(new Request('https://x/mcp/sunbalance', {method:'POST', body:'{bad'})); ok(rr.status===400, 'parse error 400');
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');

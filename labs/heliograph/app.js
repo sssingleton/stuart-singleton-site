@@ -82,12 +82,30 @@
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 
   /* ---------- model ---------- */
+  /* Sunbalance Night: moon, lamps, or blue-hour sky + lamps */
+  const DAYLIGHT = ['sun', 'shade', 'overcast'];
+  function afterDark(t, p) {
+    const phase = S.sceneKelvin(p.elevation, st.alt, st.haze, 'sun').phase;
+    if (st.light === 'moon') {
+      const m = S.moonPosition(t, st.lat, st.lon), pct = Math.round(m.illumination * 100);
+      const up = m.elevation > 0 && m.illumination >= 0.15;
+      return { phase, night: true, kelvin: up ? S.moonlightK(m.elevation, st.alt, st.haze) : null,
+        label: up ? `moon ${m.elevation.toFixed(0)}° up · ${S.moonPhaseName(m.phase)} ${pct}%`
+          : (m.elevation <= 0 ? `moon below the horizon · ${S.moonPhaseName(m.phase)}` : `${S.moonPhaseName(m.phase)} · only ${pct}% lit, too faint`) };
+    }
+    if (st.light === 'mixed') {
+      const day = S.sceneKelvin(p.elevation, st.alt, st.haze, 'sun').kelvin, sky = day || 6500;
+      return { phase, night: true, kelvin: S.mixK(sky, S.LAMPS.tungsten.k), label: `${day ? 'sky ' + Math.round(sky) + 'K' : 'night sky'} + tungsten` };
+    }
+    const L = S.LAMPS[st.light];
+    return { phase, night: true, kelvin: L.k, label: L.name.toLowerCase() };
+  }
   function compute() {
     const t = instant();
     if (!t || !isFinite(st.lat)) return null;
     const p = S.sunPosition(t, st.lat, st.lon);
-    const sc = S.sceneKelvin(p.elevation, st.alt, st.haze, st.light);
-    const wb = sc.kelvin ? Math.round((5500 + st.corr * (sc.kelvin - 5500)) / 50) * 50 : null;
+    const sc = DAYLIGHT.includes(st.light) ? S.sceneKelvin(p.elevation, st.alt, st.haze, st.light) : afterDark(t, p);
+    const wb = sc.kelvin ? Math.max(2000, Math.round((5500 + st.corr * (sc.kelvin - 5500)) / 50) * 50) : null;
     return { t, p, sc, wb, am: p.elevation > -0.5 ? S.airMass(p.elevation) * Math.exp(-st.alt / 8434) : null };
   }
 
@@ -201,7 +219,7 @@
     const svg = $('day'); svg.innerHTML = '';
     if (!res) return;
     const mid = midnight();
-    const pts = dayTrack(mid, 5).map(q => ({ ...q, k: S.sceneKelvin(q.e, st.alt, st.haze, st.light).kelvin }));
+    const pts = dayTrack(mid, 5).map(q => ({ ...q, k: S.sceneKelvin(q.e, st.alt, st.haze, DAYLIGHT.includes(st.light) ? st.light : 'sun').kelvin }));
     const lit = pts.filter(q => q.k);
     if (!lit.length) { $('dayLabel').textContent = 'polar night: no daylight on this date'; return; }
     const m0 = lit[0].m, m1 = lit[lit.length - 1].m;
@@ -241,7 +259,7 @@
   }
 
   /* ---------- render ---------- */
-  const PHASE = { night: 'night · no sun to balance', blue: 'blue hour', golden: 'golden hour', low: 'low sun', day: 'daylight' };
+  const PHASE = { night: 'night · pick an after-dark light below', blue: 'blue hour', golden: 'golden hour', low: 'low sun', day: 'daylight' };
   function render(anim) {
     const res = compute();
     drawDial(res, anim); drawDay(res);
@@ -259,7 +277,7 @@
     $('c-phase').textContent = PHASE[sc.phase].split(' · ')[0];
     $('r-temp').textContent = wb ? wb : '—';
     $('r-tint').textContent = 'TINT ' + (st.tint >= 0 ? '+' : '') + st.tint;
-    $('phase').textContent = (st.source === 'demo' ? 'right now in Nashville · ' : '') + PHASE[sc.phase] +
+    $('phase').textContent = (st.source === 'demo' ? 'right now in Nashville · ' : '') + (sc.night ? 'after dark · ' + sc.label : PHASE[sc.phase]) +
       (sc.kelvin ? ` · light ${Math.round(sc.kelvin)}K` : '');
     $('dl').disabled = !wb; $('copy').disabled = !wb;
     schedulePreview(wb);
@@ -618,10 +636,18 @@
   function llFromField() { const ll = parseLL($('in-ll').value); if (ll) setPlace(ll[0], ll[1], null); else if (/goo\.gl|maps\.app/i.test($('in-ll').value)) status('<span class="warn">short Google links can\'t be read here</span>: open it and copy the numbers'); }
   $('in-ll').addEventListener('change', llFromField);
   $('in-ll').addEventListener('paste', () => setTimeout(llFromField, 0));
-  $('seg').addEventListener('click', e => {
+  const pickLight = e => {
     const b = e.target.closest('button'); if (!b) return;
-    st.light = b.dataset.l; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); render();
-  });
+    st.light = b.dataset.l;
+    [...$('seg').children, ...$('seg2').children].forEach(x => x.classList.toggle('on', x === b));
+    { /* lamps carry their own green correction; daylight goes back to 0 */
+      st.tint = S.LAMPS[st.light] ? S.LAMPS[st.light].tint : 0;
+      $('in-tint').value = st.tint; $('tintVal').textContent = 'tint ' + (st.tint >= 0 ? '+' : '') + st.tint;
+    }
+    render();
+  };
+  $('seg').addEventListener('click', pickLight);
+  $('seg2').addEventListener('click', pickLight);
   $('in-haze').addEventListener('input', e => { st.haze = e.target.value / 100; $('hazeVal').textContent = 'haze ' + e.target.value; render(); });
   $('in-corr').addEventListener('input', e => { st.corr = e.target.value / 100; $('corrVal').textContent = e.target.value + '% to neutral'; render(); });
   $('in-tint').addEventListener('input', e => { st.tint = +e.target.value; $('tintVal').textContent = 'tint ' + (st.tint >= 0 ? '+' : '') + st.tint; render(); });
@@ -647,8 +673,9 @@
   function uuid() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); }
   function presetXMP(wb, tint, res) {
     const ts = (tint >= 0 ? '+' : '') + tint;
-    const name = `Sunbalance ${wb}K ${ts}`;
-    const desc = `Sun ${res.p.elevation.toFixed(1)}° at ${fmtLat(st.lat)}, ${fmtLon(st.lon)}, ${Math.round(st.alt)} m. Light ≈ ${Math.round(res.sc.kelvin)}K (${st.light}), ${Math.round(st.corr * 100)}% toward neutral. stuartsingleton.com/sunbalance`;
+    const night = !!res.sc.night, group = night ? 'Sunbalance Night' : 'Sunbalance';
+    const name = `${group} ${wb}K ${ts}`;
+    const desc = night ? `${res.sc.label}. Light ≈ ${Math.round(res.sc.kelvin)}K, ${Math.round(st.corr * 100)}% toward neutral. stuartsingleton.com/sunbalance` : `Sun ${res.p.elevation.toFixed(1)}° at ${fmtLat(st.lat)}, ${fmtLon(st.lon)}, ${Math.round(st.alt)} m. Light ≈ ${Math.round(res.sc.kelvin)}K (${st.light}), ${Math.round(st.corr * 100)}% toward neutral. stuartsingleton.com/sunbalance`;
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const alt = v => `\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${v}</rdf:li>\n    </rdf:Alt>\n   `;
     return `<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
@@ -667,7 +694,7 @@
    <crs:Name>${alt(esc(name))}</crs:Name>
    <crs:ShortName>${alt('')}</crs:ShortName>
    <crs:SortName>${alt('')}</crs:SortName>
-   <crs:Group>${alt('Sunbalance')}</crs:Group>
+   <crs:Group>${alt(group)}</crs:Group>
    <crs:Description>${alt(esc(desc))}</crs:Description>
   </rdf:Description>
  </rdf:RDF>
@@ -678,7 +705,7 @@
     const res = compute(); if (!res || !res.wb) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([presetXMP(res.wb, st.tint, res)], { type: 'application/rdf+xml' }));
-    a.download = `Sunbalance-${res.wb}K${st.tint >= 0 ? '+' : ''}${st.tint}.xmp`;
+    a.download = `${res.sc.night ? 'Sunbalance-Night' : 'Sunbalance'}-${res.wb}K${st.tint >= 0 ? '+' : ''}${st.tint}.xmp`;
     document.body.appendChild(a); a.click(); a.remove();
     try { window.__ssSend && window.__ssSend('heliograph_preset_download', null, { k: res.wb }); } catch (e) {}
   });
