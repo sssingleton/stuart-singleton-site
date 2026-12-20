@@ -36,9 +36,9 @@ const PRINT_SIZES = [
   { sku: 'GLOBAL-FAP-8X12',        label: '8x12"',        price: 3100,  framed: false, shortIn: 8,  longIn: 12, ratio: 1.5 },
   { sku: 'GLOBAL-FAP-16X24',       label: '16x24"',       price: 6400,  framed: false, shortIn: 16, longIn: 24, ratio: 1.5 },
   { sku: 'GLOBAL-FAP-24X36',       label: '24x36"',       price: 9700, framed: false, shortIn: 24, longIn: 36, ratio: 1.5 },
-  { sku: 'GLOBAL-CFPM-MOTH-8X12',  label: '8x12" Framed', price: 9000, framed: true,  shortIn: 8,  longIn: 12, ratio: 1.5 },
-  { sku: 'GLOBAL-CFPM-MOTH-16X24', label: '16x24" Framed',price: 21400, framed: true,  shortIn: 16, longIn: 24, ratio: 1.5 },
-  { sku: 'GLOBAL-FAP-6X8',         label: '6x8"',         price: 1700,  framed: false, shortIn: 6,  longIn: 8,  ratio: 4/3 },
+  { sku: 'GLOBAL-CFPM-MOTH-8X12',  label: '8x12" Framed', price: 11000, framed: true,  shortIn: 8,  longIn: 12, ratio: 1.5 },
+  { sku: 'GLOBAL-CFPM-MOTH-16X24', label: '16x24" Framed',price: 27500, framed: true,  shortIn: 16, longIn: 24, ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-6X8',         label: '6x8"',         price: 2000,  framed: false, shortIn: 6,  longIn: 8,  ratio: 4/3 },
   { sku: 'GLOBAL-FAP-9X12',        label: '9x12"',        price: 3100,  framed: false, shortIn: 9,  longIn: 12, ratio: 4/3 },
   { sku: 'GLOBAL-FAP-12X16',       label: '12x16"',       price: 4400,  framed: false, shortIn: 12, longIn: 16, ratio: 4/3 },
   // Canvas (2026-11-02): 150 DPI floor, same as print_products.min_dpi and the checkout gate.
