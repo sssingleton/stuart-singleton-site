@@ -11,7 +11,7 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-12-20T20:57:13.223Z",
+  "generatedAt": "2026-12-20T21:43:38.272Z",
   "count": 576,
   "products": [
     {
@@ -1069,8 +1069,8 @@
     },
     {
       "id": 1893,
-      "title": "Colored Light Trails in Winter Motion Blur, Nashville No. 3",
-      "description": "Glowing white, red, and colored light trails against a dark background No. 3 No. 2",
+      "title": "Colored Light Trails in Winter Motion Blur, Nashville No. 4",
+      "description": "Glowing white, red, and colored light trails against a dark background No. 4 No. 2",
       "url": "https://stuartsingleton.com/p?id=1893",
       "printPage": "https://stuartsingleton.com/print/long-exposure-tennessee-abstract-1893",
       "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1797799123996_xbx0.jpg?width=1200&quality=80&resize=contain",
@@ -1607,7 +1607,7 @@
     {
       "id": 1890,
       "title": "Colored Light Trails in Winter Motion Blur at Night, Nashville No. 2",
-      "description": "Glowing white, red, and colored light trails against a dark background No. 2 No. 3",
+      "description": "Glowing white, red, and colored light trails against a dark background No. 2 No. 2",
       "url": "https://stuartsingleton.com/p?id=1890",
       "printPage": "https://stuartsingleton.com/print/long-exposure-tennessee-abstract-1890",
       "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1797799121616_htf8.jpg?width=1200&quality=80&resize=contain",
@@ -1936,8 +1936,8 @@
     },
     {
       "id": 1888,
-      "title": "Colored Light Trails in Winter Motion Blur, Nashville No. 2",
-      "description": "Glowing white, red, and colored light trails against a dark background No. 2 No. 2",
+      "title": "Colored Light Trails in Winter Motion Blur, Nashville No. 3",
+      "description": "Glowing white, red, and colored light trails against a dark background No. 3 No. 2",
       "url": "https://stuartsingleton.com/p?id=1888",
       "printPage": "https://stuartsingleton.com/print/long-exposure-tennessee-abstract-1888",
       "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1797799119125_7rxt.jpg?width=1200&quality=80&resize=contain",
@@ -3010,8 +3010,8 @@
     },
     {
       "id": 1882,
-      "title": "Long Exposure / Tennessee / Abstract",
-      "description": "photograph of long exposure, tennessee, abstract, holidays, winter in Nashville, by Stuart Singleton",
+      "title": "Colored Light Trails in Winter Motion Blur, Nashville No. 2",
+      "description": "Glowing white, yellow and red light trails against a dark background No. 2",
       "url": "https://stuartsingleton.com/p?id=1882",
       "printPage": "https://stuartsingleton.com/print/long-exposure-tennessee-abstract-1882",
       "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1797799108774_xwf8.jpg?width=1200&quality=80&resize=contain",
