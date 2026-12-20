@@ -27,7 +27,7 @@ async function main() {
     url: `${SITE}/catalog.json`,
     shop: `${SITE}/shop`,
     currency: 'USD',
-    priceModel: 'Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $90 to $214. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).',
+    priceModel: 'Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).',
     generatedAt,
     count: items.length,
     products: items.map(it => ({

@@ -381,7 +381,7 @@ const FAQ = [
   ['How are the prints made?',
    'Every print is a giclee print on archival fine art paper, produced on demand by a professional print lab and shipped to 37 countries across North America, the UK, Europe, Asia and the Pacific. Framed options use a classic frame with the print mounted behind motheye glaze. Canvas prints are gallery-wrapped on a 1.5 inch stretcher bar with mirrored edges, on their own or in a float frame.'],
   ['How much do prints cost?',
-   'Unframed fine art prints run from $17 to $97 depending on size. Framed prints are $90 for 8x12 inches and $214 for 16x24 inches. Canvas prints run from $60 to $179, float framed canvas from $110 to $279, and posters from $21 to $30. All prices are in USD. Shipping is added at checkout at what the print lab charges to send it to your country, and you see it before you pay.'],
+   'Unframed fine art prints run from $17 to $97 depending on size. Framed prints are $110 for 8x12 inches and $275 for 16x24 inches. Canvas prints run from $60 to $179, float framed canvas from $110 to $279, and posters from $21 to $30. All prices are in USD. Shipping is added at checkout at what the print lab charges to send it to your country, and you see it before you pay.'],
   ['Why do some photos offer fewer sizes?',
    'A size is offered only when the photo has enough resolution to print sharply at a 200 DPI floor, and only at the photo’s native aspect ratio so the image is never cropped. Larger sizes appear as full-resolution files are added.'],
   ['How do I buy a print?',
