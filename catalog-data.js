@@ -235,10 +235,19 @@ async function fetchCatalog() {
     { headers }, 'photos');
   const photos = await photosRes.json();
 
-  const assetsRes = await supaFetch(
-    `${SUPA_URL}/rest/v1/photo_assets?select=photo_id,variant,width,height,is_print_default`,
-    { headers }, 'assets');
-  const assets = await assetsRes.json();
+  // photo_assets has more rows than one REST page returns (1000), so read every page.
+  // A photo whose rows fall off the first page has no size on record and would be listed
+  // in every size, including ones checkout refuses.
+  const assets = [];
+  for (let offset = 0; ; offset += 1000) {
+    const assetsRes = await supaFetch(
+      `${SUPA_URL}/rest/v1/photo_assets?select=photo_id,variant,width,height,is_print_default` +
+      `&order=photo_id.asc,variant.asc,width.asc&limit=1000&offset=${offset}`,
+      { headers }, 'assets');
+    const page = await assetsRes.json();
+    assets.push(...page);
+    if (page.length < 1000) break;
+  }
 
   // Resolve best dims per photo. Prefer print-master; else largest of anything.
   const masterByPhoto = {};
