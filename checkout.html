@@ -92,7 +92,7 @@ async function go(){
   sel.innerHTML='<option value="">Choose a country</option>'+COUNTRIES.map(function(c){return [c,cname(c)];})
     .sort(function(a,b){return a[1].localeCompare(b[1]);})
     .map(function(o){return '<option value="'+o[0]+'"'+(o[0]===geo?' selected':'')+'>'+o[1]+'</option>';}).join('');
-  document.getElementById('msg').textContent=ITEMS.length+' print'+(ITEMS.length===1?'':'s')+' ready.';
+  var NPRINTS=ITEMS.reduce(function(n,it){return n+(it.copies||1);},0); document.getElementById('msg').textContent=NPRINTS+' print'+(NPRINTS===1?'':'s')+' ready.';
   if(BAD.length) document.getElementById('sub').textContent='Not available any more: '+BAD.join(' · ');
   document.getElementById('pick').style.display='block';
   quote();
