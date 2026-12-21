@@ -235,10 +235,20 @@ async function fetchCatalog() {
     { headers }, 'photos');
   const photos = await photosRes.json();
 
-  const assetsRes = await supaFetch(
-    `${SUPA_URL}/rest/v1/photo_assets?select=photo_id,variant,width,height,is_print_default`,
-    { headers }, 'assets');
-  const assets = await assetsRes.json();
+  // photo_assets has far more rows than one REST response returns, so read it in id order,
+  // one page at a time, until a page comes back empty. A photo whose rows were cut off used
+  // to have no size on record and was listed in every size, including ones checkout refuses.
+  const assets = [];
+  for (let lastId = 0; ;) {
+    const assetsRes = await supaFetch(
+      `${SUPA_URL}/rest/v1/photo_assets?select=id,photo_id,variant,width,height,is_print_default` +
+      `&id=gt.${lastId}&order=id.asc&limit=1000`,
+      { headers }, 'assets');
+    const page = await assetsRes.json();
+    if (!Array.isArray(page) || page.length === 0) break;
+    assets.push(...page);
+    lastId = page[page.length - 1].id;
+  }
 
   // Resolve best dims per photo. Prefer print-master; else largest of anything.
   const masterByPhoto = {};
@@ -253,6 +263,10 @@ async function fetchCatalog() {
     const curAny = bestAnyByPhoto[a.photo_id];
     if (!curAny || longest > Math.max(curAny.width, curAny.height)) bestAnyByPhoto[a.photo_id] = a;
   }
+
+  const noDims = photos.filter(p => !masterByPhoto[p.id] && !bestAnyByPhoto[p.id]).map(p => p.id);
+  if (noDims.length) console.warn(`catalog: ${noDims.length} for-sale photos have no measured size: ${noDims.slice(0, 20).join(',')}`);
+  console.log(`catalog: read ${assets.length} photo_assets rows`);
 
   const items = photos.map(p => {
     const master = masterByPhoto[p.id] || null;
