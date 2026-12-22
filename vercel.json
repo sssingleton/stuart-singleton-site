@@ -27,6 +27,7 @@
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/contact", "destination": "/contact.html" },
     { "source": "/gear", "destination": "/gear.html" },
+    { "source": "/deals", "destination": "/deals.html" },
     { "source": "/guides", "destination": "/guides/index.html" },
     { "source": "/guides/:slug", "destination": "/guides/:slug.html" },
     { "source": "/sunbalance", "destination": "/labs/heliograph/index.html" },
