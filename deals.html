@@ -156,6 +156,9 @@ const DEALS = [
   { group:'Shopping', items:[
     { slug:'stickermule', title:'Sticker Mule', link:'https://www.stickermule.com/unlock?ref_id=9988755801', cta:'Get credit ↗', where:'Custom stickers, merch and printing. My link gives new customers a credit; Sticker Mule shows the amount on the page.' },
   ]},
+  { group:'Travel', items:[
+    { slug:'marriott', title:'Marriott Bonvoy', link:'mailto:hello@stuartsingleton.com?subject=Marriott%20Bonvoy%20invite&body=Please%20send%20me%20a%20Marriott%20Bonvoy%20invite%20at%20this%20email.', cta:'Request invite ✉', where:'Marriott invites go out by email, one at a time. Email me and I will send you one.' },
+  ]},
   { group:'Cards', items:[
     { slug:'amex-platinum', title:'Amex Platinum Card', link:'https://www.americanexpress.com/en-us/referral/platinum-card?ref=STUARsWTL3&XL=MIZNS', cta:'Apply ↗', where:'My referral link. Amex shows the welcome offer for referred applicants on the page.' },
     { slug:'amex-gold', title:'Amex Gold Card', link:'https://www.americanexpress.com/en-us/referral/gold-card?ref=STUARsAtUw&XL=MIZNS', cta:'Apply ↗', where:'My referral link. Amex shows the welcome offer for referred applicants on the page.' },
@@ -178,7 +181,7 @@ const DEALS = [
         + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
         + '<span><span class="t">' + it.title + '</span><div class="d">' + it.where + '</div></span>'
         + (it.link
-          ? '<span class="code-box"><a class="copy" href="' + it.link.replace(/&/g,'&amp;') + '" target="_blank" rel="noopener sponsored">' + (it.cta || 'Open ↗') + '</a></span></div>'
+          ? '<span class="code-box"><a class="copy" href="' + it.link.replace(/&/g,'&amp;') + '"' + (/^mailto:/.test(it.link) ? '' : ' target="_blank" rel="noopener sponsored"') + '>' + (it.cta || 'Open ↗') + '</a></span></div>'
           : '<span class="code-box"><span class="code">' + it.code + '</span><button class="copy" type="button" data-code="' + it.code + '">Copy code</button></span></div>');
     });
     html += '</section>';
