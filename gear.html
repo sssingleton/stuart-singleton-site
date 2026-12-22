@@ -104,6 +104,13 @@
   .cta-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
   .paid { font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:#555; }
   @media (max-width:600px) { .cta-wrap { align-items:flex-start; } }
+  .item.two .tl { text-decoration:none; color:inherit; }
+  .item.two .tl:hover .t { color:#fff; }
+  .item.two .cta { text-decoration:none; }
+  .item.two .cta:hover { border-color:#fff; color:#fff; }
+  .item.two:hover .cta { border-color:#2a2a2a; color:#777; }
+  .item.two .cta:hover { border-color:#fff !important; color:#fff !important; }
+  @media (max-width:600px) { .item.two .cta-wrap { flex-direction:row; flex-wrap:wrap; align-items:center; } }
 </style>
 </head>
 <body>
@@ -122,7 +129,7 @@
 
   <div id="gear"></div>
 
-  <p class="disclosure"><b>Disclosure:</b> Links marked <b>paid link</b> pay me a commission if you buy through them. The price you pay is the same. As an Amazon Associate I earn from qualifying purchases. Links with no label are plain links that pay me nothing.</p>
+  <p class="disclosure"><b>Disclosure:</b> Links marked <b>paid link</b> pay me a commission if you buy through them. The price you pay is the same. As an Amazon Associate I earn from qualifying purchases. I also earn from Adorama purchases made through my links. Links with no label are plain links that pay me nothing.</p>
 
   <footer>
     <a href="/">Home</a><a href="/photos">Photos</a><a href="/shop">Prints</a><a href="/guides">Guides</a><a href="/book">Book a shoot</a>
@@ -135,12 +142,16 @@
 // paid = true when the link pays a commission (shows "paid link" next to the button)
 // own  = true for Stuart's own pages (same tab, no sponsored rel)
 // slug = short id for analytics (gear_click meta.item)
+// Adorama (Partnerize). Paste the camref from Stuart's Partnerize tracking link here.
+// Buttons stay hidden while it is empty.
+const ADORAMA_CAMREF = '';
+const ADO = function(u){ return 'https://adorama.prf.hn/click/camref:' + ADORAMA_CAMREF + '/destination:' + encodeURIComponent(u); };
 const AMZ = function(q){ return 'https://www.amazon.com/s?k=' + encodeURIComponent(q) + '&tag=stuartsinglet-20'; };
 const GEAR = [
   { id:'camera', title:'Camera', groups:[
     { group:'Camera', items:[
-      { slug:'xt5-16-80', url:'https://amzn.to/46oFm4o', paid:true, title:'Fujifilm X-T5 + XF 16-80mm f/4', desc:'The body behind almost every photo on this site. Bundle comes with the 16-80 kit lens, a spare battery and a 128GB card.' },
-      { slug:'xf35-f14', url:'https://amzn.to/3TxeA6S', paid:true, title:'Fujifilm XF 35mm f/1.4 R', desc:'The lens that stays on the camera. Street, portraits, low light. Slow to focus, worth it.' },
+      { slug:'xt5-16-80', ado:'https://www.adorama.com/fujifilm-x-t5-mirrorless-camera-16-80-mm-f-4-0-lens-kit/p/ifjxt5bkek', url:'https://amzn.to/46oFm4o', paid:true, title:'Fujifilm X-T5 + XF 16-80mm f/4', desc:'The body behind almost every photo on this site. Bundle comes with the 16-80 kit lens, a spare battery and a 128GB card.' },
+      { slug:'xf35-f14', ado:'https://www.adorama.com/fujifilm-xf-35-mm-f-1-4-lens/p/ifj35xf', url:'https://amzn.to/3TxeA6S', paid:true, title:'Fujifilm XF 35mm f/1.4 R', desc:'The lens that stays on the camera. Street, portraits, low light. Slow to focus, worth it.' },
     ]},
     { group:'Filters', items:[
       { slug:'fractal-linear-72', url:'https://amzn.to/4hbmBpX', paid:true, title:'Fractal linear filter, 72mm', desc:'Repeats the subject in a line across the frame. Handheld in front of the lens, rotate for the effect.' },
@@ -158,10 +169,10 @@ const GEAR = [
   ]},
   { id:'audio', title:'Audio', groups:[
     { group:'Recording', items:[
-      { slug:'apollo-twin-x', url:AMZ('Universal Audio Apollo Twin X'), paid:true, title:'Universal Audio Apollo Twin X', desc:'The interface I write and track through. UAD plugins run while you record, with no delay.' },
-      { slug:'apollo-x8p', url:AMZ('Universal Audio Apollo x8p'), paid:true, title:'Universal Audio Apollo x8p', desc:'Eight preamps for tracking a full band. Overkill for one writer, perfect for a room full of people.' },
+      { slug:'apollo-twin-x', ado:'https://www.adorama.com/universal-audio-apollo-twin-x-duo-gen-2-studio-thunderbolt-3-interface/p/uaptxdg2stu', url:AMZ('Universal Audio Apollo Twin X'), paid:true, title:'Universal Audio Apollo Twin X', desc:'The interface I write and track through. UAD plugins run while you record, with no delay.' },
+      { slug:'apollo-x8p', ado:'https://www.adorama.com/universal-audio-apollo-x8p-gen-2-thunderbolt-3-audio-interface/p/uapx8pg2stu', url:AMZ('Universal Audio Apollo x8p'), paid:true, title:'Universal Audio Apollo x8p', desc:'Eight preamps for tracking a full band. Overkill for one writer, perfect for a room full of people.' },
       { slug:'sm7b', url:'https://www.amazon.com/dp/B0002E4Z8M?tag=stuartsinglet-20', paid:true, title:'Shure SM7B', desc:'The vocal mic for an untreated room. Rejects the room and flatters almost any voice. Needs a lot of gain.' },
-      { slug:'manley-ref-cardioid', url:AMZ('Manley Reference Cardioid tube microphone'), paid:true, title:'Manley Reference Cardioid', desc:'The tube mic for a finished, record-ready vocal. Hand built and expensive, and it wants a treated room.' },
+      { slug:'manley-ref-cardioid', ado:'https://www.adorama.com/manley-labs-reference-cardioid-tube-microphone-large-diaphragm/p/mlrefcard', url:AMZ('Manley Reference Cardioid tube microphone'), paid:true, title:'Manley Reference Cardioid', desc:'The tube mic for a finished, record-ready vocal. Hand built and expensive, and it wants a treated room.' },
     ]},
     { group:'Listening', items:[
       { slug:'ath-m50x', url:AMZ('Audio-Technica ATH-M50x'), paid:true, title:'Audio-Technica ATH-M50x', desc:'Closed-back headphones for tracking, so the click stays out of the mic.' },
@@ -210,9 +221,20 @@ const GEAR = [
         n++;
         var ext = !it.own, rel = it.paid ? 'noopener sponsored' : 'noopener';
         var cta = it.cta || (/amazon\.com|amzn\.to/.test(it.url) ? 'View on Amazon ↗' : 'Visit site ↗');
+        var desc = it.desc.replace(/<a [^>]*>(.*?)<\/a>/g,'$1');
+        if (it.ado && ADORAMA_CAMREF) {
+          var tgt = ' target="_blank" rel="noopener sponsored"';
+          html += '<div class="item two" data-slug="' + it.slug + '">'
+            + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
+            + '<a class="tl" href="' + it.url + '"' + tgt + ' data-store="amazon"><span class="t">' + it.title + '</span><div class="d">' + desc + '</div></a>'
+            + '<span class="cta-wrap"><a class="cta" href="' + it.url + '"' + tgt + ' data-store="amazon">' + cta + '</a>'
+            + '<a class="cta alt" href="' + ADO(it.ado) + '"' + tgt + ' data-store="adorama">Adorama ↗</a>'
+            + '<span class="paid">paid links</span></span></div>';
+          return;
+        }
         html += '<a class="item" href="' + it.url + '"' + (ext ? ' target="_blank" rel="' + rel + '"' : '') + ' data-slug="' + it.slug + '">'
           + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
-          + '<span><span class="t">' + it.title + '</span><div class="d">' + it.desc.replace(/<a [^>]*>(.*?)<\/a>/g,'$1') + '</div></span>'
+          + '<span><span class="t">' + it.title + '</span><div class="d">' + desc + '</div></span>'
           + '<span class="cta-wrap"><span class="cta">' + cta + '</span>' + (it.paid ? '<span class="paid">paid link</span>' : '') + '</span></a>';
       });
       html += '</section>';
@@ -220,9 +242,10 @@ const GEAR = [
   });
   root.innerHTML = html;
   root.addEventListener('click', function(e){
-    var a = e.target.closest('a.item'); if(!a) return;
-    try{ gtag('event','gear_click',{item:a.dataset.slug,list:'gear'}); }catch(x){}
-    try{ window.__ssSend && window.__ssSend('gear_click', null, {item:a.dataset.slug,list:'gear'}); }catch(x){}
+    var a = e.target.closest('a.item, .item.two a'); if(!a) return;
+    var row = a.closest('.item'), slug = row.dataset.slug, store = a.dataset.store || '';
+    try{ gtag('event','gear_click',{item:slug,list:'gear',store:store}); }catch(x){}
+    try{ window.__ssSend && window.__ssSend('gear_click', null, {item:slug,list:'gear',store:store}); }catch(x){}
   });
 })();
 </script>
