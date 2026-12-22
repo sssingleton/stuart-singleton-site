@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7P9FGW6PT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Y7P9FGW6PT');
+</script>
+<script>
+(function(){
+  try{ if(localStorage.getItem('ss_admin')==='1') return; }catch(e){}
+  var IDLE=1800000,sid;
+  try{var t=+localStorage.getItem('ss_sid_t')||0;sid=localStorage.getItem('ss_sid');
+    if(!sid||Date.now()-t>IDLE){var a=new Uint8Array(12);crypto.getRandomValues(a);sid=Array.from(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');localStorage.setItem('ss_sid',sid);}
+    localStorage.setItem('ss_sid_t',String(Date.now()));}catch(e){sid=sid||String(Date.now())+Math.random().toString(16).slice(2);}
+  var coarse=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches,w=Math.min(innerWidth,innerHeight);
+  var base={s:sid,p:location.pathname,d:coarse?(w<600?'mobile':'tablet'):'desktop',r:document.referrer?document.referrer.slice(0,200):null};
+  function send(e,id){var o=Object.assign({e:e},base);if(id)o.id=id;var b=JSON.stringify(o);
+    try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})))return;}catch(x){}
+    try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(function(){});}catch(x){}}
+  window.__ssSend=function(e,id,m){var o=Object.assign({e:e},base);if(id)o.id=id;if(m)o.m=m;var b=JSON.stringify(o);try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'})))return;}catch(x){}try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(function(){});}catch(x){}};
+  send('page_view');
+  // In-app browsers (Instagram/Facebook/Threads) have no Apple Pay / Google Pay — offer the real browser.
+  if(/Instagram|FBAN|FBAV|FB_IAB|Barcelona/i.test(navigator.userAgent||'')){
+    try{ if(sessionStorage.getItem('iab_bar_off')==='1') return; }catch(e){}
+    var and=/Android/i.test(navigator.userAgent||''),p=location.pathname+location.search;
+    var href=and?'intent://stuartsingleton.com'+p+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fstuartsingleton.com'+encodeURIComponent(p)+';end':'x-safari-https://stuartsingleton.com'+p;
+    document.addEventListener('DOMContentLoaded',function(){
+      var b=document.createElement('div');
+      b.setAttribute('style','position:fixed;left:0;right:0;bottom:0;z-index:945;display:flex;align-items:center;justify-content:center;gap:14px;padding:11px 14px calc(11px + env(safe-area-inset-bottom));background:#0d0d0d;color:#f2efe4;border-top:1px solid #2a2a2a;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase');
+      b.innerHTML='<span>Buying a print?</span><a style="color:#f2efe4;text-decoration:none;border-bottom:1px solid #555;white-space:nowrap" href="'+href+'">'+(and?'Open in Chrome for Google Pay →':'Open in Safari for Apple Pay →')+'</a><button type="button" style="background:none;border:none;color:#666;font-size:11px;padding:0 2px" aria-label="dismiss">✕</button>';
+      b.querySelector('a').addEventListener('click',function(){send('open_in_safari');});
+      b.querySelector('button').addEventListener('click',function(){b.remove();try{sessionStorage.setItem('iab_bar_off','1');}catch(e){}});
+      document.body.appendChild(b);
+    });
+  }
+})();
+</script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<title>Deals and Codes | Stuart Singleton</title>
+<meta name="description" content="Referral codes for the apps and services Stuart Singleton uses. Use a code and you both get a perk.">
+<link rel="canonical" href="https://stuartsingleton.com/deals">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Deals and Codes | Stuart Singleton">
+<meta property="og:description" content="Referral codes for the apps and services I use.">
+<meta property="og:image" content="https://stuartsingleton.com/og-photos.jpg">
+<meta property="og:url" content="https://stuartsingleton.com/deals">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="/type/sss-display/SSSDisplay-Cut.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/type/sss-display/sss-display.css">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --mono:'Share Tech Mono',monospace; --display:'SSS Display','Bebas Neue',sans-serif; --sans:'DM Sans',sans-serif; --pad:clamp(24px,6vw,64px); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#050505; color:#fff; min-height:100%; }
+  body { font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1040px; margin:0 auto; padding:calc(var(--pad) * .9) var(--pad) 80px; }
+  .nav { display:flex; justify-content:space-between; align-items:center; gap:16px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#666; margin-bottom:56px; }
+  .nav a { text-decoration:none; color:#888; transition:color .2s; }
+  .nav a:hover { color:#fff; }
+  .nav .links { display:flex; gap:22px; }
+  .eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:.22em; color:#666; text-transform:uppercase; margin-bottom:12px; }
+  .hero { font-family:var(--display); font-size:clamp(56px,10vw,112px); line-height:.86; letter-spacing:.02em; margin:0 0 10px; }
+  .sub { font-size:11px; font-weight:400; color:#777; letter-spacing:.14em; text-transform:uppercase; margin:0 0 14px; }
+  .lead { max-width:560px; font-size:14px; font-weight:300; line-height:1.65; color:#9a9a9a; margin:0 0 48px; }
+  .lead a { color:#ccc; text-decoration:none; border-bottom:1px solid #333; }
+  .group { margin-bottom:48px; }
+  .group-h { display:flex; align-items:baseline; gap:14px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#555; border-bottom:1px solid #161616; padding-bottom:10px; margin-bottom:6px; }
+  .group-h span:last-child { color:#333; }
+  .item { display:grid; grid-template-columns:28px 1fr auto; gap:0 18px; align-items:center; padding:20px 0; border-bottom:1px solid #111; text-decoration:none; color:inherit; }
+  .item:hover .t { color:#fff; }
+  .item:hover .cta { border-color:#fff; color:#fff; }
+  .num { font-family:var(--mono); font-size:10px; color:#3a3a3a; letter-spacing:.1em; }
+  .t { font-family:var(--display); font-size:clamp(22px,3vw,30px); letter-spacing:.03em; line-height:1; color:#d8d8d8; transition:color .2s; }
+  .d { font-size:12.5px; font-weight:300; color:#7c7c7c; line-height:1.55; margin-top:6px; max-width:560px; }
+  .cta { font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; padding:8px 14px; border:1px solid #2a2a2a; color:#777; white-space:nowrap; transition:all .2s; }
+  .disclosure { margin-top:40px; padding-top:18px; border-top:1px solid #161616; font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; line-height:1.8; color:#555; max-width:640px; }
+  .disclosure b { color:#777; font-weight:normal; }
+  footer { margin-top:56px; font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:#3a3a3a; display:flex; gap:22px; flex-wrap:wrap; }
+  footer a { text-decoration:none; color:#555; }
+  footer a:hover { color:#fff; }
+  @media (max-width:600px) {
+    .nav { margin-bottom:40px; }
+    .item { grid-template-columns:1fr; gap:10px 0; padding:18px 0; }
+    .num { display:none; }
+    .cta { justify-self:start; padding:9px 14px; min-height:34px; display:inline-flex; align-items:center; }
+    .t { font-size:26px; }
+  }
+  /* iOS applies :hover on touch; keep touch surfaces static. */
+  @media (hover:none) { .item:hover .t { color:#d8d8d8; } .item:hover .cta { border-color:#2a2a2a; color:#777; } }
+  .jump { display:flex; flex-wrap:wrap; gap:10px 20px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; margin:-24px 0 44px; }
+  .jump a { color:#777; text-decoration:none; border-bottom:1px solid #222; padding-bottom:3px; }
+  .jump a:hover { color:#fff; }
+  .section-h { font-family:var(--display); font-size:clamp(34px,5vw,52px); letter-spacing:.03em; line-height:1; color:#eee; margin:64px 0 22px; scroll-margin-top:24px; }
+  .cta-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .paid { font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:#555; }
+  @media (max-width:600px) { .cta-wrap { align-items:flex-start; } }
+  .item.two .tl { text-decoration:none; color:inherit; }
+  .item.two .tl:hover .t { color:#fff; }
+  .item.two .cta { text-decoration:none; }
+  .item.two .cta:hover { border-color:#fff; color:#fff; }
+  .item.two:hover .cta { border-color:#2a2a2a; color:#777; }
+  .item.two .cta:hover { border-color:#fff !important; color:#fff !important; }
+  @media (max-width:600px) { .item.two .cta-wrap { flex-direction:row; flex-wrap:wrap; align-items:center; } }
+  .code-row { display:grid; grid-template-columns:28px 1fr auto; gap:0 18px; align-items:center; padding:20px 0; border-bottom:1px solid #111; }
+  .code-box { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .code { font-family:var(--mono); font-size:13px; letter-spacing:.14em; color:#ddd; border:1px dashed #333; padding:8px 12px; user-select:all; }
+  .copy { font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; padding:8px 14px; border:1px solid #2a2a2a; color:#777; background:none; cursor:pointer; transition:all .2s; }
+  .copy:hover { border-color:#fff; color:#fff; }
+  .copy.done { border-color:#4a4; color:#8c8; }
+  @media (max-width:600px) { .code-row { grid-template-columns:1fr; gap:10px 0; } .code-row .num { display:none; } .code-box { align-items:flex-start; flex-direction:row; flex-wrap:wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="/">Stuart Singleton</a>
+    <div class="links"><a href="/gear">Gear</a><a href="/shop">Prints</a><a href="/guides">Guides</a></div>
+  </nav>
+
+  <div class="eyebrow">Codes I use</div>
+  <h1 class="hero">DEALS</h1>
+  <p class="sub">Referral codes for the apps and services I use</p>
+  <p class="lead">Enter one of these when you sign up and the app gives you a new member perk. The app shows exactly what you get. For the gear I use, see the <a href="/gear">gear page</a>.</p>
+
+  <div id="deals"></div>
+
+  <p class="disclosure"><b>Disclosure:</b> These are my personal referral codes. When you use one, the company may give me a credit or reward too. Using a code costs you nothing.</p>
+
+  <footer>
+    <a href="/">Home</a><a href="/gear">Gear</a><a href="/photos">Photos</a><a href="/shop">Prints</a><a href="/guides">Guides</a>
+  </footer>
+</div>
+
+<script>
+// /deals: Stuart's referral codes. One object per code; groups render in order.
+// code = the referral code (shown with a Copy button). Leave code empty to hide a row.
+// where = where to enter it, in plain words. slug = short id for analytics.
+const DEALS = [
+  { group:'Rides', items:[
+    { slug:'lyft', title:'Lyft', code:'STUART62386', where:'Enter it in the Lyft app under Promos when you sign up.' },
+    { slug:'uber', title:'Uber', code:'wc8wchxeay1p', where:'Enter it in the Uber app under Promotions when you sign up.' },
+  ]},
+  { group:'Cards', items:[
+    { slug:'amex', title:'American Express', code:'', where:'' },
+  ]},
+];
+
+(function(){
+  var root = document.getElementById('deals'), n = 0, html = '';
+  DEALS.forEach(function(g){
+    var items = g.items.filter(function(it){ return it.code; });
+    if (!items.length) return;
+    html += '<section class="group"><div class="group-h"><span>' + g.group + '</span><span>' + items.length + '</span></div>';
+    items.forEach(function(it){
+      n++;
+      html += '<div class="code-row" data-slug="' + it.slug + '">'
+        + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
+        + '<span><span class="t">' + it.title + '</span><div class="d">' + it.where + '</div></span>'
+        + '<span class="code-box"><span class="code">' + it.code + '</span><button class="copy" type="button" data-code="' + it.code + '">Copy code</button></span></div>';
+    });
+    html += '</section>';
+  });
+  root.innerHTML = html;
+  root.addEventListener('click', function(e){
+    var b = e.target.closest('button.copy'); if(!b) return;
+    var slug = b.closest('.code-row').dataset.slug, code = b.dataset.code;
+    var done = function(){ b.textContent = 'Copied'; b.classList.add('done'); setTimeout(function(){ b.textContent = 'Copy code'; b.classList.remove('done'); }, 1800); };
+    try { navigator.clipboard.writeText(code).then(done, done); } catch(x){ done(); }
+    try{ gtag('event','deal_copy',{item:slug,list:'deals'}); }catch(x){}
+    try{ window.__ssSend && window.__ssSend('deal_copy', null, {item:slug,list:'deals'}); }catch(x){}
+  });
+})();
+</script>
+</body>
+</html>
