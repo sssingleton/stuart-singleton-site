@@ -1,5 +1,7 @@
 {
   "redirects": [
+    { "source": "/camera-gear", "destination": "/gear#camera", "permanent": false },
+    { "source": "/camera-gear.html", "destination": "/gear#camera", "permanent": false },
     { "source": "/S137devhub", "destination": "/S137devhub/", "permanent": false },
     { "source": "/guides/home-server-tailscale", "destination": "/guides/access-your-files-anywhere", "permanent": true },
     { "source": "/guides/home-server-tailscale-playbook.txt", "destination": "/guides/access-your-files-anywhere-playbook.txt", "permanent": true },
@@ -24,7 +26,6 @@
     { "source": "/agent", "destination": "/agents.html" },
     { "source": "/terms", "destination": "/terms.html" },
     { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/camera-gear", "destination": "/camera-gear.html" },
     { "source": "/gear", "destination": "/gear.html" },
     { "source": "/guides", "destination": "/guides/index.html" },
     { "source": "/guides/:slug", "destination": "/guides/:slug.html" },

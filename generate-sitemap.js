@@ -32,7 +32,7 @@ const topRoutes = [
   { loc: `${SITE}/photos`, priority: '0.8', changefreq: 'weekly'  },
   { loc: `${SITE}/book`,   priority: '0.9', changefreq: 'monthly' },
   { loc: `${SITE}/prints`, priority: '0.9', changefreq: 'weekly'  },
-  { loc: `${SITE}/camera-gear`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${SITE}/gear`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/agents`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/guides`, priority: '0.7', changefreq: 'weekly' },
   { loc: `${SITE}/guides/build-your-photo-site`, priority: '0.6', changefreq: 'monthly' },

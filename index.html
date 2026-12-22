@@ -2265,8 +2265,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Presets is a fourth "mode" that lives on its own app (stuarts-presets.*, same paper
              look, own checkout — Decision 286). A link styled as the toggle, not a JS mode. -->
         <a class="pm-btn pm-btn-link" id="pm-presets" href="/shop/profiles" onclick="event.preventDefault();try{ssTrack('presets_click',{m:{from:photoMode}})}catch(e){}setShopTab('profiles')" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Presets</a>
-        <!-- Camera gear = Amazon affiliate list, static page at /camera-gear (audio-gear later). -->
-        <a class="pm-btn pm-btn-link" id="pm-gear" href="/camera-gear" onclick="try{ssTrack('gear_click',{m:{from:photoMode,list:'nav'}})}catch(e){}" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Gear</a>
+        <!-- Gear = the /gear hub (camera, audio, 3D, software, power). /camera-gear redirects to /gear#camera. -->
+        <a class="pm-btn pm-btn-link" id="pm-gear" href="/gear" onclick="try{ssTrack('gear_click',{m:{from:photoMode,list:'nav'}})}catch(e){}" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Gear</a>
       </div>
 
       <!-- CAMERA SUB-SECTIONS (gallery only) -->
@@ -6849,7 +6849,7 @@ var _affGear = null, _affPitch = '';
 async function affGearCatalog() {
   if (_affGear) return _affGear;
   var out = {};
-  await Promise.all([['camera', '/camera-gear'], ['audio', '/audio-gear']].map(function (pg) {
+  await Promise.all([['camera', '/camera-gear'], ['gear', '/gear'], ['audio', '/audio-gear']].map(function (pg) {
     return fetch(pg[1], { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
       if (t.indexOf('const GEAR') < 0) return;
       var re = /slug:'([^']+)'[^}]*?title:'((?:\\'|[^'])*)'/g, m;
@@ -6929,7 +6929,7 @@ async function loadAffiliate(days) {
     // sponsor pitch text (all time + this window)
     var since = all.since ? new Date(all.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
     var top = prods.filter(function (r) { return r.clicks; }).slice(0, 3).map(function (r) { return r.title + ' (' + r.clicks + ')'; });
-    _affPitch = 'stuartsingleton.com/camera-gear, the gear behind my photos\n' +
+    _affPitch = 'stuartsingleton.com/gear, the gear behind my photos\n' +
       'Since ' + since + ': ' + anFmt(all.visitors) + ' visitors from ' + anFmt(all.countries) + ' countries, ' +
       anFmt(all.clickers) + ' clicked through to a product (' + affPct(+all.clickers, +all.visitors) + ' click-through), ' + anFmt(all.clicks) + ' product clicks total.\n' +
       'Last ' + days + ' days: ' + anFmt(t.visitors) + ' visitors, ' + anFmt(t.clicks) + ' product clicks, ' + affPct(+t.clickers, +t.visitors) + ' click-through.' +
