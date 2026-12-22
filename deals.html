@@ -223,7 +223,7 @@ const DEALS = [
       try{ gtag('event','deal_click',{item:sl,list:'deals'}); }catch(x){}
       try{ window.__ssSend && window.__ssSend('deal_click', null, {item:sl,list:'deals'}); }catch(x){}
       return; }
-    var b = e.target.closest('button.copy'); if(!b) return;
+    var b = e.target.closest('button.copy[data-code]'); if(!b) return;
     var slug = b.closest('.code-row').dataset.slug, code = b.dataset.code;
     var done = function(){ b.textContent = 'Copied'; b.classList.add('done'); setTimeout(function(){ b.textContent = 'Copy code'; b.classList.remove('done'); }, 1800); };
     try { navigator.clipboard.writeText(code).then(done, done); } catch(x){ done(); }
