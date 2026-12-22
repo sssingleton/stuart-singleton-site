@@ -114,7 +114,7 @@
   .code-row { display:grid; grid-template-columns:28px 1fr auto; gap:0 18px; align-items:center; padding:20px 0; border-bottom:1px solid #111; }
   .code-box { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
   .code { font-family:var(--mono); font-size:13px; letter-spacing:.14em; color:#ddd; border:1px dashed #333; padding:8px 12px; user-select:all; }
-  .copy { font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; padding:8px 14px; border:1px solid #2a2a2a; color:#777; background:none; cursor:pointer; transition:all .2s; }
+  .copy { text-decoration:none; display:inline-block; font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; padding:8px 14px; border:1px solid #2a2a2a; color:#777; background:none; cursor:pointer; transition:all .2s; }
   .copy:hover { border-color:#fff; color:#fff; }
   .copy.done { border-color:#4a4; color:#8c8; }
   @media (max-width:600px) { .code-row { grid-template-columns:1fr; gap:10px 0; } .code-row .num { display:none; } .code-box { align-items:flex-start; flex-direction:row; flex-wrap:wrap; } }
@@ -129,12 +129,12 @@
 
   <div class="eyebrow">Codes I use</div>
   <h1 class="hero">DEALS</h1>
-  <p class="sub">Referral codes for the apps and services I use</p>
-  <p class="lead">Enter one of these when you sign up and the app gives you a new member perk. The app shows exactly what you get. For the gear I use, see the <a href="/gear">gear page</a>.</p>
+  <p class="sub">Referral codes and links for the apps, cards and services I use</p>
+  <p class="lead">Use one of these when you sign up and you get the new member offer. Each company shows exactly what you get. For the gear I use, see the <a href="/gear">gear page</a>.</p>
 
   <div id="deals"></div>
 
-  <p class="disclosure"><b>Disclosure:</b> These are my personal referral codes. When you use one, the company may give me a credit or reward too. Using a code costs you nothing.</p>
+  <p class="disclosure"><b>Disclosure:</b> These are my personal referral codes and links. When you use one, the company may give me a credit or reward too. Using one costs you nothing. Card offers depend on approval, and crypto carries risk. Nothing here is financial advice.</p>
 
   <footer>
     <a href="/">Home</a><a href="/gear">Gear</a><a href="/photos">Photos</a><a href="/shop">Prints</a><a href="/guides">Guides</a>
@@ -143,7 +143,7 @@
 
 <script>
 // /deals: Stuart's referral codes. One object per code; groups render in order.
-// code = the referral code (shown with a Copy button). Leave code empty to hide a row.
+// code = a referral code (shown with a Copy button); link = a referral link (shown as a button). A row with neither is hidden.
 // where = where to enter it, in plain words. slug = short id for analytics.
 const DEALS = [
   { group:'Rides', items:[
@@ -151,14 +151,19 @@ const DEALS = [
     { slug:'uber', title:'Uber', code:'wc8wchxeay1p', where:'New riders enter it in the Uber app.' },
   ]},
   { group:'Cards', items:[
-    { slug:'amex', title:'American Express', code:'', where:'' },
+    { slug:'amex-platinum', title:'Amex Platinum Card', link:'https://www.americanexpress.com/en-us/referral/platinum-card?ref=STUARsWTL3&XL=MIZNS', cta:'Apply ↗', where:'My referral link. Amex shows the welcome offer for referred applicants on the page.' },
+    { slug:'amex-gold', title:'Amex Gold Card', link:'https://www.americanexpress.com/en-us/referral/gold-card?ref=STUARsAtUw&XL=MIZNS', cta:'Apply ↗', where:'My referral link. Amex shows the welcome offer for referred applicants on the page.' },
+    { slug:'gemini-card', title:'Gemini Credit Card', link:'https://creditcard.exchange.gemini.com/credit-card/apply?referral_code=kwjdzcvka', cta:'Apply ↗', where:'Rewards paid in crypto. Referred applicants get bonus crypto when approved; Gemini lists the current terms.' },
+  ]},
+  { group:'Crypto', items:[
+    { slug:'gemini', title:'Gemini', link:'https://exchange.gemini.com/register?referral=knwxaqmtr&type=referral&unified=true', cta:'Sign up ↗', where:'Crypto exchange. Referred sign-ups get bonus crypto after a qualifying first step; Gemini lists the current terms.' },
   ]},
 ];
 
 (function(){
   var root = document.getElementById('deals'), n = 0, html = '';
   DEALS.forEach(function(g){
-    var items = g.items.filter(function(it){ return it.code; });
+    var items = g.items.filter(function(it){ return it.code || it.link; });
     if (!items.length) return;
     html += '<section class="group"><div class="group-h"><span>' + g.group + '</span><span>' + items.length + '</span></div>';
     items.forEach(function(it){
@@ -166,12 +171,19 @@ const DEALS = [
       html += '<div class="code-row" data-slug="' + it.slug + '">'
         + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
         + '<span><span class="t">' + it.title + '</span><div class="d">' + it.where + '</div></span>'
-        + '<span class="code-box"><span class="code">' + it.code + '</span><button class="copy" type="button" data-code="' + it.code + '">Copy code</button></span></div>';
+        + (it.link
+          ? '<span class="code-box"><a class="copy" href="' + it.link.replace(/&/g,'&amp;') + '" target="_blank" rel="noopener sponsored">' + (it.cta || 'Open ↗') + '</a></span></div>'
+          : '<span class="code-box"><span class="code">' + it.code + '</span><button class="copy" type="button" data-code="' + it.code + '">Copy code</button></span></div>');
     });
     html += '</section>';
   });
   root.innerHTML = html;
   root.addEventListener('click', function(e){
+    var a = e.target.closest('a.copy');
+    if (a) { var sl = a.closest('.code-row').dataset.slug;
+      try{ gtag('event','deal_click',{item:sl,list:'deals'}); }catch(x){}
+      try{ window.__ssSend && window.__ssSend('deal_click', null, {item:sl,list:'deals'}); }catch(x){}
+      return; }
     var b = e.target.closest('button.copy'); if(!b) return;
     var slug = b.closest('.code-row').dataset.slug, code = b.dataset.code;
     var done = function(){ b.textContent = 'Copied'; b.classList.add('done'); setTimeout(function(){ b.textContent = 'Copy code'; b.classList.remove('done'); }, 1800); };
