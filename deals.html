@@ -118,6 +118,13 @@
   .copy:hover { border-color:#fff; color:#fff; }
   .copy.done { border-color:#4a4; color:#8c8; }
   @media (max-width:600px) { .code-row { grid-template-columns:1fr; gap:10px 0; } .code-row .num { display:none; } .code-box { align-items:flex-start; flex-direction:row; flex-wrap:wrap; } }
+  .inv { flex-wrap:wrap; }
+  .inv-email { font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#ddd; background:#0b0b0b; border:1px solid #2a2a2a; padding:8px 10px; width:220px; max-width:100%; }
+  .inv-email:focus { outline:none; border-color:#666; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .inv-msg { font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; color:#888; max-width:260px; text-align:right; line-height:1.5; }
+  .inv-msg.done { color:#8c8; }
+  @media (max-width:600px) { .inv-msg { text-align:left; } }
 </style>
 </head>
 <body>
@@ -160,7 +167,7 @@ const DEALS = [
     { slug:'stickermule', title:'Sticker Mule', link:'https://www.stickermule.com/unlock?ref_id=9988755801', cta:'Get credit ↗', where:'Custom stickers, merch and printing. My link gives new customers a credit; Sticker Mule shows the amount on the page.' },
   ]},
   { group:'Travel', items:[
-    { slug:'marriott', title:'Marriott Bonvoy', link:'mailto:hello@stuartsingleton.com?subject=Marriott%20Bonvoy%20invite&body=Please%20send%20me%20a%20Marriott%20Bonvoy%20invite%20at%20this%20email.', cta:'Request invite ✉', where:'Marriott invites go out by email, one at a time. Email me and I will send you one.' },
+    { slug:'marriott', title:'Marriott Bonvoy', invite:'marriott', where:'Marriott only lets members send invites by email, so leave yours here and I will send you one.' },
   ]},
   { group:'Cards', items:[
     { slug:'amex-platinum', title:'Amex Platinum Card', link:'https://www.americanexpress.com/en-us/referral/platinum-card?ref=STUARsWTL3&XL=MIZNS', cta:'Apply ↗', where:'My referral link. Amex shows the welcome offer for referred applicants on the page.' },
@@ -175,7 +182,7 @@ const DEALS = [
 (function(){
   var root = document.getElementById('deals'), n = 0, html = '';
   DEALS.forEach(function(g){
-    var items = g.items.filter(function(it){ return it.code || it.link; });
+    var items = g.items.filter(function(it){ return it.code || it.link || it.invite; });
     if (!items.length) return;
     html += '<section class="group"><div class="group-h"><span>' + g.group + '</span><span>' + items.length + '</span></div>';
     items.forEach(function(it){
@@ -183,7 +190,9 @@ const DEALS = [
       html += '<div class="code-row" data-slug="' + it.slug + '">'
         + '<span class="num">' + String(n).padStart(2,'0') + '</span>'
         + '<span><span class="t">' + it.title + '</span><div class="d">' + it.where + '</div></span>'
-        + (it.link && it.code
+        + (it.invite
+          ? '<form class="code-box inv" data-program="' + it.invite + '"><input class="inv-email" type="email" required placeholder="you@email.com" autocomplete="email" aria-label="Your email"><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><button class="copy" type="submit">Request invite</button><span class="inv-msg" role="status"></span></form></div>'
+          : it.link && it.code
           ? '<span class="code-box"><span class="code">' + it.code + '</span><button class="copy" type="button" data-code="' + it.code + '">Copy code</button><a class="copy" href="' + it.link.replace(/&/g,'&amp;') + '" target="_blank" rel="noopener sponsored">' + (it.cta || 'Open ↗') + '</a></span></div>'
           : it.link
           ? '<span class="code-box"><a class="copy" href="' + it.link.replace(/&/g,'&amp;') + '"' + (/^mailto:/.test(it.link) ? '' : ' target="_blank" rel="noopener sponsored"') + '>' + (it.cta || 'Open ↗') + '</a></span></div>'
@@ -192,6 +201,22 @@ const DEALS = [
     html += '</section>';
   });
   root.innerHTML = html;
+  root.addEventListener('submit', function(e){
+    var f = e.target.closest('form.inv'); if(!f) return;
+    e.preventDefault();
+    var btn = f.querySelector('button'), msg = f.querySelector('.inv-msg'), email = f.querySelector('.inv-email').value.trim();
+    btn.disabled = true; msg.textContent = 'Sending…';
+    fetch('https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/invite-request', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ program: f.dataset.program, email: email, website: f.querySelector('.hp').value })
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){
+        if (x.ok) { f.innerHTML = '<span class="inv-msg done">Got it. I send invites by hand, so watch for an email from Marriott in the next day or two.</span>';
+          try{ gtag('event','invite_request',{item:f.dataset.program,list:'deals'}); }catch(_){}
+          try{ window.__ssSend && window.__ssSend('invite_request', null, {item:f.dataset.program,list:'deals'}); }catch(_){}
+        } else { btn.disabled = false; msg.textContent = (x.j && x.j.error) || 'Something went wrong. Try again.'; }
+      }).catch(function(){ btn.disabled = false; msg.textContent = 'Something went wrong. Try again.'; });
+  });
   root.addEventListener('click', function(e){
     var a = e.target.closest('a.copy');
     if (a) { var sl = a.closest('.code-row').dataset.slug;
