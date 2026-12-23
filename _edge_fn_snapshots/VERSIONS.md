@@ -92,5 +92,5 @@ missing values. New rows leave `phash` empty; the admin page's matching tool fil
 
 ## quote-sweep — v3 (2026-12-23, `verify_jwt` stays OFF; own token check)
 Adds a check on the shop's own prices: a US order must keep 50% of `set_price_cents` after Prodigi and Stripe
-(`shop_below_floor` in `price_sweep_log`, same digest email). The older 30% check reads `price_cents`, which
+(`shop_below_floor` in `price_sweep_log`, same digest email, at most once per size every 30 days). The older 30% check reads `price_cents`, which
 only client galleries sell at since 2026-12-19. v2 (paged reads, 2026-11-05) was live but never saved here.

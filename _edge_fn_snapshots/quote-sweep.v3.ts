@@ -116,10 +116,14 @@ Deno.serve(async (req) => {
     const products = (prods ?? []).filter((p) => p.quote_sweep && (!body.skus || body.skus.includes(p.sku)));
     const markets = (body.countries as string[] | undefined) ?? MARKETS;
 
-    const qs = await readAll(sb, "prodigi_quotes", "sku,country,shipping_cents,cost_cents,ok,quoted_at");
+    const qs = await readAll(sb, "prodigi_quotes", "sku,country,cost_cents,ok,quoted_at");
     const prev = new Map((qs ?? []).map((q) => [`${q.sku}|${q.country}`, q]));
     const ss = await readAll(sb, "shipping_surcharges", "sku,country,fee_cents,target_margin,auto");
     const sur = new Map((ss ?? []).map((s) => [`${s.sku}|${s.country}`, s]));
+
+    // shop prices already reported in the last 30 days: don't repeat them every day
+    const { data: tl } = await sb.from("price_sweep_log").select("sku").eq("kind", "shop_below_floor").gte("at", new Date(Date.now() - 30 * 864e5).toISOString());
+    const told = new Set((tl ?? []).map((l) => l.sku));
 
     // stalest first (never quoted = oldest)
     const pairs: Array<{ p: typeof products[number]; c: string; at: number }> = [];
@@ -184,9 +188,7 @@ Deno.serve(async (req) => {
       let shop: number | null = null;
       if (c === "US" && p.active && p.set_price_cents) {
         shop = shopMargin(p.set_price_cents, ship, cost);
-        const pc = prev.get(`${p.sku}|${c}`);
-        const wasOk = !pc?.cost_cents || pc.shipping_cents == null || shopMargin(p.set_price_cents, pc.shipping_cents, pc.cost_cents) >= SHOP_FLOOR;
-        if (shop < SHOP_FLOOR && wasOk) logs.push({ sku: p.sku, country: c, kind: "shop_below_floor", margin: shop.toFixed(3), active: p.active, detail: `shop price $${(p.set_price_cents / 100).toFixed(2)} plus shipping, cost $${(cost / 100).toFixed(2)}` });
+        if (shop < SHOP_FLOOR && !told.has(p.sku)) logs.push({ sku: p.sku, country: c, kind: "shop_below_floor", margin: shop.toFixed(3), active: p.active, detail: `shop price $${(p.set_price_cents / 100).toFixed(2)} plus shipping, cost $${(cost / 100).toFixed(2)}` });
       }
       results.push({ sku: p.sku, c, cost, free, fee, margin: Math.round(m * 1000) / 10, shop: shop === null ? undefined : Math.round(shop * 1000) / 10 });
       return row;

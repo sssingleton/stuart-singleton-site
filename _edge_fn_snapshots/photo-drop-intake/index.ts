@@ -94,7 +94,8 @@ const otherMoment = (a: string | null, b: string | null) => !!a && !!b && Math.a
 
 // Every drop_hash on the site. One read stops at 1,000 rows, so go a page at a time.
 async function siteHashes() {
-  await fillHashes(80);
+  const { left } = await fillHashes(80);
+  if ((left || 0) > 25) throw new Error(left + ' site photos have no fingerprint yet; call fill_hashes first');
   // deno-lint-ignore no-explicit-any
   const rows: any[] = [];
   for (let last = 0; ;) {
@@ -255,12 +256,16 @@ Deno.serve(async (req) => {
   const src = admin.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 
   // near duplicate of a photo already on the site (re-export or resize of the same frame)? Skip it, say which.
-  const ph = await dhash(src);
+  const ph = (await dhash(src)) || (await dhash(src));
+  if (!ph && !matchOnly) { // can't check for a repeat, so don't add it; the Mac tries again next run
+    await admin.storage.from(bucket).remove([path]);
+    return json({ error: 'repeat check: could not fingerprint the preview' }, 500);
+  }
   if (ph) {
     // deno-lint-ignore no-explicit-any
     let all: any[];
     try { all = await siteHashes(); } catch (e) {
-      await admin.storage.from(bucket).remove([path]); // can't check for a repeat, so don't add it; the Mac tries again next run
+      await admin.storage.from(bucket).remove([path]);
       return json({ error: 'repeat check: ' + (e as Error).message }, 500);
     }
     const aspect = w && h ? w / h : null;
