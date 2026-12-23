@@ -348,7 +348,7 @@ begin
       from catalog.feedback f join _ph x on x.id = f.asset_id where f.with_id like 'FN-%' and f.verdict in ('good', 'cut') group by 1, 2;
   delete from catalog.pairs where true;
   insert into catalog.pairs (a, b, score, reason, made_at)
-  select photo, font, round(score, 3), reason, now() from (
+  select photo, font, round(score::numeric, 3), reason, now() from (
     select *, row_number() over (partition by photo order by score desc, font) place from (
       select p.id photo, f.id font,
         (sum(w.w * (1 + greatest(-0.9, least(1.5, coalesce(l.lean, 0))))) / sqrt(max(f.many))) * (0.7 + 0.1 * max(p.stars)) * (0.7 + 0.1 * coalesce(max(f.stars), 3)) score,
