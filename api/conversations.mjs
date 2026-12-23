@@ -132,6 +132,13 @@ async function home(s) {
   return html(page);
 }
 
+// A stored post going public: drop the notes to Stuart left in the draft, and count visits like the posts in the repo.
+const publicPage = (stored) => {
+  const page = stored.replace(/[ \t]*<!--\s*(?:Stuart:|DRAFT:)[\s\S]*?-->\n?/g, '');
+  return page.includes('/conversations/visits.js') ? page
+    : page.replace('</body>', () => '<script src="/conversations/visits.js" defer></script>\n</body>');
+};
+
 async function lockedPage(p) {
   const main = `<main class="lock">
   <div class="meta"><span class="pill">${TOPICS[p.topic]}</span>${p.no ? `<span>No. ${String(p.no).padStart(2, '0')}</span>` : ''}${p.read_min ? `<span>${p.read_min} min read</span>` : ''}</div>
@@ -168,7 +175,7 @@ export async function GET(req) {
     if (!post) return html(await shell('Not found | Conversations', '<main class="lock"><h1>Nothing here</h1><p class="dek"><a href="/conversations">Back to Conversations</a></p></main>'), 404, NOINDEX);
     if (post.stored && (post.open || s.preview)) {
       const page = await getStoredPage(post.slug, key);
-      if (page) return html(page, 200, post.open ? {} : NOINDEX);
+      if (page) return post.open ? html(publicPage(page)) : html(page, 200, NOINDEX);
     }
     return await lockedPage(post);
   } catch (e) {

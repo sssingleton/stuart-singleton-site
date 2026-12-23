@@ -19,6 +19,9 @@ This repo is public, so never commit a Conversations post Stuart hasn't approved
 branch. Unapproved and unreleased text goes in the `html` column of `public.conversations`
 (Supabase), which also decides what is open. A post needs a row there or its page is a 404.
 When a post opens, add its slug to `ALWAYS_OPEN` in middleware.js and to generate-sitemap.js.
+/conversations/drafts (conversations-admin.html) is Stuart's sign-in page for reading drafts and
+seeing stats. The file is public, so draft text only ever comes from `conversation_draft()`.
+New post pages need `<script src="/conversations/visits.js" defer></script>` before `</body>`.
 
 ## Generated files are rebuilt by CI
 `.github/workflows/rebuild-shop-feeds.yml` runs every 6 hours (and on demand from the

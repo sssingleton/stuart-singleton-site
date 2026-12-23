@@ -1411,7 +1411,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   /* 2026-12-16: Analytics moved to its own tab, so the photo column is the wide one now
      (rating/approving needs big photos); the right rail only holds Print Requests + links. */
   .admin-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 32px; padding: 4px 0; align-items: start; }
-  .admin-tabs { display: flex; gap: 6px; margin: 0 0 22px; border-bottom: 1px solid #1a1a1a; }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; border-bottom: 1px solid #1a1a1a; }
   .admin-tab { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; color: #555; cursor: none; transition: color .2s, border-color .2s; }
   .admin-tab:hover { color: #999; }
   .admin-tab.active { color: #fff; border-bottom-color: #fff; }
@@ -6549,6 +6549,7 @@ function adminTabsHTML(extra) {
     '<button type="button" class="admin-tab" role="tab" data-tab="photos" onclick="setAdminTab(\'photos\')">Photos</button>' +
     '<button type="button" class="admin-tab" role="tab" data-tab="review" onclick="setAdminTab(\'review\')">Master Review <span id="mr-tab-count" style="color:#555;"></span></button>' +
     '<button type="button" class="admin-tab" role="tab" data-tab="analytics" onclick="setAdminTab(\'analytics\')">Analytics</button>' +
+    '<a class="admin-tab" href="/conversations/drafts" style="text-decoration:none">Conversations</a>' +
     '<span class="admin-tabs-spacer"></span>' + (extra || '') +
     '</div>';
 }

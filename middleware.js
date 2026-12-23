@@ -11,7 +11,8 @@ export const config = { matcher: ['/conversations', '/conversations/:path*'] };
 
 const next = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
 const rewrite = (url) => new Response(null, { headers: { 'x-middleware-rewrite': url.toString() } });
-const PASS = new Set(['fonts', 'img', 'glossary', 'terms.js']);
+// drafts = Stuart's sign-in page (conversations-admin.html); the page itself holds no draft text.
+const PASS = new Set(['fonts', 'img', 'glossary', 'terms.js', 'visits.js', 'drafts']);
 // Still readable if the schedule can't be reached. Only posts that are already out.
 const ALWAYS_OPEN = new Set(['1000-true-fans', 'where-your-spotify-money-goes', 'analog-vs-digital-recording',
   'why-film-looks-different', 'film-vs-digital', 'sunbalance', 'independent-artist', 'cover-songs']);
