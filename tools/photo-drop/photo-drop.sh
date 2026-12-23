@@ -110,6 +110,16 @@ for entry in "${queue[@]}"; do
   model=$(mdls -raw -name kMDItemAcquisitionModel "$f" 2>/dev/null); [[ $model == "(null)" ]] && model=""
   taken=$(mdls -raw -name kMDItemContentCreationDate "$f" 2>/dev/null); [[ $taken == "(null)" ]] && taken=""
   taken=${taken/ +0000/Z}; taken=${taken/ /T}
+  # network shares have no Spotlight metadata: read the EXIF ourselves
+  if [[ -z "$taken" || "$taken" == 1970-* || -z "$model" ]]; then
+    if ex=$(python3 "${0:A:h}/exif_helper.py" "$f" 2>/dev/null); then
+      [[ -z "$model" ]] && model=${ex%%	*}
+      [[ -z "$taken" || "$taken" == 1970-* ]] && taken=${ex#*	}
+    else
+      log "NOTE $folder/$name: exif_helper.py is missing or failed"
+    fi
+    [[ -z "$taken" ]] && log "NOTE $folder/$name: no capture date, so a repeat can only be caught by its bytes or its look"
+  fi
 
   args=(-sS --max-time 600 -H "x-drop-token: $TOKEN"
     -F "preview=@$preview;type=image/jpeg"
@@ -141,6 +151,11 @@ for entry in "${queue[@]}"; do
   else
     log "FAILED $folder/$name (HTTP $code) ${body[1,200]}; will retry next run"
   fi
+  # Stop after 3 server errors in a row, and pause between photos if asked, so a big batch can't
+  # stall the site's database. A master over the size limit isn't server trouble.
+  if [[ $code == 2* || $body == *"exceeded the maximum"* ]]; then errs=0; else errs=$(( ${errs:-0} + 1 )); fi
+  if (( ${errs:-0} >= 3 )); then log "STOPPED after 3 server errors in a row"; break; fi
+  sleep ${PHOTO_DROP_PAUSE:-0}
 done
 (( DRY )) && print -r -- "$newcount new file(s) would be sent."
 (( DRY )) || { (( newcount )) && log "RUN done, $newcount file(s) looked at"; }
