@@ -3,13 +3,12 @@
 
   catalog.py lookup PH-0590 | 590 | DSCF7224 | "sunlit villas" | frameline | <instagram link>
   catalog.py check photo.jpg            is this photo or font already filed?
-  catalog.py sync                       send every past and planned post (runs daily)
-  catalog.py pairs                      suggest fonts for photos again from tags, ratings and feedback
+  catalog.py sync                       send only the posts that changed since the last sync
   catalog.py feedback PH-0590 good "love the light" [--with FN-0006]
 
 Reads the token from ./token next to this file (never print it, never commit it).
 """
-import csv, datetime, glob, hashlib, json, os, re, sys, urllib.error, urllib.request
+import csv, datetime, glob, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PHOTO = os.path.expanduser('~/Downloads/AI Projects/Photography')
@@ -19,6 +18,17 @@ KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpi
 
 
 def call(action, args):
+    """One request. The website shares this database, so stop for now if it is slow to answer a question this small."""
+    if action in ('sync', 'predictions') and not call.checked:
+        t = time.time(); ask('ping', {}); call.checked = True
+        if time.time() - t > 2: sys.exit('database slow, stopping; the next run picks this up')
+    return ask(action, args)
+
+
+call.checked = False
+
+
+def ask(action, args):
     token = os.environ.get('CATALOG_TOKEN') or open(os.path.join(HERE, 'token')).read().strip()
     req = urllib.request.Request(API, json.dumps({'p_token': token, 'p_action': action, 'p_args': args}).encode(),
                                  {'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'})
@@ -148,22 +158,33 @@ def same_photo(rows):
     return rows
 
 
+def save(path, text):
+    with open(path + '.new', 'w') as f: f.write(text)
+    os.replace(path + '.new', path)
+
+
 def sync():
-    bad = 0
-    memo = os.path.join(HERE, 'last_sync.json')
-    seen = json.load(open(memo)) if os.path.exists(memo) else {}
+    """Compare each source with what was last sent, kept in sent.json, and send only the difference."""
+    bad, memo = 0, os.path.join(HERE, 'sent.json')
+    try: sent = json.load(open(memo))
+    except (OSError, ValueError): sent = {}  # first run, or a damaged file: send whole lists; the database only writes what differs
     for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets), ('bluesky', bluesky), ('site-fonts', site_fonts)):
         try:
-            now = sorted(same_photo(rows()), key=lambda r: json.dumps(r, sort_keys=True))
-            mark = hashlib.sha256(json.dumps(now, sort_keys=True).encode()).hexdigest()
-            if seen.get(source) == mark: print(source, 'nothing new'); continue  # the database is only touched for real changes
-            out = call('sync', {'source': source, 'rows': now})
-            if 'error' not in out and not out.get('unknown_assets'): seen[source] = mark
-        except (OSError, KeyError, ValueError, TypeError, SystemExit) as e:  # one broken source never stops the others
+            now = {}
+            for r in sorted(same_photo(rows()), key=lambda r: json.dumps(r, sort_keys=True)): now.setdefault(r['asset'] + '\t' + r['ref'], r)
+            if source in sent:
+                old = sent[source]
+                change = {'changed': [r for k, r in now.items() if old.get(k) != r], 'gone': [{'asset': r['asset'], 'ref': r['ref']} for k, r in old.items() if k not in now]}
+                if not change['changed'] and not change['gone']: print(source, 'nothing new'); continue
+            else: change = list(now.values())
+            out = call('sync', {'source': source, 'rows': change})
+            if 'error' not in out:
+                lost = set(out.get('unknown_assets') or [])  # not filed yet: left out of the memo, so they are sent again next time
+                sent[source] = {k: r for k, r in now.items() if r['asset'] not in lost}; save(memo, json.dumps(sent))
+        except (Exception, SystemExit) as e:  # one broken source never stops the others
             out = {'error': repr(e)}
         bad += 'error' in out
         print(source, json.dumps(out))
-    json.dump(seen, open(memo, 'w'))
     return bad
 
 
@@ -177,8 +198,7 @@ def check(path):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not a or a[0] not in ('lookup', 'check', 'sync', 'pairs', 'feedback'): sys.exit(__doc__)
-    if a[0] == 'pairs': print(json.dumps(call('pairs', {})))
+    if not a or a[0] not in ('lookup', 'check', 'sync', 'feedback'): sys.exit(__doc__)
     if a[0] == 'sync': sys.exit(sync())
     if a[0] == 'lookup': print(json.dumps(call('lookup', {'q': ' '.join(a[1:])}), indent=1, ensure_ascii=False))
     if a[0] == 'check': print(json.dumps(check(a[1]), indent=1))

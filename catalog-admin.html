@@ -35,7 +35,7 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
   .card { border:1px solid var(--line); padding:14px; min-width:0; display:flex; flex-direction:column; gap:10px; }
   .card img { width:100%; aspect-ratio:4/3; object-fit:contain; background:#0d0d0d; display:block; }
-  .card .t, .rec .name { overflow-wrap:anywhere; } .card .t { line-height:1.35; } .card small, .small { color:var(--dim); font-size:13px; line-height:1.5; }
+  .card .t, .rec .name, .rec li { overflow-wrap:anywhere; } .card .t { line-height:1.35; } .card small, .small { color:var(--dim); font-size:13px; line-height:1.5; }
   .face { font-size:38px; line-height:1.05; min-height:84px; display:flex; align-items:center; overflow:hidden; overflow-wrap:anywhere; }
   .stars { display:flex; }
   .stars button { background:none; border:0; color:#5a5a5a; font-size:25px; line-height:1; width:44px; height:44px; padding:0; cursor:pointer; }
@@ -71,7 +71,7 @@
   function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r.data; }); }
   function cat(action, args) { return rpc('catalog_admin', { p_action: action, p_args: args || {} }).then(function (d) { if (d && d.error) throw new Error(d.error); return d; }); }
   function day(d) { var plain = /^\d{4}-\d\d-\d\d$/.test(d); return new Date(d).toLocaleDateString('en-US', { timeZone: plain ? 'UTC' : 'America/Chicago', month:'short', day:'numeric', year:'numeric' }); }
-  function fail(e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><div class="two" style="max-width:320px"><button class="btn" id="again">Try again</button><button class="btn" id="out">Sign in again</button></div>'; $('#again').onclick = boot; $('#out').onclick = function () { sb.auth.signOut({ scope:'local' }).then(boot, boot); }; }
+  function fail(e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><div class="two" style="max-width:320px"><button class="btn" id="again">Try again</button><button class="btn" id="out">Sign in again</button></div>'; $('#again').onclick = boot; $('#out').onclick = function () { sb.auth.signOut({ scope:'local' }).then(function (r) { if (r && r.error) login(); else boot(); }, login); }; }
 
   // Same Supabase session as /mr.manager
   function boot() {
@@ -125,7 +125,7 @@
   function draw() {
     var d = data, fonts = (d.fonts || []).slice().sort(function (a, b) { return (a.stars ? 1 : 0) - (b.stars ? 1 : 0); }), c = d.counts || {};
     var left = fonts.filter(function (f) { return !f.stars; }).length;
-    app.innerHTML = '<h1>Catalog</h1><p class="sub">' + (c.photo || 0).toLocaleString() + ' photos and ' + (c.font || 0) + ' fonts, each with one record. You have rated ' + d.rated.toLocaleString() + ' photos, and ' + d.posted.toLocaleString() + ' pieces have been used somewhere.' + (d.synced ? ' Posting history was last read ' + day(d.synced) + '.' : '') + '</p>' +
+    app.innerHTML = '<h1>Catalog</h1><p class="sub">' + (c.photo || 0).toLocaleString() + ' photos and ' + (c.font || 0) + ' fonts, each with one record. You have rated ' + d.rated.toLocaleString() + ' photos, and ' + d.posted.toLocaleString() + ' pieces have been used somewhere.' + (d.synced ? ' Posting history last changed ' + day(d.synced) + '.' : '') + '</p>' +
       '<form class="find" id="ff"><input id="q" type="search" aria-label="Look up a photo or font" placeholder="Photo number, file name, title, font or Instagram link"><button class="btn solid">Look up</button></form><div id="hits" aria-live="polite"></div>' +
       sec('Photos I’m unsure about', 'These teach me the most. Your stars always replace my guess.', d.ask, photoCard, 'Nothing to ask right now.') +
       sec('Do these go together?', 'Our fonts on your photos, picked from shared tags. Good and Cut both teach me what to suggest next.', d.pairs, pairCard, 'No pairings to judge yet.') +
@@ -168,7 +168,8 @@
       e.preventDefault(); var v = (e.submitter || {}).value || 'note', t = $('textarea', f), said = $('[data-said]', f);
       if (v === 'note' && !t.value.trim()) { said.textContent = 'Write something first.'; return; }
       var bs = all('button', f), free = function () { bs.forEach(function (x) { x.disabled = false; }); }; bs.forEach(function (x) { x.disabled = true; });
-      cat('feedback', { id:f.dataset.note, verdict:v, note:t.value.trim() || null }).then(function () { t.value = ''; said.className = 'ok'; said.textContent = 'Saved.'; }).catch(function (x) { said.className = 'bad'; said.textContent = 'Not saved: ' + (x.message || x); }).then(free);
+      var sent = t.value; cat('feedback', { id:f.dataset.note, verdict:v, note:sent.trim() || null }).then(function () { if (t.value === sent) t.value = ''; // keep anything typed meanwhile
+        said.className = 'ok'; said.textContent = 'Saved.'; }).catch(function (x) { said.className = 'bad'; said.textContent = 'Not saved: ' + (x.message || x); }).then(free);
     }; });
   }
 

@@ -8,3 +8,4 @@ _og_build/poster_fonts.png
 tools/catalog/*
 !tools/catalog/*.py
 !tools/catalog/*.sh
+!tools/catalog/*.plist

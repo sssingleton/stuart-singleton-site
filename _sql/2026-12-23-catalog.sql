@@ -28,7 +28,7 @@ create table if not exists catalog.uses (
   state text not null check (state in ('posted','planned')),
   channel text not null, account text, kind text,
   used_on date, url text, evidence text,
-  first_seen timestamptz not null default now(), last_seen timestamptz not null default now(),
+  first_seen timestamptz not null default now(), last_seen timestamptz not null default now(),  -- last time this row changed
   gone_at timestamptz,           -- the source stopped listing it
   primary key (asset_id, source, ref)
 );
@@ -59,7 +59,7 @@ create table if not exists catalog.pairs (
   b text not null references catalog.assets(id) on delete cascade,
   score numeric(4,3) not null, reason text, made_at timestamptz not null default now(), primary key (a, b)
 );
-create table if not exists catalog.fingerprints ( -- fonts: file bytes + letter shapes. Photos use drop_hash + sha256.
+create table if not exists catalog.fingerprints ( -- fonts: file bytes + letter shapes. Photos: 'look' = photos.drop_hash.
   asset_id text not null references catalog.assets(id) on delete cascade,
   type text not null, value text not null, primary key (asset_id, type)
 );
@@ -79,6 +79,12 @@ create table if not exists catalog.sync_log (id bigint generated always as ident
 
 create index if not exists uses_url on catalog.uses (url);
 
+-- Every worked-out result is saved once with its date and method version (Stuart, Dec 23 2026). It is redone only when
+-- the file changes (basis = the look it was worked out from) or the method changes. Photo tags keep theirs in
+-- photo_smart_tags (model, tagged_at) and font tags in catalog.tags (made_by, tagged_at).
+alter table catalog.fingerprints add column if not exists method text, add column if not exists made_at timestamptz not null default now();
+alter table catalog.predictions add column if not exists basis text;
+
 create or replace function catalog.bits_apart(x text, y text) returns int language sql immutable set search_path to '' as $$
   -- both hex, same length; compared 16 digits at a time
   select case when length(x) <> length(y) or length(x) % 16 <> 0 then null else
@@ -94,6 +100,12 @@ begin
     insert into catalog.assets (id, kind, source, source_key)
       values ('PH-' || catalog.pad(new.id::text), 'photo', 'site-photos', new.id::text) on conflict do nothing;
     if new.drop_hash ~ '^[0-9a-f]{16}$' and (tg_op = 'INSERT' or new.drop_hash is distinct from old.drop_hash) then
+      insert into catalog.fingerprints as f (asset_id, type, value, method) select a.id, 'look', new.drop_hash, 'dhash 9x8, photo-drop-intake v9'
+        from catalog.assets a where a.source = 'site-photos' and a.source_key = new.id::text
+        on conflict (asset_id, type) do update set value = excluded.value, method = excluded.method, made_at = now() where f.value is distinct from excluded.value;
+      insert into catalog.assets (id, kind, source, source_key)  -- photos added in the same statement may not have theirs yet
+        select 'PH-' || catalog.pad(p.id::text), 'photo', 'site-photos', p.id::text from public.photos p
+        where p.id <> new.id and p.drop_hash ~ '^[0-9a-f]{16}$' and catalog.bits_apart(p.drop_hash, new.drop_hash) <= 5 on conflict do nothing;
       insert into catalog.repeats (a, b, distance, certainty)
       select 'PH-' || catalog.pad(p.id::text), 'PH-' || catalog.pad(new.id::text), catalog.bits_apart(p.drop_hash, new.drop_hash),
              case when p.captured_at is null or new.captured_at is null or abs(extract(epoch from p.captured_at - new.captured_at)) < 2 then 'same' else 'possible' end
@@ -150,7 +162,7 @@ begin
     return jsonb_build_object('filed', false, 'repeat_of', hits); end if;
   nid := 'FN-' || catalog.pad(nextval('catalog.font_no')::text);
   insert into catalog.assets (id, kind, source, source_key) values (nid, k, coalesce(p->>'source', 'type-library'), p->>'source_key');
-  insert into catalog.fingerprints (asset_id, type, value) select nid, t, v from (values ('sha256', p->>'sha256'), ('letters', p->>'letters')) f(t, v) where v is not null;
+  insert into catalog.fingerprints (asset_id, type, value, method) select nid, t, v, m from (values ('sha256', p->>'sha256', 'sha256'), ('letters', p->>'letters', 'letter shapes, 768 bits, v1')) f(t, v, m) where v is not null;
   if p ? 'tags' then insert into catalog.tags (asset_id, tags, made_by) values (nid, p->'tags', coalesce(p->>'made_by', 'claude')); end if;
   insert into catalog.repeats (a, b, certainty) select h->>'id', nid, 'possible' from jsonb_array_elements(hits) h;
   return jsonb_build_object('filed', true, 'id', nid, 'looks_like', hits);
@@ -172,7 +184,8 @@ begin
         from catalog.uses where asset_id = any (fam) and gone_at is null
         order by coalesce(url, source || ref), (source = 'ig-tracker') desc) u;
   out := jsonb_build_object('id', a.id, 'type', a.kind, 'same_as', a.same_as, 'also_filed_as', array_remove(fam, a.id), 'uses', used,
-    'predicted', (select jsonb_build_object('stars', stars, 'confidence', confidence, 'made_at', made_at::date) from catalog.predictions where asset_id = a.id),
+    'predicted', (select jsonb_build_object('stars', stars, 'confidence', confidence, 'made_at', made_at::date, 'method', model) from catalog.predictions where asset_id = a.id),
+    'fingerprint', (select jsonb_build_object('method', method, 'made_at', made_at::date) from catalog.fingerprints where asset_id = a.id order by type limit 1),
     'feedback', (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('verdict', verdict, 'note', note, 'with', with_id, 'at', at::date)) order by at desc) from catalog.feedback where a.id in (asset_id, with_id)),
     'pairs_with', (select jsonb_agg(p order by (p->>'score')::numeric desc) from (
         select jsonb_build_object('id', case when pr.a = p_id then pr.b else pr.a end, 'score', pr.score, 'reason', pr.reason) p from catalog.pairs pr where p_id in (pr.a, pr.b) order by pr.score desc limit 6) q));
@@ -184,6 +197,7 @@ begin
       'status', case when p.hidden then 'hidden' else 'on the site' end, 'for_sale', p.for_sale, 'agent_licensing', p.agent_library,
       'rating', (select jsonb_build_object('stars', rating, 'note', note, 'rated_at', starred_at::date) from public.photo_favorites where photo_id = p.id and rating is not null),
       'tags', (select to_jsonb(t) - 'photo_id' - 'search' - 'palette' - 'model' - 'tagged_at' from public.photo_smart_tags t where photo_id = p.id),
+      'tagged', (select jsonb_build_object('method', model, 'made_at', tagged_at::date) from public.photo_smart_tags where photo_id = p.id),
       'print_sets', (select jsonb_agg(name) from public.print_sets where pid = any (photo_ids::bigint[]) and active),
       'collections', (select jsonb_agg(name) from public.collections where pid = any (photo_ids::bigint[]))) into own
     from public.photos p where p.id = pid;
@@ -195,6 +209,7 @@ begin
         'page', case when a.kind = 'font' then 'https://stuartsingleton.com/fonts' end),
       'rating', (select jsonb_build_object('stars', stars, 'note', note, 'rated_at', rated_at::date) from catalog.ratings where asset_id = a.id),
       'tags', (select tags from catalog.tags where asset_id = a.id),
+      'tagged', (select jsonb_build_object('method', made_by, 'made_at', tagged_at::date) from catalog.tags where asset_id = a.id),
       'shop', (select jsonb_build_object('product', name, 'price_cents', price_cents, 'selling', is_active) from public.font_products
                where not is_test and lower(name) = lower(regexp_replace(a.source_key, '^SS ', '')) limit 1));
   end if;
@@ -239,41 +254,69 @@ begin
   return r;
 end $$;
 
--- A source sends its whole current list. Rows it stops listing are marked gone, never deleted.
+-- A source sends either {"changed": [...], "gone": [{"asset", "ref"}]} or, the first time, its whole list as an array.
+-- Only rows that really differ are written, so sending the same thing twice changes nothing. Nothing is ever deleted.
 create or replace function catalog.sync_uses(p_source text, p_rows jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
-declare had int; n int; g int; t timestamptz := clock_timestamp(); missing jsonb;
+declare had int; got int; n int; g int; whole boolean := jsonb_typeof(p_rows) = 'array'; list jsonb; t timestamptz := clock_timestamp(); missing jsonb;
 begin
-  select count(*) into had from catalog.uses where source = p_source and gone_at is null;
-  if jsonb_typeof(p_rows) is distinct from 'array' or (had > 10 and jsonb_array_length(p_rows) < had / 2.0) then
-    return jsonb_build_object('error', format('refused: %s rows sent, %s on record', case when jsonb_typeof(p_rows) = 'array' then jsonb_array_length(p_rows) end, had)); end if;
+  list := case when whole then p_rows else p_rows->'changed' end;
+  if jsonb_typeof(list) is distinct from 'array' or (not whole and jsonb_typeof(p_rows->'gone') is distinct from 'array') then return jsonb_build_object('error', 'refused: no list of rows'); end if;
   create temp table if not exists _in (asset_id text, raw text, r jsonb) on commit drop; truncate _in;
-  insert into _in select catalog.photo_ref(x->>'asset'), x->>'asset', x from jsonb_array_elements(p_rows) x;
+  insert into _in select catalog.photo_ref(x->>'asset'), x->>'asset', x from jsonb_array_elements(list) x;
   select jsonb_agg(distinct raw) into missing from _in where asset_id is null;
+  if whole then
+    create temp table if not exists _gone (asset_id text, ref text) on commit drop; truncate _gone;
+    insert into _gone select u.asset_id, u.ref from catalog.uses u where u.source = p_source and u.gone_at is null and not exists (select 1 from _in where _in.asset_id = u.asset_id and _in.r->>'ref' = u.ref);
+  else
+    create temp table if not exists _gone (asset_id text, ref text) on commit drop; truncate _gone;
+    insert into _gone select a.id, x->>'ref' from jsonb_array_elements(p_rows->'gone') x join catalog.assets a on (x->>'asset') in ('site:' || case when a.source = 'site-photos' then a.source_key end, 'socials:' || case when a.source = 'socials-folder' then a.source_key end, 'font:' || case when a.kind = 'font' then a.source_key end);
+  end if;
+  select count(*) into had from catalog.uses where source = p_source and gone_at is null; select count(*) into got from _gone;
+  if had > 10 and got > had / 2.0 then return jsonb_build_object('error', format('refused: this would mark %s of %s rows gone', got, had)); end if;
   insert into catalog.uses as u (asset_id, source, ref, state, channel, account, kind, used_on, url, evidence, last_seen)
     select distinct on (asset_id, r->>'ref') asset_id, p_source, r->>'ref', r->>'state', r->>'channel', r->>'account', r->>'kind', (r->>'date')::date, r->>'url', r->>'evidence', t
-    from _in where asset_id is not null
+    from _in where asset_id is not null order by asset_id, r->>'ref', r::text
   on conflict (asset_id, source, ref) do update set state = excluded.state, channel = excluded.channel, account = excluded.account, kind = excluded.kind,
-    used_on = excluded.used_on, url = excluded.url, evidence = excluded.evidence, last_seen = t, gone_at = null;
+    used_on = excluded.used_on, url = excluded.url, evidence = excluded.evidence, last_seen = t, gone_at = null
+    where (u.state, u.channel, u.account, u.kind, u.used_on, u.url, u.evidence, u.gone_at) is distinct from
+          (excluded.state, excluded.channel, excluded.account, excluded.kind, excluded.used_on, excluded.url, excluded.evidence, null::timestamptz);
   get diagnostics n = row_count;
-  update catalog.uses set gone_at = t where source = p_source and gone_at is null and last_seen < t;
+  update catalog.uses u set gone_at = t, last_seen = t from _gone x where u.source = p_source and u.gone_at is null and u.asset_id = x.asset_id and u.ref = x.ref;
   get diagnostics g = row_count;
   insert into catalog.sync_log (source, rows, gone) values (p_source, n, g);
   return jsonb_build_object('rows', n, 'gone', g, 'unknown_assets', coalesce(missing, '[]'::jsonb));
 end $$;
 
--- The nightly guess: replaces every earlier guess. Never touches his ratings.
+-- What still needs working out, in one read: photos with no rating and no guess by this method for the file they have
+-- now, photos added since the caller last looked, and how many ratings he has given since the method was last taught.
+create or replace function catalog.todo(p jsonb) returns jsonb language sql stable security definer set search_path to '' as $$
+  select jsonb_build_object(
+    'guess', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'src', ph.src) order by ph.id), '[]'::jsonb) from public.photos ph
+        join catalog.assets a on a.source = 'site-photos' and a.source_key = ph.id::text and a.same_as is null
+        left join catalog.fingerprints fp on fp.asset_id = a.id and fp.type = 'look'
+        left join catalog.predictions pr on pr.asset_id = a.id
+        where ph.src is not null and (pr.asset_id is null or pr.model <> p->>'model' or pr.basis is distinct from fp.value)
+          and not exists (select 1 from public.photo_favorites f where f.photo_id = ph.id and f.rating is not null)
+          and not exists (select 1 from catalog.feedback b where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut'))),
+    'added', (select coalesce(jsonb_agg(jsonb_build_object('id', ph.id, 'src', ph.src, 'title', ph.title, 'place', ph.place, 'source_filename', ph.source_filename, 'captured_at', ph.captured_at) order by ph.id), '[]'::jsonb)
+        from public.photos ph where p ? 'after' and ph.id > (p->>'after')::bigint and ph.src is not null),
+    'rated_since', (select count(*) from public.photo_favorites where p ? 'taught' and rating is not null and starred_at > (p->>'taught')::timestamptz)
+                 + (select count(*) from catalog.feedback where p ? 'taught' and with_id is null and verdict in ('good', 'cut') and at > (p->>'taught')::timestamptz)) $$;
+
+-- Claude's guesses, for the photos sent only. A guess that hasn't changed isn't written again. Never touches his ratings.
 create or replace function catalog.save_predictions(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare n int;
 begin
-  insert into catalog.predictions as t (asset_id, stars, confidence, model, ask_rank, made_at)
-    select a.id, (r->>'stars')::numeric, (r->>'confidence')::numeric, p->>'model', (r->>'ask')::int, now()
-    from jsonb_array_elements(p->'rows') r join catalog.assets a on a.id = r->>'id'
-  on conflict (asset_id) do update set stars = excluded.stars, confidence = excluded.confidence, model = excluded.model, ask_rank = excluded.ask_rank, made_at = now();
+  insert into catalog.predictions as t (asset_id, stars, confidence, model, ask_rank, made_at, basis)
+    select a.id, (r->>'stars')::numeric, (r->>'confidence')::numeric, p->>'model', (r->>'ask')::int, now(), f.value
+    from jsonb_array_elements(p->'rows') r join catalog.assets a on a.id = r->>'id' left join catalog.fingerprints f on f.asset_id = a.id and f.type = 'look'
+  on conflict (asset_id) do update set stars = excluded.stars, confidence = excluded.confidence, model = excluded.model, ask_rank = excluded.ask_rank, made_at = now(), basis = excluded.basis
+    where (t.stars, t.confidence, t.model, t.ask_rank, t.basis) is distinct from (excluded.stars, excluded.confidence, excluded.model, excluded.ask_rank, excluded.basis);
   get diagnostics n = row_count;
   return jsonb_build_object('rows', n);
 end $$;
 
--- What the nightly guess learns from: his ratings, or a Good (4) or Cut (2) where he left no stars, plus the pictures still without either.
+-- What the guesses learn from: his ratings, or a Good (4) or Cut (2) where he left no stars, plus the pictures still without either.
 create or replace function catalog.learning_set() returns jsonb language sql stable security definer set search_path to '' as $$
   select jsonb_agg(jsonb_build_object('id', a.id, 'src', p.src, 'stars', coalesce(f.rating, (select case b.verdict when 'good' then 4 else 2 end from catalog.feedback b
       where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'day', p.captured_at::date))
@@ -329,46 +372,19 @@ create or replace function catalog.page_data(p jsonb) returns jsonb language sql
               order by b, score desc, a)  -- one photo per font, so nine cards show nine fonts
         order by pr.score desc, pr.a limit 9) z)) $$;
 
--- ---------- pairings: which of our fonts suit which photos ----------
--- Plain counting, no AI. A font is tagged with the photo series it fits and the moods it carries, in the same words
--- the photos use. Rare words count more than common ones. On top: his ratings of both, and every Good or Cut he has
--- given a pairing, which moves that font up or down for all photos sharing the tags of the one he judged.
-create or replace function catalog.make_pairs() returns jsonb language plpgsql security definer set search_path to '' as $$
-declare n int;
+-- After a verdict on two photos: everyone either one is grouped with is grouped again from his verdicts alone, so the
+-- order he answers in never matters. The oldest photo leads. Only rows that change are written.
+create or replace function catalog.regroup(x text, y text) returns void language plpgsql security definer set search_path to '' as $$
+declare who text[];
 begin
-  create temp table _ph on commit drop as
-    select a.id, coalesce(f.rating, p.stars, 3)::numeric stars, w.t from catalog.assets a
-      join public.photos ph on a.source = 'site-photos' and ph.id::text = a.source_key and not ph.hidden
-      join public.photo_smart_tags s on s.photo_id = ph.id
-      left join public.photo_favorites f on f.photo_id = ph.id left join catalog.predictions p on p.asset_id = a.id
-      cross join lateral (select distinct unnest(s.series || s.mood) t) w
-    where a.same_as is null and coalesce(f.rating, p.stars, 3) >= 3;
-  create temp table _fo on commit drop as
-    select a.id, r.stars, w.t, count(*) over (partition by a.id) many from catalog.assets a join catalog.tags t on t.asset_id = a.id left join catalog.ratings r on r.asset_id = a.id
-      cross join lateral (select distinct jsonb_array_elements_text((t.tags->'fits') || (t.tags->'mood')) t) w
-    where a.kind = 'font' and a.same_as is null and coalesce(r.stars, 3) >= 2;
-  create temp table _wt on commit drop as select t, ln((select count(distinct id) from _ph)::numeric / count(*)) w from _ph group by t;
-  create temp table _said on commit drop as  -- his latest word on each pairing
-    select distinct on (asset_id, with_id) asset_id, with_id, verdict from catalog.feedback
-    where with_id like 'FN-%' and verdict in ('good', 'cut') order by asset_id, with_id, at desc, id desc;
-  create temp table _learn on commit drop as
-    select f.with_id font, x.t, sum(case f.verdict when 'good' then 0.6 when 'cut' then -0.6 end) lean
-      from _said f join _ph x on x.id = f.asset_id group by 1, 2;
-  delete from catalog.pairs where true;
-  insert into catalog.pairs (a, b, score, reason, made_at)
-  select photo, font, round(score::numeric, 3), reason, now() from (
-    select *, row_number() over (partition by photo order by score desc, font) place from (
-      select p.id photo, f.id font,
-        (sum(w.w * (1 + greatest(-0.9, least(1.5, coalesce(l.lean, 0))))) / sqrt(max(f.many))) * (0.7 + 0.1 * max(p.stars)) * (0.7 + 0.1 * coalesce(max(f.stars), 3)) score,
-        'both: ' || string_agg(p.t, ', ' order by w.w desc) || case when sum(l.lean) > 0 then '; you liked this font on similar photos' when sum(l.lean) < 0 then '; you cut this font on similar photos' else '' end reason, count(*) shared
-      from _ph p join _fo f on f.t = p.t join _wt w on w.t = p.t left join _learn l on l.font = f.id and l.t = p.t
-      group by p.id, f.id) s
-    where shared >= 2 and score > 0
-      and not exists (select 1 from _said c where c.asset_id = s.photo and c.with_id = s.font and c.verdict = 'cut')) r
-  where place <= 3;
-  get diagnostics n = row_count;
-  drop table _ph, _fo, _wt, _said, _learn;
-  return jsonb_build_object('pairs', n);
+  select array_agg(id) into who from catalog.assets where id in (x, y) or coalesce(same_as, id) in (select coalesce(same_as, id) from catalog.assets where id in (x, y));
+  with recursive links as (
+    select a, b from catalog.repeats where verdict = 'repeat' and a = any (who) and b = any (who)
+  ), reach as (
+    select w id, w lead from unnest(who) w
+    union select case when l.a = r.id then l.b else l.a end, r.lead from reach r join links l on r.id in (l.a, l.b)
+  ), grp as (select distinct on (id) id, lead from reach order by id, length(lead), lead)
+  update catalog.assets t set same_as = nullif(g.lead, g.id) from grp g where t.id = g.id and t.same_as is distinct from nullif(g.lead, g.id);
 end $$;
 
 create or replace function catalog.api(p_action text, p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
@@ -381,7 +397,9 @@ begin
     when 'feedback' then catalog.add_feedback(p)
     when 'learning_set' then catalog.learning_set()
     when 'predictions' then catalog.save_predictions(p)
-    when 'pairs' then catalog.make_pairs()
+    when 'todo' then catalog.todo(p)
+    when 'ping' then jsonb_build_object('ok', true)
+    when 'pairs' then catalog.make_pairs(p->>'id')  -- in 2026-12-23-catalog-pairings.sql
     else jsonb_build_object('error', 'unknown action') end;
 end $$;
 
@@ -394,7 +412,7 @@ begin
 end $$;
 -- 2. Stuart signed in at /mr.manager/catalog.
 create or replace function public.catalog_admin(p_action text, p_args jsonb default '{}') returns jsonb language plpgsql security definer set search_path to '' as $$
-declare v text; root text;
+declare v text;
 begin
   if not public.is_site_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
   if p_action = 'page' then return catalog.page_data(p_args); end if;
@@ -402,14 +420,7 @@ begin
   if p_action = 'repeat' then
     v := p_args->>'verdict';
     update catalog.repeats set verdict = v where a = p_args->>'a' and b = p_args->>'b';
-    select coalesce(same_as, id) into root from catalog.assets where id = p_args->>'a';
-    if v = 'repeat' then  -- b, and anything already filed under b, joins a's group
-      update catalog.assets set same_as = root where id <> root and (id = p_args->>'b' or same_as = p_args->>'b');
-    else  -- b leaves, and takes along the photos he called repeats of b itself
-      update catalog.assets set same_as = null where id = p_args->>'b' and same_as = root;
-      update catalog.assets x set same_as = p_args->>'b' where x.same_as = root and exists
-        (select 1 from catalog.repeats r where r.a = p_args->>'b' and r.b = x.id and r.verdict = 'repeat');
-    end if;
+    perform catalog.regroup(p_args->>'a', p_args->>'b');
     return jsonb_build_object('ok', true);
   end if;
   return catalog.api(p_action, p_args);
@@ -427,3 +438,10 @@ grant execute on function public.catalog_admin(text, jsonb) to authenticated;
 
 -- ---------- first fill ----------
 insert into catalog.assets (id, kind, source, source_key) select 'PH-' || catalog.pad(id::text), 'photo', 'site-photos', id::text from public.photos on conflict do nothing;
+insert into catalog.repeats (a, b, certainty, verdict) select same_as, id, 'same', 'repeat' from catalog.assets s  -- merged before verdicts were kept
+  where same_as is not null and not exists (select 1 from catalog.repeats r where r.verdict = 'repeat' and s.id in (r.a, r.b)) on conflict (a, b) do update set verdict = 'repeat';
+insert into catalog.fingerprints (asset_id, type, value, method, made_at)
+  select a.id, 'look', p.drop_hash, 'dhash 9x8, photo-drop-intake v9', '2026-12-23 11:20-06' from public.photos p join catalog.assets a on a.source = 'site-photos' and a.source_key = p.id::text
+  where p.drop_hash ~ '^[0-9a-f]{16}$' on conflict do nothing;
+update catalog.fingerprints set method = case type when 'sha256' then 'sha256' else 'letter shapes, 768 bits, v1' end where method is null;
+update catalog.predictions p set basis = f.value from catalog.fingerprints f where f.asset_id = p.asset_id and f.type = 'look' and p.basis is null;
