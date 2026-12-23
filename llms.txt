@@ -55,6 +55,21 @@ Free, in-depth guides by Stuart, each with a text playbook you can paste into Cl
 - [Who owns a song: masters and publishing](https://stuartsingleton.com/guides/masters-vs-publishing)
 - [Where to register a song](https://stuartsingleton.com/guides/where-to-register-a-song)
 
+## Conversations
+
+Long-form questions and answers on the music business, photography and making things, researched with Claude and checked by Stuart. Searchable by agents (Streamable HTTP, no key): https://stuartsingleton.com/mcp/conversations
+
+- [All conversations](https://stuartsingleton.com/conversations)
+- [Does the 1,000 true fans theory actually work?](https://stuartsingleton.com/conversations/1000-true-fans)
+- [Where does your Spotify money actually go?](https://stuartsingleton.com/conversations/where-your-spotify-money-goes)
+- [Why did artists stop releasing cover songs?](https://stuartsingleton.com/conversations/cover-songs)
+- [If you need a team, are you really an independent artist?](https://stuartsingleton.com/conversations/independent-artist)
+- [Is analog recording actually better than digital?](https://stuartsingleton.com/conversations/analog-vs-digital-recording)
+- [Why is light harder to capture than sound?](https://stuartsingleton.com/conversations/why-film-looks-different)
+- [What makes film look different from digital?](https://stuartsingleton.com/conversations/film-vs-digital)
+- [Can the sun tell you the color of a photo?](https://stuartsingleton.com/conversations/sunbalance)
+- [Glossary](https://stuartsingleton.com/conversations/glossary)
+
 ## Contact
 
 For commissions, licensing, or print questions, email hello@stuartsingleton.com or use the contact form at https://stuartsingleton.com/contact.
