@@ -84,15 +84,18 @@ create or replace function catalog.bits_apart(x text, y text) returns int langua
   select case when length(x) <> length(y) or length(x) % 16 <> 0 then null else
     (select sum(bit_count(('x' || substr(x, i, 16))::bit(64) # ('x' || substr(y, i, 16))::bit(64)))::int from generate_series(1, length(x), 16) i) end $$;
 
+-- '590' -> '0590', and longer numbers stay whole (lpad alone would cut them).
+create or replace function catalog.pad(n text) returns text language sql immutable set search_path to '' as $$ select lpad(n, greatest(4, length(n)), '0') $$;
+
 -- ---------- new site photos get an ID, and look-alikes are flagged, without ever blocking the photo itself ----------
 create or replace function catalog.on_photo() returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   begin
     insert into catalog.assets (id, kind, source, source_key)
-      values ('PH-' || lpad(new.id::text, 4, '0'), 'photo', 'site-photos', new.id::text) on conflict do nothing;
+      values ('PH-' || catalog.pad(new.id::text), 'photo', 'site-photos', new.id::text) on conflict do nothing;
     if new.drop_hash ~ '^[0-9a-f]{16}$' and (tg_op = 'INSERT' or new.drop_hash is distinct from old.drop_hash) then
       insert into catalog.repeats (a, b, distance, certainty)
-      select 'PH-' || lpad(p.id::text, 4, '0'), 'PH-' || lpad(new.id::text, 4, '0'), catalog.bits_apart(p.drop_hash, new.drop_hash),
+      select 'PH-' || catalog.pad(p.id::text), 'PH-' || catalog.pad(new.id::text), catalog.bits_apart(p.drop_hash, new.drop_hash),
              case when p.captured_at is null or new.captured_at is null or abs(extract(epoch from p.captured_at - new.captured_at)) < 2 then 'same' else 'possible' end
       from public.photos p
       where p.id <> new.id and p.drop_hash ~ '^[0-9a-f]{16}$' and catalog.bits_apart(p.drop_hash, new.drop_hash) <= 5
@@ -112,14 +115,14 @@ begin
   if k = 'photo' then
     select jsonb_agg(jsonb_build_object('id', id, 'certainty', certainty, 'why', why) order by certainty desc, id) into out from (
       select distinct on (id) id, certainty, why from (
-        select 'PH-' || lpad(photo_id::text, 4, '0') id, 'same' certainty, 'same file' why from public.photo_assets where sha256 = p->>'sha256'
+        select 'PH-' || catalog.pad(photo_id::text) id, 'same' certainty, 'same file' why from public.photo_assets where sha256 = p->>'sha256'
         union all
-        select 'PH-' || lpad(f.id::text, 4, '0'), 'same', 'same file name and day' from public.photos f
+        select 'PH-' || catalog.pad(f.id::text), 'same', 'same file name and day' from public.photos f
           where p ? 'filename' and p ? 'captured_at' and f.captured_at is not null
             and lower(regexp_replace(f.source_filename, '\.[a-z]+$', '', 'i')) = lower(regexp_replace(p->>'filename', '\.[a-z]+$', '', 'i'))
             and abs(extract(epoch from f.captured_at - (p->>'captured_at')::timestamptz)) < 86400
         union all
-        select 'PH-' || lpad(f.id::text, 4, '0'),
+        select 'PH-' || catalog.pad(f.id::text),
           case when d <= 5 and (f.captured_at is null or p->>'captured_at' is null or abs(extract(epoch from f.captured_at - (p->>'captured_at')::timestamptz)) < 2) then 'same' else 'possible' end,
           'looks alike, ' || d || ' of 64 bits differ'
         from (select ph.id, ph.captured_at, catalog.bits_apart(ph.drop_hash, p->>'hash') d from public.photos ph
@@ -145,7 +148,7 @@ begin
   if coalesce(p->>'source_key', '') = '' then return jsonb_build_object('error', 'source_key is required'); end if;
   if exists (select 1 from jsonb_array_elements(hits) h where h->>'certainty' = 'same') then
     return jsonb_build_object('filed', false, 'repeat_of', hits); end if;
-  nid := 'FN-' || lpad(nextval('catalog.font_no')::text, 4, '0');
+  nid := 'FN-' || catalog.pad(nextval('catalog.font_no')::text);
   insert into catalog.assets (id, kind, source, source_key) values (nid, k, coalesce(p->>'source', 'type-library'), p->>'source_key');
   insert into catalog.fingerprints (asset_id, type, value) select nid, t, v from (values ('sha256', p->>'sha256'), ('letters', p->>'letters')) f(t, v) where v is not null;
   if p ? 'tags' then insert into catalog.tags (asset_id, tags, made_by) values (nid, p->'tags', coalesce(p->>'made_by', 'claude')); end if;
@@ -203,16 +206,16 @@ create or replace function catalog.lookup(q text, p_limit int default 5) returns
 declare s text := btrim(q); ids text[];
 begin
   if s ~* '^(PH|FN)-?\d+$' then
-    ids := array[upper(substr(s, 1, 2)) || '-' || lpad(regexp_replace(s, '\D', '', 'g'), 4, '0')];
-  elsif s ~ '^\d+$' then ids := array['PH-' || lpad(s, 4, '0')];
+    ids := array[upper(substr(s, 1, 2)) || '-' || catalog.pad(regexp_replace(s, '\D', '', 'g'))];
+  elsif s ~ '^\d+$' then ids := array['PH-' || catalog.pad(s)];
   elsif s ~* 'instagram\.com/' then
     select array_agg(distinct asset_id) into ids from catalog.uses where gone_at is null and url ilike '%/' || substring(s from '(?:p|reel|tv)/([A-Za-z0-9_-]+)') || '%';
   else
     select array_agg(id order by rank, id) into ids from (
       select id, min(rank) rank from (
         select a.id, 0 rank from catalog.assets a where lower(a.source_key) in (lower(s), 'ss ' || lower(s), 'ss untitled ' || lower(s))
-        union all select 'PH-' || lpad(id::text, 4, '0'), 1 from public.photos where lower(regexp_replace(source_filename, '\.[a-z]+$', '', 'i')) = lower(regexp_replace(s, '\.[a-z]+$', '', 'i'))
-        union all select 'PH-' || lpad(id::text, 4, '0'), 2 from public.photos where title ilike '%' || s || '%'
+        union all select 'PH-' || catalog.pad(id::text), 1 from public.photos where lower(regexp_replace(source_filename, '\.[a-z]+$', '', 'i')) = lower(regexp_replace(s, '\.[a-z]+$', '', 'i'))
+        union all select 'PH-' || catalog.pad(id::text), 2 from public.photos where title ilike '%' || s || '%'
         union all select a.id, 2 from catalog.assets a where a.source <> 'site-photos' and a.source_key ilike '%' || s || '%') m
       group by id order by 2, 1 limit least(greatest(p_limit, 1), 40)) x;
   end if;
@@ -241,7 +244,7 @@ create or replace function catalog.sync_uses(p_source text, p_rows jsonb) return
 declare had int; n int; g int; t timestamptz := clock_timestamp(); missing jsonb;
 begin
   select count(*) into had from catalog.uses where source = p_source and gone_at is null;
-  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) < had / 2.0 then
+  if jsonb_typeof(p_rows) is distinct from 'array' or (had > 10 and jsonb_array_length(p_rows) < had / 2.0) then
     return jsonb_build_object('error', format('refused: %s rows sent, %s on record', case when jsonb_typeof(p_rows) = 'array' then jsonb_array_length(p_rows) end, had)); end if;
   create temp table if not exists _in (asset_id text, raw text, r jsonb) on commit drop; truncate _in;
   insert into _in select catalog.photo_ref(x->>'asset'), x->>'asset', x from jsonb_array_elements(p_rows) x;
@@ -345,9 +348,12 @@ begin
       cross join lateral (select distinct jsonb_array_elements_text((t.tags->'fits') || (t.tags->'mood')) t) w
     where a.kind = 'font' and a.same_as is null and coalesce(r.stars, 3) >= 2;
   create temp table _wt on commit drop as select t, ln((select count(distinct id) from _ph)::numeric / count(*)) w from _ph group by t;
+  create temp table _said on commit drop as  -- his latest word on each pairing
+    select distinct on (asset_id, with_id) asset_id, with_id, verdict from catalog.feedback
+    where with_id like 'FN-%' and verdict in ('good', 'cut') order by asset_id, with_id, at desc, id desc;
   create temp table _learn on commit drop as
     select f.with_id font, x.t, sum(case f.verdict when 'good' then 0.6 when 'cut' then -0.6 end) lean
-      from catalog.feedback f join _ph x on x.id = f.asset_id where f.with_id like 'FN-%' and f.verdict in ('good', 'cut') group by 1, 2;
+      from _said f join _ph x on x.id = f.asset_id group by 1, 2;
   delete from catalog.pairs where true;
   insert into catalog.pairs (a, b, score, reason, made_at)
   select photo, font, round(score::numeric, 3), reason, now() from (
@@ -358,10 +364,10 @@ begin
       from _ph p join _fo f on f.t = p.t join _wt w on w.t = p.t left join _learn l on l.font = f.id and l.t = p.t
       group by p.id, f.id) s
     where shared >= 2 and score > 0
-      and not exists (select 1 from catalog.feedback c where c.asset_id = s.photo and c.with_id = s.font and c.verdict = 'cut')) r
+      and not exists (select 1 from _said c where c.asset_id = s.photo and c.with_id = s.font and c.verdict = 'cut')) r
   where place <= 3;
   get diagnostics n = row_count;
-  drop table _ph, _fo, _wt, _learn;
+  drop table _ph, _fo, _wt, _said, _learn;
   return jsonb_build_object('pairs', n);
 end $$;
 
@@ -388,7 +394,7 @@ begin
 end $$;
 -- 2. Stuart signed in at /mr.manager/catalog.
 create or replace function public.catalog_admin(p_action text, p_args jsonb default '{}') returns jsonb language plpgsql security definer set search_path to '' as $$
-declare v text;
+declare v text; root text;
 begin
   if not public.is_site_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
   if p_action = 'page' then return catalog.page_data(p_args); end if;
@@ -396,7 +402,14 @@ begin
   if p_action = 'repeat' then
     v := p_args->>'verdict';
     update catalog.repeats set verdict = v where a = p_args->>'a' and b = p_args->>'b';
-    if v = 'repeat' then update catalog.assets set same_as = p_args->>'a' where id = p_args->>'b'; end if;
+    select coalesce(same_as, id) into root from catalog.assets where id = p_args->>'a';
+    if v = 'repeat' then  -- b, and anything already filed under b, joins a's group
+      update catalog.assets set same_as = root where id <> root and (id = p_args->>'b' or same_as = p_args->>'b');
+    else  -- b leaves, and takes along the photos he called repeats of b itself
+      update catalog.assets set same_as = null where id = p_args->>'b' and same_as = root;
+      update catalog.assets x set same_as = p_args->>'b' where x.same_as = root and exists
+        (select 1 from catalog.repeats r where r.a = p_args->>'b' and r.b = x.id and r.verdict = 'repeat');
+    end if;
     return jsonb_build_object('ok', true);
   end if;
   return catalog.api(p_action, p_args);
@@ -413,4 +426,4 @@ grant execute on function public.catalog_job(text, text, jsonb) to anon, authent
 grant execute on function public.catalog_admin(text, jsonb) to authenticated;
 
 -- ---------- first fill ----------
-insert into catalog.assets (id, kind, source, source_key) select 'PH-' || lpad(id::text, 4, '0'), 'photo', 'site-photos', id::text from public.photos on conflict do nothing;
+insert into catalog.assets (id, kind, source, source_key) select 'PH-' || catalog.pad(id::text), 'photo', 'site-photos', id::text from public.photos on conflict do nothing;

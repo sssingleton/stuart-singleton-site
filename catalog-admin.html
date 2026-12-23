@@ -35,7 +35,7 @@
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
   .card { border:1px solid var(--line); padding:14px; min-width:0; display:flex; flex-direction:column; gap:10px; }
   .card img { width:100%; aspect-ratio:4/3; object-fit:contain; background:#0d0d0d; display:block; }
-  .card .t { line-height:1.35; } .card small, .small { color:var(--dim); font-size:13px; line-height:1.5; }
+  .card .t, .rec .name { overflow-wrap:anywhere; } .card .t { line-height:1.35; } .card small, .small { color:var(--dim); font-size:13px; line-height:1.5; }
   .face { font-size:38px; line-height:1.05; min-height:84px; display:flex; align-items:center; overflow:hidden; overflow-wrap:anywhere; }
   .stars { display:flex; }
   .stars button { background:none; border:0; color:#5a5a5a; font-size:25px; line-height:1; width:44px; height:44px; padding:0; cursor:pointer; }
@@ -43,7 +43,7 @@
   .two { display:flex; gap:8px; } .two .btn { flex:1; }
   .over { position:relative; } .over img { aspect-ratio:4/5; object-fit:cover; }
   .over span { position:absolute; left:12px; right:12px; bottom:14px; color:#fff; font-size:34px; line-height:1.05; text-shadow:0 1px 14px rgba(0,0,0,.75); overflow-wrap:anywhere; }
-  .rep { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rep > div { min-width:0; } .rep small { overflow-wrap:anywhere; } .rep { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .rec { border:1px solid #333; padding:18px; margin-top:14px; display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:22px; }
   .rec img { width:100%; max-height:420px; object-fit:contain; object-position:top left; }
   .rec .name { font-size:22px; line-height:1.25; } .rec ul { margin:0; padding:0; list-style:none; } .rec li { padding:7px 0; border-bottom:1px solid var(--line); line-height:1.45; font-weight:300; }
@@ -65,13 +65,13 @@
 (function () {
   'use strict';
   var sb = supabase.createClient('https://zbcdeglxwrappriwpxwt.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY2RlZ2x4d3JhcHByaXdweHd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MzcyODUsImV4cCI6MjA4OTUxMzI4NX0.IMGxd2IIRvVWgA441aLFtH2VujrZgVRehv2Hb2qNEus');
-  var app = document.getElementById('app'), who = document.getElementById('who'), data = null, faces = null;
+  var app = document.getElementById('app'), who = document.getElementById('who'), data = null, faces = null, lookNo = 0;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   var $ = function (q, el) { return (el || document).querySelector(q); }, all = function (q, el) { return [].slice.call((el || document).querySelectorAll(q)); };
   function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r.data; }); }
   function cat(action, args) { return rpc('catalog_admin', { p_action: action, p_args: args || {} }).then(function (d) { if (d && d.error) throw new Error(d.error); return d; }); }
   function day(d) { var plain = /^\d{4}-\d\d-\d\d$/.test(d); return new Date(d).toLocaleDateString('en-US', { timeZone: plain ? 'UTC' : 'America/Chicago', month:'short', day:'numeric', year:'numeric' }); }
-  function fail(e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><button class="btn" id="again">Try again</button>'; $('#again').onclick = boot; }
+  function fail(e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><div class="two" style="max-width:320px"><button class="btn" id="again">Try again</button><button class="btn" id="out">Sign in again</button></div>'; $('#again').onclick = boot; $('#out').onclick = function () { sb.auth.signOut({ scope:'local' }).then(boot, boot); }; }
 
   // Same Supabase session as /mr.manager
   function boot() {
@@ -133,7 +133,7 @@
       sec('Your fonts', left ? left + ' of ' + fonts.length + ' still need your stars. I won’t guess on fonts until you have rated some.' : 'All rated.', fonts, fontCard, 'No fonts filed.');
     wire(app);
     $('#ff').onsubmit = function (e) { e.preventDefault(); look($('#q').value.trim()); };
-    var h = decodeURIComponent(location.hash.slice(1)); if (h) { $('#q').value = h; look(h); }
+    var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (h) { $('#q').value = h; look(h); }
   }
   function sec(title, sub, rows, fn, empty, cls) { return '<section><h2>' + title + '</h2><p class="note">' + (rows && rows.length ? sub : empty) + '</p><div class="grid ' + (cls || '') + '">' + (rows || []).map(fn).join('') + '</div></section>'; }
   function pairCard(p) {
@@ -150,7 +150,7 @@
     var said = box.parentNode.querySelector('[data-said]'), bs = all('button', box);
     bs.forEach(function (x) { x.disabled = true; }); if (said) { said.className = ''; said.textContent = 'Saving'; }
     work.then(function () { done(); if (said) said.className = 'ok'; }).catch(function (e) { if (said) { said.className = 'bad'; said.textContent = 'Not saved: ' + (e.message || e); } })
-      .then(function () { bs.forEach(function (x) { x.disabled = false; }); btn.focus({ preventScroll:true }); });
+      .then(function () { bs.forEach(function (x) { x.disabled = false; }); if (document.activeElement === document.body) btn.focus({ preventScroll:true }); /* disabling dropped the focus */ });
   }
   function wire(root) {
     all('[data-rate] button', root).forEach(function (b) { b.onclick = function () {
@@ -167,17 +167,19 @@
     all('[data-note]', root).forEach(function (f) { f.onsubmit = function (e) {
       e.preventDefault(); var v = (e.submitter || {}).value || 'note', t = $('textarea', f), said = $('[data-said]', f);
       if (v === 'note' && !t.value.trim()) { said.textContent = 'Write something first.'; return; }
-      cat('feedback', { id:f.dataset.note, verdict:v, note:t.value.trim() || null }).then(function () { t.value = ''; said.className = 'ok'; said.textContent = 'Saved.'; }).catch(function (x) { said.className = 'bad'; said.textContent = 'Not saved: ' + (x.message || x); });
+      var bs = all('button', f), free = function () { bs.forEach(function (x) { x.disabled = false; }); }; bs.forEach(function (x) { x.disabled = true; });
+      cat('feedback', { id:f.dataset.note, verdict:v, note:t.value.trim() || null }).then(function () { t.value = ''; said.className = 'ok'; said.textContent = 'Saved.'; }).catch(function (x) { said.className = 'bad'; said.textContent = 'Not saved: ' + (x.message || x); }).then(free);
     }; });
   }
 
   function look(q) {
-    var box = $('#hits'); if (!q) { box.innerHTML = ''; return; }
+    var box = $('#hits'), asked = ++lookNo; if (!q) { box.innerHTML = ''; return; }
     box.innerHTML = '<p><span class="spin"></span></p>'; history.replaceState(null, '', '#' + encodeURIComponent(q));
     cat('lookup', { q:q, limit:6 }).then(function (rows) {
+      if (asked !== lookNo) return; // a newer search is on its way
       box.innerHTML = rows.length ? rows.map(record).join('') : '<p class="note" style="margin-top:14px">Nothing filed under “' + esc(q) + '”. Try a photo number, a file name like DSCF7224, or part of the title.</p>';
       wire(box); all('[data-go]', box).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); $('#q').value = a.dataset.go; look(a.dataset.go); }; }); if (faces) faces.then(paint);
-    }).catch(function (e) { box.innerHTML = '<p class="bad" role="alert">That lookup failed: ' + esc(e.message || e) + '</p>'; });
+    }).catch(function (e) { if (asked === lookNo) box.innerHTML = '<p class="bad" role="alert">That lookup failed: ' + esc(e.message || e) + '</p>'; });
   }
   function use(u) {
     var where = u.channel === 'website' ? u.account + ' ' + (u.kind || '') : (u.channel || '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' ' + (u.kind || '');

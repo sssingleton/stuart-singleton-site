@@ -10,7 +10,7 @@ Needs numpy, scikit-learn, pillow, onnxruntime, and clip.onnx (CLIP ViT-B/32 ima
   learn.py            guess and save
   learn.py --test     only print how it does on held-back photos
 """
-import concurrent.futures, io, os, sys, urllib.request
+import concurrent.futures, hashlib, io, json, os, sys, urllib.request
 import numpy as np
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.isotonic import IsotonicRegression

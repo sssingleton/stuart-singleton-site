@@ -158,8 +158,9 @@ def sync():
             mark = hashlib.sha256(json.dumps(now, sort_keys=True).encode()).hexdigest()
             if seen.get(source) == mark: print(source, 'nothing new'); continue  # the database is only touched for real changes
             out = call('sync', {'source': source, 'rows': now})
-            if 'error' not in out: seen[source] = mark
-        except (OSError, KeyError, ValueError) as e: out = {'error': repr(e)}
+            if 'error' not in out and not out.get('unknown_assets'): seen[source] = mark
+        except (OSError, KeyError, ValueError, TypeError, SystemExit) as e:  # one broken source never stops the others
+            out = {'error': repr(e)}
         bad += 'error' in out
         print(source, json.dumps(out))
     json.dump(seen, open(memo, 'w'))

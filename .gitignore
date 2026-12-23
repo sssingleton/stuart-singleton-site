@@ -3,3 +3,8 @@ _booking_build/
 pkcs11.txt
 _og_build/frames_fonts/
 _og_build/poster_fonts.png
+
+# Catalog scripts: local token, logs and caches
+tools/catalog/*
+!tools/catalog/*.py
+!tools/catalog/*.sh
