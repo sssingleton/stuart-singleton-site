@@ -117,11 +117,13 @@ async function home(s) {
       page = page.replace(new RegExp(`(<li id="${id}">[\\s\\S]*?<small>)[^<]*(</small>)`), `$1${n ? `${n} post${n === 1 ? '' : 's'}` : 'Coming up'}$2`);
     }
   }
-  const extra = `<section class="signup" id="email" aria-label="Get new conversations by email">
+  // The email sign-up shows only while a post is listed as coming up.
+  const signup = s.posts.some((p) => !p.open) ? `<section class="signup" id="email" aria-label="Get new conversations by email">
   <div><h2>Get the next one when it opens</h2><p>One email when a new conversation is out. Unsubscribe any time.</p></div>
   ${form('')}
 </section>
-<section class="askai" aria-label="Use with Claude"><p><b>Ask Claude about any of this.</b> In Claude, open Settings, then Connectors, choose Add custom connector and paste <code>${SITE}/mcp/conversations</code>. Claude can then search every open conversation and link you to the source.</p></section>
+` : '';
+  const extra = `${signup}<section class="askai" aria-label="Use with Claude"><p><b>Ask Claude about any of this.</b> In Claude, open Settings, then Connectors, choose Add custom connector and paste <code>${SITE}/mcp/conversations</code>. Claude can then search every open conversation and link you to the source.</p></section>
 `;
   page = page.replace('<section class="topics"', () => `${extra}\n<section class="topics"`)
     .replace('</style>', () => `${CSS}</style>`)

@@ -178,7 +178,6 @@ dl.specs dd{margin:0}
 '''
 
 HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7P9FGW6PT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","G-Y7P9FGW6PT");</script><script defer src="/_vercel/insights/script.js"></script>
 <title>{title}</title>
 <meta name="description" content="{desc}">

@@ -35,6 +35,11 @@ const topRoutes = [
   { loc: `${SITE}/gear`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/deals`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/agents`, priority: '0.5', changefreq: 'monthly' },
+  // Conversations: open posts only. Add a post here when it opens (locked ones are noindex).
+  { loc: `${SITE}/conversations`, priority: '0.8', changefreq: 'weekly' },
+  ...['1000-true-fans', 'where-your-spotify-money-goes', 'cover-songs', 'independent-artist',
+    'analog-vs-digital-recording', 'why-film-looks-different', 'film-vs-digital', 'sunbalance', 'glossary']
+    .map((slug) => ({ loc: `${SITE}/conversations/${slug}`, priority: '0.7', changefreq: 'monthly' })),
   { loc: `${SITE}/guides`, priority: '0.7', changefreq: 'weekly' },
   { loc: `${SITE}/guides/build-your-photo-site`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/guides/sell-prints-without-inventory`, priority: '0.6', changefreq: 'monthly' },

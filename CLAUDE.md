@@ -14,6 +14,12 @@ Do not set `localStorage.ss_admin=1` for tests unless you also want the Meta pix
 `main` lives in this worktree (`stuart-singleton-site-main`). `stuart-singleton-site` is on
 `sets-preview`. Commit only the files you meant to change; check `git status` first.
 
+## Conversations
+This repo is public, so never commit a Conversations post Stuart hasn't approved, not even on a
+branch. Unapproved and unreleased text goes in the `html` column of `public.conversations`
+(Supabase), which also decides what is open. A post needs a row there or its page is a 404.
+When a post opens, add its slug to `ALWAYS_OPEN` in middleware.js and to generate-sitemap.js.
+
 ## Generated files are rebuilt by CI
 `.github/workflows/rebuild-shop-feeds.yml` runs every 6 hours (and on demand from the
 Actions tab) and commits to `main` when photos changed: the three catalog CSVs, feed-img/,
