@@ -4,7 +4,7 @@
   "human_view": "https://stuartsingleton.com/",
   "agent_view": "https://stuartsingleton.com/agents",
   "llms_txt": "https://stuartsingleton.com/llms.txt",
-  "updated": "2026-12-08",
+  "updated": "2026-12-22",
   "about": "Songwriter, producer and photographer in Nashville, Tennessee. All music and photos are made by people, not AI generated.",
   "mcp_servers": [
     {
@@ -34,9 +34,9 @@
       "pricing": {
         "currency": "USD",
         "tiers": [
-          { "tier": "single_use", "price": 45 },
-          { "tier": "standard", "price": 125 },
-          { "tier": "extended", "price": 450 }
+          { "tier": "single_use", "price": 30 },
+          { "tier": "standard", "price": 100 },
+          { "tier": "extended", "price": 375 }
         ],
         "live_prices": "https://photos.stuartsingleton.com/v1/tiers"
       },
@@ -57,6 +57,18 @@
       "pricing": { "free": "free beta" },
       "privacy": "Coordinates are used for the calculation only. Nothing is logged or stored.",
       "docs": { "web_app": "https://stuartsingleton.com/sunbalance" }
+    },
+    {
+      "id": "conversations",
+      "name": "Conversations",
+      "status": "live",
+      "description": "Search Stuart's researched answers on the music business, photography and making things. Returns the matching passages with their links; full posts come with their sources.",
+      "transport": "streamable-http",
+      "url": "https://stuartsingleton.com/mcp/conversations",
+      "tools": ["search_conversations", "get_conversation", "list_conversations"],
+      "auth": "none",
+      "pricing": { "free": "free" },
+      "docs": { "web": "https://stuartsingleton.com/conversations" }
     }
   ],
   "other_resources": [
