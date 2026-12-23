@@ -54,7 +54,7 @@ language sql stable security definer set search_path = '' as $$
     'posts', coalesce((select jsonb_agg(jsonb_build_object(
       'slug', slug, 'no', no, 'title', title, 'topic', topic, 'teaser', teaser, 'read_min', read_min,
       'release_at', release_at, 'open', (approved and release_at is not null and release_at <= now()),
-      'stored', html is not null) order by release_at nulls last, no)
+      'approved', approved, 'stored', html is not null) order by release_at nulls last, no)
       from public.conversations where listed or public.conversations_preview_ok(p_key)), '[]'::jsonb))
 $$;
 create or replace function public.conversation_page(p_slug text, p_key text default null) returns text

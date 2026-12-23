@@ -171,6 +171,8 @@ export async function GET(req) {
     return await lockedPage(post);
   } catch (e) {
     console.error('conversations', String(e));
+    const plain = view === 'home' && await repoFile('conversations', 'index.html');
+    if (plain) return html(plain); // no schedule: the hub still loads, and middleware keeps locked posts shut
     return html('This page can\'t load right now. Please try again in a few minutes.', 503, { 'Retry-After': '120' });
   }
 }

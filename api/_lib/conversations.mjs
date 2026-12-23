@@ -20,7 +20,10 @@ export async function rpc(name, args, ms = 4000) {
   if (!r.ok) throw new Error(`${name} ${r.status}`);
   return r.json();
 }
-export const getSchedule = (key) => rpc('conversations_schedule', { p_key: key || null });
+export const getSchedule = (key) => {
+  const get = () => rpc('conversations_schedule', { p_key: key || null });
+  return get().catch(get); // one retry: a cold start can drop the first call
+};
 export const getStoredPage = (slug, key) => rpc('conversation_page', { p_slug: slug, p_key: key || null });
 
 export async function repoFile(...parts) {

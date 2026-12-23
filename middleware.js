@@ -17,17 +17,20 @@ let cached = null; // { at, data }: public schedule only, never a preview one
 
 async function schedule(key) {
   if (!key && cached && Date.now() - cached.at < 30000) return cached.data;
-  try {
-    const r = await fetch(`${SUPA_URL}/rest/v1/rpc/conversations_schedule`, {
-      method: 'POST', signal: AbortSignal.timeout(3000),
-      headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_key: key || null }),
-    });
-    if (!r.ok) throw new Error(String(r.status));
-    const data = await r.json();
-    if (!key) cached = { at: Date.now(), data };
-    return data;
-  } catch { return cached ? cached.data : null; }
+  for (let i = 0; i < 2; i++) { // one retry: a cold start can drop the first call
+    try {
+      const r = await fetch(`${SUPA_URL}/rest/v1/rpc/conversations_schedule`, {
+        method: 'POST', signal: AbortSignal.timeout(3000),
+        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: key || null }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      const data = await r.json();
+      if (!key) cached = { at: Date.now(), data };
+      return data;
+    } catch (e) { console.error('conversations schedule', String(e)); }
+  }
+  return cached ? cached.data : null;
 }
 
 export default async function middleware(req) {
@@ -48,26 +51,23 @@ export default async function middleware(req) {
     } });
   }
 
-  const m = /(?:^|;\s*)ss_conv_preview=([0-9a-f]{32,128})/.exec(req.headers.get('cookie') || '');
-  const s = await schedule(m && m[1]);
   const api = new URL('/api/conversations', url);
-  if (!slug) {
-    if (!s) return next();
-    api.searchParams.set('view', 'home');
-    return rewrite(api);
-  }
+  if (!slug) { api.searchParams.set('view', 'home'); return rewrite(api); }
   if (slug === 'confirm' || slug === 'unsubscribe') {
     api.searchParams.set('view', slug);
     api.searchParams.set('t', url.searchParams.get('t') || '');
     return rewrite(api);
   }
+
+  const m = /(?:^|;\s*)ss_conv_preview=([0-9a-f]{32,128})/.exec(req.headers.get('cookie') || '');
+  const s = await schedule(m && m[1]);
   if (!s) {
     if (ALWAYS_OPEN.has(slug)) return next();
     return new Response('This page can\'t load right now. Please try again in a few minutes.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '120', 'Cache-Control': 'no-store' } });
   }
   const post = s.posts.find((p) => p.slug === slug);
   if (!post) return next();
-  if ((post.open || s.preview) && !post.stored) return next();
+  if ((post.open || (s.preview && post.approved)) && !post.stored) return next();
   api.searchParams.set('view', 'post');
   api.searchParams.set('slug', slug);
   return rewrite(api);
