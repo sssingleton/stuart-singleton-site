@@ -191,7 +191,9 @@ begin
     own := jsonb_build_object('title', regexp_replace(a.source_key, '^SS ', ''), 'original', jsonb_build_object('library', a.source, 'name', a.source_key,
         'page', case when a.kind = 'font' then 'https://stuartsingleton.com/fonts' end),
       'rating', (select jsonb_build_object('stars', stars, 'note', note, 'rated_at', rated_at::date) from catalog.ratings where asset_id = a.id),
-      'tags', (select tags from catalog.tags where asset_id = a.id));
+      'tags', (select tags from catalog.tags where asset_id = a.id),
+      'shop', (select jsonb_build_object('product', name, 'price_cents', price_cents, 'selling', is_active) from public.font_products
+               where not is_test and lower(name) = lower(regexp_replace(a.source_key, '^SS ', '')) limit 1));
   end if;
   return own || out;
 end $$;
@@ -223,6 +225,7 @@ declare r text; n text;
 begin
   -- 'site:590' or 'socials:DSCF5632.jpg'
   if p like 'site:%' then select id into r from catalog.assets where source = 'site-photos' and source_key = substr(p, 6); return r; end if;
+  if p like 'font:%' then select id into r from catalog.assets where kind = 'font' and source_key = substr(p, 6); return r; end if;
   if p not like 'socials:%' then return null; end if;
   n := substr(p, 9);
   select id into r from catalog.assets where source = 'socials-folder' and source_key = n;
@@ -316,7 +319,49 @@ create or replace function catalog.page_data(p jsonb) returns jsonb language sql
         where r.verdict is null and y.same_as is null and x.same_as is null),
     'pairs', (select jsonb_agg(q) from (select jsonb_build_object('a', catalog.card(x), 'b', catalog.card(y), 'score', pr.score, 'reason', pr.reason) q
         from catalog.pairs pr join catalog.assets x on x.id = pr.a join catalog.assets y on y.id = pr.b
-        where not exists (select 1 from catalog.feedback f where f.asset_id = pr.a and f.with_id = pr.b and f.verdict in ('good','cut')) order by pr.score desc, pr.a limit 9) z)) $$;
+        where (pr.a, pr.b) in (select distinct on (b) a, b from catalog.pairs w
+              where not exists (select 1 from catalog.feedback f where f.asset_id = w.a and f.with_id = w.b and f.verdict in ('good','cut'))
+              order by b, score desc, a)  -- one photo per font, so nine cards show nine fonts
+        order by pr.score desc, pr.a limit 9) z)) $$;
+
+-- ---------- pairings: which of our fonts suit which photos ----------
+-- Plain counting, no AI. A font is tagged with the photo series it fits and the moods it carries, in the same words
+-- the photos use. Rare words count more than common ones. On top: his ratings of both, and every Good or Cut he has
+-- given a pairing, which moves that font up or down for all photos sharing the tags of the one he judged.
+create or replace function catalog.make_pairs() returns jsonb language plpgsql security definer set search_path to '' as $$
+declare n int;
+begin
+  create temp table _ph on commit drop as
+    select a.id, coalesce(f.rating, p.stars, 3)::numeric stars, w.t from catalog.assets a
+      join public.photos ph on a.source = 'site-photos' and ph.id::text = a.source_key and not ph.hidden
+      join public.photo_smart_tags s on s.photo_id = ph.id
+      left join public.photo_favorites f on f.photo_id = ph.id left join catalog.predictions p on p.asset_id = a.id
+      cross join lateral (select distinct unnest(s.series || s.mood) t) w
+    where a.same_as is null and coalesce(f.rating, p.stars, 3) >= 3;
+  create temp table _fo on commit drop as
+    select a.id, r.stars, w.t, count(*) over (partition by a.id) many from catalog.assets a join catalog.tags t on t.asset_id = a.id left join catalog.ratings r on r.asset_id = a.id
+      cross join lateral (select distinct jsonb_array_elements_text((t.tags->'fits') || (t.tags->'mood')) t) w
+    where a.kind = 'font' and a.same_as is null and coalesce(r.stars, 3) >= 2;
+  create temp table _wt on commit drop as select t, ln((select count(distinct id) from _ph)::numeric / count(*)) w from _ph group by t;
+  create temp table _learn on commit drop as
+    select f.with_id font, x.t, sum(case f.verdict when 'good' then 0.6 when 'cut' then -0.6 end) lean
+      from catalog.feedback f join _ph x on x.id = f.asset_id where f.with_id like 'FN-%' and f.verdict in ('good', 'cut') group by 1, 2;
+  delete from catalog.pairs where true;
+  insert into catalog.pairs (a, b, score, reason, made_at)
+  select photo, font, round(score, 3), reason, now() from (
+    select *, row_number() over (partition by photo order by score desc, font) place from (
+      select p.id photo, f.id font,
+        (sum(w.w * (1 + greatest(-0.9, least(1.5, coalesce(l.lean, 0))))) / sqrt(max(f.many))) * (0.7 + 0.1 * max(p.stars)) * (0.7 + 0.1 * coalesce(max(f.stars), 3)) score,
+        'both: ' || string_agg(p.t, ', ' order by w.w desc) || case when sum(l.lean) > 0 then '; you liked this font on similar photos' when sum(l.lean) < 0 then '; you cut this font on similar photos' else '' end reason, count(*) shared
+      from _ph p join _fo f on f.t = p.t join _wt w on w.t = p.t left join _learn l on l.font = f.id and l.t = p.t
+      group by p.id, f.id) s
+    where shared >= 2 and score > 0
+      and not exists (select 1 from catalog.feedback c where c.asset_id = s.photo and c.with_id = s.font and c.verdict = 'cut')) r
+  where place <= 3;
+  get diagnostics n = row_count;
+  drop table _ph, _fo, _wt, _learn;
+  return jsonb_build_object('pairs', n);
+end $$;
 
 create or replace function catalog.api(p_action text, p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 begin
@@ -328,6 +373,7 @@ begin
     when 'feedback' then catalog.add_feedback(p)
     when 'learning_set' then catalog.learning_set()
     when 'predictions' then catalog.save_predictions(p)
+    when 'pairs' then catalog.make_pairs()
     else jsonb_build_object('error', 'unknown action') end;
 end $$;
 

@@ -8,7 +8,7 @@
 
 Reads the token from ./token next to this file (never print it, never commit it).
 """
-import csv, datetime, hashlib, json, os, re, sys, urllib.error, urllib.request
+import csv, datetime, glob, hashlib, json, os, re, sys, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PHOTO = os.path.expanduser('~/Downloads/AI Projects/Photography')
@@ -116,6 +116,22 @@ def bluesky():
     return rows
 
 
+def site_fonts():
+    """Pages of stuartsingleton.com whose headings use our own face, from the local copy of the site's code."""
+    root = os.environ.get('SITE_CODE') or next((d for d in glob.glob(os.path.expanduser('~/Downloads/AI Projects/StuartSingleton.com/Site Code/*'))
+                                                if os.path.exists(d + '/type/sss-display/sss-display.css')), None)
+    if not root: raise OSError('no local copy of the site code')
+    rows = []
+    for f in sorted(glob.glob(root + '/*.html') + glob.glob(root + '/guides/*.html') + glob.glob(root + '/labs/*/index.html')):
+        html = open(f, encoding='utf8', errors='replace').read()
+        if 'sss-display.css' not in html: continue
+        page = '/' + re.sub(r'(index)?\.html$', '', os.path.relpath(f, root))
+        for face in {m or ' Cut' for m in re.findall(r"SSS Display( Cut| Split| Triple)?'", html)}:
+            rows.append({'asset': 'font:SSS Display' + face, 'ref': 'site ' + page, 'state': 'posted', 'channel': 'website', 'account': 'stuartsingleton.com',
+                         'kind': 'page headings', 'date': '2026-12-19', 'url': 'https://stuartsingleton.com' + page, 'evidence': 'page code; date is when the face went on the site'})
+    return rows
+
+
 def same_photo(rows):
     """The socials folder holds copies of site photos. Use the site photo when the pictures agree."""
     lib = {(r[0], str(r[1])): r for r in json.load(open(SCRATCH + '/ig-posted/h_lib.json')) if 'err' not in r[3]}
@@ -133,11 +149,12 @@ def same_photo(rows):
 
 def sync():
     bad = 0
-    for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets), ('bluesky', bluesky)):
+    for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets), ('bluesky', bluesky), ('site-fonts', site_fonts)):
         try: out = call('sync', {'source': source, 'rows': same_photo(rows())})
         except (OSError, KeyError, ValueError) as e: out = {'error': repr(e)}
         bad += 'error' in out
         print(source, json.dumps(out))
+    print('pairs', json.dumps(call('pairs', {})))
     return bad
 
 
