@@ -7,10 +7,13 @@ look-alike pictures the same, so a guess is good when he has rated something clo
 starting with the photo that settles the most others.
 
 Needs numpy, scikit-learn, pillow, onnxruntime, and clip.onnx (CLIP ViT-B/32 image half) next to this file.
-  learn.py            guess and save
-  learn.py --test     only print how it does on held-back photos
+
+A guess is worked out once per photo and saved with its date and method version. `new` guesses only the photos it is
+handed. The method is taught once and kept in taste.pkl; every 100 new ratings, Goods and Cuts it is taught again, which
+makes a new version, and only then are the older guesses redone.
+  learn.py --test     print how it does on held-back photos
 """
-import concurrent.futures, hashlib, io, json, os, sys, urllib.request
+import concurrent.futures, datetime, io, os, pickle, sys, urllib.request
 import numpy as np
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.isotonic import IsotonicRegression
@@ -19,15 +22,26 @@ from catalog import call
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'pictures.npz')
+TASTE = os.path.join(HERE, 'taste.pkl')
+ENOUGH = 100  # new ratings before it is taught again
 STARS = np.arange(1, 6)
 
 
 def pictures(rows):
-    """One 512-number description per photo, made once and kept."""
-    have = {}
+    """One 512-number description per photo file, made once and kept."""
+    have, came = {}, {}
     if os.path.exists(CACHE):
         z = np.load(CACHE); have = dict(zip(z['ids'].tolist(), z['e']))
-    new = [r for r in rows if r['id'] not in have]
+        if 'look' in z: came = dict(zip(z['ids'].tolist(), z['look'].tolist()))
+    # read again only if the file changed: its look (the saved fingerprint) differs from the one it had then
+    new = [r for r in rows if r['id'] not in have or r.get('new_file') or (r.get('look') and came.get(r['id'], '') not in ('', r['look']))]
+    skip = {r['id'] for r in new}; first = [r for r in rows if r['id'] not in skip and r.get('look') and not came.get(r['id'])]
+    def keep_all():
+        with open(CACHE + '.new', 'wb') as f: np.savez(f, ids=np.array(list(have)), e=np.stack(list(have.values())), look=np.array([came.get(k, '') for k in have]))
+        os.replace(CACHE + '.new', CACHE)
+    if first:
+        for r in first: came[r['id']] = r['look']  # read before looks were kept
+        if not new: keep_all()
     if new:
         import onnxruntime
         from PIL import Image
@@ -48,15 +62,18 @@ def pictures(rows):
                 part = [(r, p) for r, p in zip(new[k:k + 64], pool.map(load, new[k:k + 64])) if p is not None]
                 if not part: continue
                 e = net.run(['image_embeds'], {'pixel_values': np.stack([p for _, p in part])})[0]
-                for (r, _), v in zip(part, e / np.linalg.norm(e, axis=1, keepdims=True)): have[r['id']] = v.astype(np.float32)
-                np.savez(CACHE, ids=np.array(list(have)), e=np.stack(list(have.values())))
+                for (r, _), v in zip(part, e / np.linalg.norm(e, axis=1, keepdims=True)): have[r['id']] = v.astype(np.float32); came[r['id']] = r.get('look') or ''
+                keep_all()
         print('new pictures read:', len(new))
     return have
 
 
-def odds(X, y, Q):
+def trees(X, y): return ExtraTreesClassifier(200, min_samples_leaf=4, max_features=.1, n_jobs=-1, random_state=0).fit(X, y)
+
+
+def odds(X, y, Q, model=None):
     """Chance of each star count: a vote by the closest rated photos, blended with a general taste model."""
-    model = ExtraTreesClassifier(200, min_samples_leaf=4, max_features=.1, n_jobs=-1, random_state=0).fit(X, y)
+    model = model or trees(X, y)
     general = np.zeros((len(Q), 5)); general[:, model.classes_.astype(int) - 1] = model.predict_proba(Q)
     sim = Q @ X.T; near = np.argsort(-sim, 1)[:, :12]; s = np.take_along_axis(sim, near, 1)
     w = np.exp(45 * (s - s[:, :1])); w /= w.sum(1, keepdims=True)
@@ -80,34 +97,51 @@ def held_back(X, y):
     return stars, raw, np.abs(stars - y) <= 1
 
 
-def main():
-    rows = [r for r in call('learning_set', {}) if not r['same_as']]
-    mark = hashlib.sha256(json.dumps(sorted((r['id'], r['stars'], r['hidden']) for r in rows)).encode()).hexdigest()
-    memo = os.path.join(HERE, 'last_learn.txt')
-    if '--test' not in sys.argv and '--force' not in sys.argv and os.path.exists(memo) and open(memo).read() == mark:
-        print('no new ratings, photos or notes since the last guess'); return
+def rated():
+    rows = [r for r in call('learning_set', {}) if r['stars'] and not r['same_as']]
     pic = pictures(rows); rows = [r for r in rows if r['id'] in pic]
-    X = np.stack([pic[r['id']] for r in rows]); y = np.array([r['stars'] or 0 for r in rows])
-    R, U = np.where(y > 0)[0], np.where(y == 0)[0]
-    stars, raw, hit = held_back(X[R], y[R])
-    sure = IsotonicRegression(y_min=0, y_max=.99, out_of_bounds='clip').fit(raw, hit)
-    c = sure.predict(raw)
-    print(f'{len(R)} rated, {len(U)} not. Held back: {hit.mean():.0%} within one star (always saying 3: {(np.abs(3 - y[R]) <= 1).mean():.0%}); '
+    return np.stack([pic[r['id']] for r in rows]), np.array([r['stars'] for r in rows])
+
+
+def teach(version):
+    """Learn his taste from every rating so far. Reads the ratings once; writes nothing to the catalog."""
+    at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    X, y = rated(); stars, raw, hit = held_back(X, y)
+    t = {'version': version, 'taught': at, 'X': X, 'y': y, 'trees': trees(X, y),
+         'sure': IsotonicRegression(y_min=0, y_max=.99, out_of_bounds='clip').fit(raw, hit)}
+    c = t['sure'].predict(raw)
+    print(f'taste version {version}: {len(y)} rated. Held back: {hit.mean():.0%} within one star (always saying 3: {(np.abs(3 - y) <= 1).mean():.0%}); '
           f'when at least 85% sure: {hit[c >= .85].mean():.0%} of {(c >= .85).sum()}; when not: {hit[c < .85].mean():.0%}')
-    if '--test' in sys.argv: return
-    s, w = guess(odds(X[R], y[R], X[U])); conf = sure.predict(w)
-    ask, left = {}, [k for k, i in enumerate(U) if conf[k] < .85 and not rows[i]['hidden']]
-    settles = X[U] @ X[U].T > .87
-    open_ = set(left)
-    while left and len(ask) < 40:
-        k = max(left, key=lambda k: (sum(settles[k][j] for j in open_), -conf[k]))
-        ask[k] = len(ask) + 1; left.remove(k); open_ -= {j for j in open_ if settles[k][j]}
-    out = call('predictions', {'model': 'look-alikes + taste, 1', 'rows': [
-        {'id': rows[i]['id'], 'stars': int(s[k]), 'confidence': round(float(conf[k]), 2), 'ask': ask.get(k)} for k, i in enumerate(U)]})
-    open(memo, 'w').write(mark)
-    call('pairs', {})  # suggestions lean on ratings, so they follow every new guess
-    vis = [k for k, i in enumerate(U) if not rows[i]['hidden']]
-    print('saved', out, '| on the site and unrated:', len(vis), 'sure:', int((conf[vis] >= .85).sum()))
+    return t
 
 
-if __name__ == '__main__': main()
+def taste():
+    """The method as last taught. The version number has its own small file, so a damaged taste.pkl can't bring back an old one."""
+    v = int(open(TASTE + '.version').read()) if os.path.exists(TASTE + '.version') else 1
+    try: return pickle.load(open(TASTE, 'rb'))
+    except FileNotFoundError: pass
+    except Exception as e: print('taste.pkl is damaged, teaching it again:', type(e).__name__)
+    t = teach(v); keep(t); return t
+
+
+def keep(t):
+    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE); open(TASTE + '.version', 'w').write(str(t['version']))
+
+
+def method(t): return f"look-alikes + taste, {t['version']}"
+
+
+def new(rows, t):
+    """Guess for these photos only: [{'id', 'src'}]. Returns how many were saved."""
+    pic = pictures(rows); rows = [r for r in rows if r['id'] in pic]
+    if not rows: return 0
+    s, w = guess(odds(t['X'], t['y'], np.stack([pic[r['id']] for r in rows]), t['trees'])); conf = t['sure'].predict(w)
+    # unsure ones join the end of the list of photos to ask about, least sure first
+    line = {k: 1000 + n for n, k in enumerate(sorted((k for k in range(len(rows)) if conf[k] < .85), key=lambda k: conf[k]))}
+    out = call('predictions', {'model': method(t), 'rows': [{'id': r['id'], 'stars': int(s[k]), 'confidence': round(float(conf[k]), 2), 'ask': line.get(k)} for k, r in enumerate(rows)]})
+    return out['rows']
+
+
+if __name__ == '__main__':
+    if '--test' not in sys.argv: sys.exit(__doc__)
+    teach(0)
