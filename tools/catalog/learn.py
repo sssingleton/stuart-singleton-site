@@ -82,6 +82,10 @@ def held_back(X, y):
 
 def main():
     rows = [r for r in call('learning_set', {}) if not r['same_as']]
+    mark = hashlib.sha256(json.dumps(sorted((r['id'], r['stars'], r['hidden']) for r in rows)).encode()).hexdigest()
+    memo = os.path.join(HERE, 'last_learn.txt')
+    if '--test' not in sys.argv and '--force' not in sys.argv and os.path.exists(memo) and open(memo).read() == mark:
+        print('no new ratings, photos or notes since the last guess'); return
     pic = pictures(rows); rows = [r for r in rows if r['id'] in pic]
     X = np.stack([pic[r['id']] for r in rows]); y = np.array([r['stars'] or 0 for r in rows])
     R, U = np.where(y > 0)[0], np.where(y == 0)[0]
@@ -100,6 +104,8 @@ def main():
         ask[k] = len(ask) + 1; left.remove(k); open_ -= {j for j in open_ if settles[k][j]}
     out = call('predictions', {'model': 'look-alikes + taste, 1', 'rows': [
         {'id': rows[i]['id'], 'stars': int(s[k]), 'confidence': round(float(conf[k]), 2), 'ask': ask.get(k)} for k, i in enumerate(U)]})
+    open(memo, 'w').write(mark)
+    call('pairs', {})  # suggestions lean on ratings, so they follow every new guess
     vis = [k for k, i in enumerate(U) if not rows[i]['hidden']]
     print('saved', out, '| on the site and unrated:', len(vis), 'sure:', int((conf[vis] >= .85).sum()))
 
