@@ -102,7 +102,7 @@ async function home(s) {
     const open = [
       ...s.posts.filter((p) => p.open && !have.has(p.slug)).map((p) => ({ row: p, html: card(p, shortDate(p.release_at)) })),
       ...written.filter((c) => !c.row || c.row.open).map((c) => (c.row
-        ? { ...c, html: c.html.replace(/(<div class="meta"><b>[^<]*<\/b><span>)[^<]*(<\/span>)/, `$1${shortDate(c.row.release_at)}$2`) } : c)),
+        ? { ...c, html: c.html.replace(/(<div class="meta"><b>[^<]*<\/b><span>)([^<]*)(<\/span>)/, (_, a, d, z) => a + (new Date(d) > new Date(c.row.release_at) ? d : shortDate(c.row.release_at)) + z) } : c)),
     ].sort((a, b) => new Date(b.row?.release_at || 0) - new Date(a.row?.release_at || 0));
     const locked = s.posts.filter((p) => !p.open)
       .sort((a, b) => (hasDate(a) ? new Date(a.release_at).getTime() : Infinity) - (hasDate(b) ? new Date(b.release_at).getTime() : Infinity) || 0);
@@ -175,4 +175,9 @@ export async function GET(req) {
     if (plain) return html(plain); // no schedule: the hub still loads, and middleware keeps locked posts shut
     return html('This page can\'t load right now. Please try again in a few minutes.', 503, { 'Retry-After': '120' });
   }
+}
+
+export async function HEAD(req) {
+  const r = await GET(req);
+  return new Response(null, { status: r.status, headers: r.headers });
 }

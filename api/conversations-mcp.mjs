@@ -90,7 +90,7 @@ async function library() {
 
 /* ---------- search ---------- */
 const STOP = new Set('a an and are as at be but by can did do does for from get has have how i if in into is it its me my of on or our so than that the their them then there they this to was we were what when where which who why will with you your'.split(' '));
-const stem = (w) => (w.length > 4 ? w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w);
+const stem = (w) => w.replace(/(.{2,})ies$/, '$1y').replace(/(.{3,}?)(ing|ed|es|s|e)$/, '$1');
 export const words = (t) => (t.toLowerCase().replace(/(\d),(?=\d)/g, '$1').replace(/['’]/g, '').match(/[a-z0-9$%.]*[a-z0-9]/g) || []).filter((w) => !STOP.has(w)).map(stem);
 export function rank(query, units) {
   const q = [...new Set(words(query))];
@@ -166,9 +166,9 @@ async function handleOne(msg) {
       if (!tool) return err(id, -32602, `Unknown tool: ${params.name}`);
       const args = params.arguments || {};
       try {
-        const bad = Object.keys(args).filter((k) => !(k in tool.inputSchema.properties));
+        const bad = Object.keys(args).filter((k) => !Object.hasOwn(tool.inputSchema.properties, k));
         if (bad.length) throw new InputError(`Unknown argument: ${bad.join(', ')}. Accepted: ${Object.keys(tool.inputSchema.properties).join(', ')}.`);
-        if (args.topic !== undefined && !(args.topic in TOPICS)) throw new InputError('topic must be music, photo or make.');
+        if (args.topic !== undefined && !Object.hasOwn(TOPICS, args.topic)) throw new InputError('topic must be music, photo or make.');
         return ok(await RUN[tool.name](args));
       } catch (e) {
         if (!(e instanceof InputError)) console.error('conversations-mcp', String(e));

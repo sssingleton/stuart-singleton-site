@@ -2,7 +2,7 @@
 // can sit in conversations/<slug>/ and still not open until its date.
 //   open post in the repo      -> served as the normal static page
 //   locked post, or a post whose text is stored in Supabase -> /api/conversations
-//   slug not in the schedule   -> untouched (glossary, fonts, images, scripts)
+//   anything not in the schedule -> 404 (glossary, fonts, images and terms.js are always served)
 // ?preview=<key> lets Stuart read locked posts on that browser; ?preview=off ends it.
 const SUPA_URL = 'https://zbcdeglxwrappriwpxwt.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY2RlZ2x4d3JhcHByaXdweHd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MzcyODUsImV4cCI6MjA4OTUxMzI4NX0.IMGxd2IIRvVWgA441aLFtH2VujrZgVRehv2Hb2qNEus';
@@ -66,8 +66,8 @@ export default async function middleware(req) {
     return new Response('This page can\'t load right now. Please try again in a few minutes.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '120', 'Cache-Control': 'no-store' } });
   }
   const post = s.posts.find((p) => p.slug === slug);
-  if (!post) return next();
-  if ((post.open || (s.preview && post.approved)) && !post.stored) return next();
+  // A slug the schedule doesn't list gets a 404 there, so a file deployed before its row stays shut.
+  if (post && (post.open || (s.preview && post.approved)) && !post.stored) return next();
   api.searchParams.set('view', 'post');
   api.searchParams.set('slug', slug);
   return rewrite(api);
