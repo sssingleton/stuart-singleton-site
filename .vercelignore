@@ -13,3 +13,6 @@ generate-*.js
 site_check.js
 *.patch
 pkcs11.txt
+
+# The catalog scripts run on the MacBook, not on the site.
+tools/catalog

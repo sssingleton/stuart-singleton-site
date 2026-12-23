@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog | mr.manager</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- Served at /mr.manager/catalog. This file is public, so it holds no ratings or history: everything comes from
+     catalog_admin() (_sql/2026-12-23-catalog.sql), which answers only a signed-in admin. -->
+<style>
+  :root { --mono:'Share Tech Mono',monospace; --display:'Bebas Neue',sans-serif; --sans:'DM Sans',sans-serif; --line:#1e1e1e; --dim:#8f8f8f; --mid:#b9b9b9; --ok:#7fc29b; --warn:#e0b25a; --bad:#e8796a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#050505; color:#eee; }
+  body { font-family:var(--sans); -webkit-font-smoothing:antialiased; font-size:15px; }
+  a { color:inherit; }
+  :focus-visible { outline:2px solid #ddd; outline-offset:2px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px clamp(16px,4vw,40px) 100px; }
+  .nav { display:flex; flex-wrap:wrap; justify-content:space-between; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--dim); margin-bottom:34px; gap:12px; }
+  .nav a { text-decoration:none; } .nav a:hover { color:#fff; }
+  h1 { font-family:var(--display); font-weight:normal; font-size:clamp(44px,7vw,72px); line-height:.9; margin:0 0 6px; letter-spacing:.02em; }
+  h2 { font-family:var(--display); font-weight:normal; font-size:30px; letter-spacing:.02em; margin:52px 0 4px; }
+  h3 { font-weight:500; font-size:15px; margin:22px 0 6px; }
+  .sub, .note { color:var(--mid); font-weight:300; line-height:1.6; margin:0 0 16px; max-width:70ch; }
+  .note { font-size:14px; color:var(--dim); }
+  .btn { background:none; border:1px solid #4a4a4a; color:#ddd; font:inherit; font-size:14px; padding:10px 14px; cursor:pointer; min-height:44px; white-space:nowrap; }
+  .btn:hover { border-color:#fff; color:#fff; } .btn.solid, .btn[aria-pressed=true] { background:#eee; color:#000; border-color:#eee; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .find { display:flex; gap:8px; margin:22px 0 0; max-width:680px; }
+  input, textarea { background:#101010; border:1px solid #3a3a3a; color:#fff; font:inherit; font-size:16px; padding:11px; width:100%; min-width:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); padding:14px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+  .card img { width:100%; aspect-ratio:4/3; object-fit:contain; background:#0d0d0d; display:block; }
+  .card .t, .rec .name { overflow-wrap:anywhere; } .card .t { line-height:1.35; } .card small, .small { color:var(--dim); font-size:13px; line-height:1.5; }
+  .face { font-size:38px; line-height:1.05; min-height:84px; display:flex; align-items:center; overflow:hidden; overflow-wrap:anywhere; }
+  .stars { display:flex; }
+  .stars button { background:none; border:0; color:#5a5a5a; font-size:25px; line-height:1; width:44px; height:44px; padding:0; cursor:pointer; }
+  .stars button.on { color:#f2d38b; } .stars button.guess { color:#6d6348; } .stars button:hover { color:#fff; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; }
+  .over { position:relative; } .over img { aspect-ratio:4/5; object-fit:cover; }
+  .over span { position:absolute; left:12px; right:12px; bottom:14px; color:#fff; font-size:34px; line-height:1.05; text-shadow:0 1px 14px rgba(0,0,0,.75); overflow-wrap:anywhere; }
+  .rep > div { min-width:0; } .rep small { overflow-wrap:anywhere; } .rep { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rec { border:1px solid #333; padding:18px; margin-top:14px; display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:22px; }
+  .rec img { width:100%; max-height:420px; object-fit:contain; object-position:top left; }
+  .rec .name { font-size:22px; line-height:1.25; } .rec ul { margin:0; padding:0; list-style:none; } .rec li { padding:7px 0; border-bottom:1px solid var(--line); line-height:1.45; font-weight:300; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chips span { border:1px solid #333; padding:3px 8px; font-size:13px; color:var(--mid); }
+  .form { display:grid; gap:14px; max-width:420px; } .form label { display:block; color:var(--mid); } .form input { margin-top:6px; }
+  .bad { color:var(--bad); } .ok { color:var(--ok); }
+  .spin { width:14px; height:14px; border:2px solid #333; border-top-color:#ccc; border-radius:50%; animation:s .8s linear infinite; display:inline-block; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
+  @media (max-width:700px) { .rec { grid-template-columns:1fr; padding:14px; } .grid { grid-template-columns:1fr 1fr; gap:8px; } .grid.wide { grid-template-columns:1fr; } .card { padding:10px; } .stars button { width:auto; flex:1; min-width:0; } .face { font-size:27px; min-height:64px; } .over span { font-size:24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><span><a href="/mr.manager">← mr.manager</a></span><span id="who"></span></nav>
+  <main id="app"><span class="spin"></span></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var sb = supabase.createClient('https://zbcdeglxwrappriwpxwt.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY2RlZ2x4d3JhcHByaXdweHd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MzcyODUsImV4cCI6MjA4OTUxMzI4NX0.IMGxd2IIRvVWgA441aLFtH2VujrZgVRehv2Hb2qNEus');
+  var app = document.getElementById('app'), who = document.getElementById('who'), data = null, faces = null, lookNo = 0;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+  var $ = function (q, el) { return (el || document).querySelector(q); }, all = function (q, el) { return [].slice.call((el || document).querySelectorAll(q)); };
+  function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r.data; }); }
+  function cat(action, args) { return rpc('catalog_admin', { p_action: action, p_args: args || {} }).then(function (d) { if (d && d.error) throw new Error(d.error); return d; }); }
+  function day(d) { var plain = /^\d{4}-\d\d-\d\d$/.test(d); return new Date(d).toLocaleDateString('en-US', { timeZone: plain ? 'UTC' : 'America/Chicago', month:'short', day:'numeric', year:'numeric' }); }
+  function fail(e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><div class="two" style="max-width:320px"><button class="btn" id="again">Try again</button><button class="btn" id="out">Sign in again</button></div>'; $('#again').onclick = boot; $('#out').onclick = function () { sb.auth.signOut({ scope:'local' }).then(boot, boot); }; }
+
+  // Same Supabase session as /mr.manager
+  function boot() {
+    sb.auth.getSession().then(function (r) {
+      if (!r.data.session) return login();
+      return rpc('is_site_admin').then(function (ok) {
+        who.innerHTML = '<a href="#" id="lo">Sign out</a>';
+        $('#lo').onclick = function (e) { e.preventDefault(); sb.auth.signOut().then(function () { location.reload(); }); };
+        if (!ok) { app.innerHTML = '<p class="note">This account can’t open this page.</p>'; return; }
+        try { localStorage.setItem('ss_admin', '1'); } catch (e) {} // Stuart's browser: leave it out of the counts
+        return cat('page').then(function (d) { data = d; draw(); loadFaces(); });
+      });
+    }).catch(fail);
+  }
+  function login() {
+    app.innerHTML = '<h1>Catalog</h1><p class="sub">Sign in with your mr.manager login.</p><form class="form" id="lf">' +
+      '<label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label>' +
+      '<div><button class="btn solid">Sign in</button></div><p class="bad" id="lerr" role="alert"></p></form>';
+    $('#lf').onsubmit = function (e) {
+      e.preventDefault();
+      sb.auth.signInWithPassword({ email:$('#le').value, password:$('#lp').value }).then(function (r) { if (r.error) $('#lerr').textContent = r.error.message; else boot(); });
+    };
+  }
+
+  // The letters live in the type library's own data files (3 MB), so they load after the page is usable.
+  function loadFaces() {
+    if (faces) return faces.then(paint);
+    var get = function (src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
+    faces = Promise.all([get('/labs/type-library/library-data.js'), get('/labs/type-library/library-more.js')]).then(function () {
+      (window.SS_LIB.OURS || []).concat(window.SS_MORE || []).forEach(function (f) { try { document.fonts.add(new FontFace(f.fam, 'url(data:font/otf;base64,' + f.b64 + ')')); } catch (e) {} });
+      return document.fonts.ready;
+    });
+    return faces.then(paint).catch(function () { all('.face').forEach(function (x) { x.title = 'The letters didn’t load'; }); });
+  }
+  function paint() { all('[data-face]').forEach(function (x) { x.style.fontFamily = '"' + x.dataset.face + '", var(--sans)'; }); }
+  var FACE = { 'SSS Display Cut':1, 'SSS Display Split':1, 'SSS Display Triple':1 };
+  function face(c, words) { return 'data-face="' + esc(c.key) + '">' + esc(FACE[c.key] ? words.toUpperCase() : words); }
+
+  function stars(c) {
+    var h = '<div class="stars" role="group" aria-label="Rate ' + esc(c.title) + '" data-rate="' + esc(c.id) + '">';
+    for (var i = 1; i <= 5; i++) h += '<button type="button" data-n="' + i + '" aria-label="' + i + ' star' + (i > 1 ? 's' : '') + '" class="' + (c.stars ? (i <= c.stars ? 'on' : '') : (c.predicted && i <= Math.round(c.predicted) ? 'guess' : '')) + '">★</button>';
+    return h + '</div>';
+  }
+  function saidLine(c) { return c.stars ? 'You said ' + c.stars : c.predicted ? 'My guess is ' + Math.round(c.predicted) + ', ' + Math.round(c.confidence * 100) + '% sure' : 'Not rated yet'; }
+  function fontCard(c) {
+    var t = c.tags || {};
+    return '<div class="card"><div class="face" ' + face(c, c.title) + '</div><div><div class="t">' + esc(c.title) + '</div><small>' + esc(c.id + ' · ' + (t.mood || []).join(', ')) + '</small></div>' + stars(c) + '<small data-said>' + esc(saidLine(c)) + '</small></div>';
+  }
+  function photoCard(c) { return '<div class="card"><img loading="lazy" src="' + esc(c.image) + '" alt=""><div class="t">' + esc(c.title) + '</div>' + stars(c) + '<small data-said>' + esc(saidLine(c)) + '</small></div>'; }
+
+  function draw() {
+    var d = data, fonts = (d.fonts || []).slice().sort(function (a, b) { return (a.stars ? 1 : 0) - (b.stars ? 1 : 0); }), c = d.counts || {};
+    var left = fonts.filter(function (f) { return !f.stars; }).length;
+    app.innerHTML = '<h1>Catalog</h1><p class="sub">' + (c.photo || 0).toLocaleString() + ' photos and ' + (c.font || 0) + ' fonts, each with one record. You have rated ' + d.rated.toLocaleString() + ' photos, and ' + d.posted.toLocaleString() + ' pieces have been used somewhere.' + (d.synced ? ' Posting history was last read ' + day(d.synced) + '.' : '') + '</p>' +
+      '<form class="find" id="ff"><input id="q" type="search" aria-label="Look up a photo or font" placeholder="Photo number, file name, title, font or Instagram link"><button class="btn solid">Look up</button></form><div id="hits" aria-live="polite"></div>' +
+      sec('Photos I’m unsure about', 'These teach me the most. Your stars always replace my guess.', d.ask, photoCard, 'Nothing to ask right now.') +
+      sec('Do these go together?', 'Our fonts on your photos, picked from shared tags. Good and Cut both teach me what to suggest next.', d.pairs, pairCard, 'No pairings to judge yet.') +
+      sec('Is this the same photo?', 'Tap “Same photo” and both records share one history. Nothing is deleted.', d.repeats, repCard, 'No possible repeats waiting.', 'wide') +
+      sec('Your fonts', left ? left + ' of ' + fonts.length + ' still need your stars. I won’t guess on fonts until you have rated some.' : 'All rated.', fonts, fontCard, 'No fonts filed.');
+    wire(app);
+    $('#ff').onsubmit = function (e) { e.preventDefault(); look($('#q').value.trim()); };
+    var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (h) { $('#q').value = h; look(h); }
+  }
+  function sec(title, sub, rows, fn, empty, cls) { return '<section><h2>' + title + '</h2><p class="note">' + (rows && rows.length ? sub : empty) + '</p><div class="grid ' + (cls || '') + '">' + (rows || []).map(fn).join('') + '</div></section>'; }
+  function pairCard(p) {
+    return '<div class="card"><div class="over"><img loading="lazy" src="' + esc(p.a.image) + '" alt="' + esc(p.a.title) + '"><span ' + face(p.b, p.a.title.split(',')[0]) + '</span></div><div class="t">' + esc(p.b.title) + '</div><small>' + esc(p.reason.replace(/^both: /, 'Both ')) + '</small>' + judge(p.a.id, p.b.id) + '</div>';
+  }
+  function judge(a, b) { return '<div class="two" data-pair="' + esc(a) + '" data-with="' + esc(b) + '"><button class="btn" data-v="good">Good</button><button class="btn" data-v="cut">Cut</button></div><small data-said></small>'; }
+  function repCard(r) {
+    var one = function (c) { return '<div><img loading="lazy" src="' + esc(c.image) + '" alt=""><small>' + esc(c.title + ' · ' + c.id) + '</small></div>'; };
+    return '<div class="card"><div class="rep">' + one(r.a) + one(r.b) + '</div><div class="two" data-rep="' + esc(r.a.id) + '" data-with="' + esc(r.b.id) + '"><button class="btn" data-v="repeat">Same photo</button><button class="btn" data-v="different">Different</button></div><small data-said></small></div>';
+  }
+
+  // Every tap saves at once, says so, and can be changed.
+  function save(box, btn, work, done) {
+    var said = box.parentNode.querySelector('[data-said]'), bs = all('button', box);
+    bs.forEach(function (x) { x.disabled = true; }); if (said) { said.className = ''; said.textContent = 'Saving'; }
+    work.then(function () { done(); if (said) said.className = 'ok'; }).catch(function (e) { if (said) { said.className = 'bad'; said.textContent = 'Not saved: ' + (e.message || e); } })
+      .then(function () { bs.forEach(function (x) { x.disabled = false; }); if (document.activeElement === document.body) btn.focus({ preventScroll:true }); /* disabling dropped the focus */ });
+  }
+  function wire(root) {
+    all('[data-rate] button', root).forEach(function (b) { b.onclick = function () {
+      var box = b.parentNode, n = +b.dataset.n, id = box.dataset.rate;
+      save(box, b, cat('rate', { id:id, stars:n }), function () {
+        all('[data-rate="' + id + '"]').forEach(function (x) { all('button', x).forEach(function (y) { y.className = +y.dataset.n <= n ? 'on' : ''; }); var s = $('[data-said]', x.parentNode); if (s) s.textContent = 'You said ' + n; });
+      });
+    }; });
+    var pick = function (sel, send, words) { all(sel + ' button', root).forEach(function (b) { b.onclick = function () {
+      var box = b.parentNode; save(box, b, send(box, b.dataset.v), function () { all('button', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('[data-said]', box.parentNode).textContent = words[b.dataset.v]; });
+    }; }); };
+    pick('[data-pair]', function (x, v) { return cat('feedback', { id:x.dataset.pair, 'with':x.dataset.with, verdict:v, context:'pairing' }); }, { good:'Saved. More like this.', cut:'Saved. Fewer like this.' });
+    pick('[data-rep]', function (x, v) { return cat('repeat', { a:x.dataset.rep, b:x.dataset.with, verdict:v }); }, { repeat:'Saved. One history now.', different:'Saved. Kept as two photos.' });
+    all('[data-note]', root).forEach(function (f) { f.onsubmit = function (e) {
+      e.preventDefault(); var v = (e.submitter || {}).value || 'note', t = $('textarea', f), said = $('[data-said]', f);
+      if (v === 'note' && !t.value.trim()) { said.textContent = 'Write something first.'; return; }
+      var bs = all('button', f), free = function () { bs.forEach(function (x) { x.disabled = false; }); }; bs.forEach(function (x) { x.disabled = true; });
+      cat('feedback', { id:f.dataset.note, verdict:v, note:t.value.trim() || null }).then(function () { t.value = ''; said.className = 'ok'; said.textContent = 'Saved.'; }).catch(function (x) { said.className = 'bad'; said.textContent = 'Not saved: ' + (x.message || x); }).then(free);
+    }; });
+  }
+
+  function look(q) {
+    var box = $('#hits'), asked = ++lookNo; if (!q) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p><span class="spin"></span></p>'; history.replaceState(null, '', '#' + encodeURIComponent(q));
+    cat('lookup', { q:q, limit:6 }).then(function (rows) {
+      if (asked !== lookNo) return; // a newer search is on its way
+      box.innerHTML = rows.length ? rows.map(record).join('') : '<p class="note" style="margin-top:14px">Nothing filed under “' + esc(q) + '”. Try a photo number, a file name like DSCF7224, or part of the title.</p>';
+      wire(box); all('[data-go]', box).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); $('#q').value = a.dataset.go; look(a.dataset.go); }; }); if (faces) faces.then(paint);
+    }).catch(function (e) { if (asked === lookNo) box.innerHTML = '<p class="bad" role="alert">That lookup failed: ' + esc(e.message || e) + '</p>'; });
+  }
+  function use(u) {
+    var where = u.channel === 'website' ? u.account + ' ' + (u.kind || '') : (u.channel || '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' ' + (u.kind || '');
+    var words = esc(day(u.date) + ' · ' + where + (u.channel === 'website' ? '' : ' · ' + (u.account || '')));
+    return '<li>' + (/^https:/.test(u.url || '') ? '<a href="' + esc(u.url) + '" target="_blank" rel="noopener">' + words + '</a>' : words) + '</li>';
+  }
+  function record(r) {
+    var o = r.original || {}, t = r.tags || {}, tags = [].concat(t.subjects || [], t.mood || [], t.series || [], t.fits || [], t.shape || [], t.light || []), u = r.uses, name = r.title || r.file || r.id;
+    var c = { id:r.id, key:o.name, title:name, stars:r.rating && r.rating.stars, predicted:r.predicted && r.predicted.stars, confidence:r.predicted && r.predicted.confidence };
+    return '<article class="rec"><div>' + (r.type === 'font' ? '<div class="face" ' + face(c, name) + '</div>' : /^https:/.test(o.image || '') ? '<img src="' + esc(o.image) + '" alt="' + esc(name) + '">' : '<p class="note">This photo isn’t on the site, so there is no picture here.</p>') + '</div><div>' +
+      '<div class="name">' + esc(name) + '</div><div class="small">' + esc([r.id].concat(r.also_filed_as || []).join(', also ') + (r.place ? ' · ' + r.place : '') + (r.taken ? ' · taken ' + day(r.taken) : '') + (r.status ? ' · ' + r.status : '')) + '</div>' +
+      (r.status === 'hidden' ? '<p class="note" style="margin:12px 0 0">' + esc(saidLine(c)) + '. Rating a hidden photo can publish it, so do that in the Drop Inbox.</p>' : r.status === 'not on the site' ? '' : '<div>' + stars(c) + '<small class="small" data-said>' + esc(saidLine(c)) + '</small></div>') +
+      '<h3>Where it has been used (' + u.posted.length + ')</h3>' + (u.posted.length ? '<ul>' + u.posted.map(use).join('') + '</ul>' : '<p class="note">No posts on record.</p>') +
+      (u.planned.length ? '<h3>Coming up (' + u.planned.length + ')</h3><ul>' + u.planned.map(use).join('') + '</ul>' : '') +
+      (r.pairs_with ? '<h3>Goes with</h3><ul>' + r.pairs_with.map(function (p) { return '<li><a href="#" data-go="' + esc(p.id) + '">' + esc(p.id) + '</a> <span class="small">' + esc(p.reason) + '</span></li>'; }).join('') + '</ul>' : '') +
+      (tags.length ? '<h3>Tags</h3><div class="chips">' + tags.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '<h3>Original</h3><p class="small" style="margin:0;overflow-wrap:anywhere">' + esc(o.master ? o.master.bucket + '/' + o.master.path + ' (' + o.master.width + ' × ' + o.master.height + ')' : o.folder ? 'Socials folder, ' + o.file : o.library ? 'Type library, ' + o.name : 'No full-size master on record') + (/^https:/.test(o.page || '') ? ' · <a href="' + esc(o.page) + '" target="_blank" rel="noopener">See it on the site</a>' : '') + '</p>' +
+      (r.feedback ? '<h3>What you said</h3><ul>' + r.feedback.map(function (f) { return '<li>' + esc(day(f.at) + ' · ' + f.verdict + (f['with'] ? ' with ' + f['with'] : '') + (f.note ? ': ' + f.note : '')) + '</li>'; }).join('') + '</ul>' : '') +
+      '<form data-note="' + esc(r.id) + '" style="margin-top:20px"><label class="small">Tell me something about it<textarea rows="2" maxlength="600" style="margin-top:6px"></textarea></label><div class="two" style="margin-top:8px;max-width:340px"><button class="btn" value="good">Good</button><button class="btn" value="cut">Cut</button><button class="btn" value="note">Just a note</button></div><small class="small" data-said role="status"></small></form></div></article>';
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
