@@ -1,7 +1,7 @@
 #!/bin/zsh
 # install.sh <drop-token>: sets up the Photo Dump watcher on this Mac (safe to run again).
 #   - saves the drop token in the login Keychain (service "photo-drop-token")
-#   - copies photo-drop.sh to ~/Library/Application Support/photo-drop/
+#   - copies photo-drop.sh and exif_helper.py to ~/Library/Application Support/photo-drop/
 #   - makes Photo Dump/Web and Photo Dump/Print if missing
 #   - loads the launchd agent com.stuartsingleton.photo-drop
 # Uninstall: launchctl bootout gui/$(id -u)/com.stuartsingleton.photo-drop; rm ~/Library/LaunchAgents/com.stuartsingleton.photo-drop.plist
@@ -12,6 +12,7 @@ security find-generic-password -s photo-drop-token -w >/dev/null || { echo "Pass
 app="$HOME/Library/Application Support/photo-drop"
 mkdir -p "$app" "$HOME/Downloads/AI Projects/Photo Dump/Web" "$HOME/Downloads/AI Projects/Photo Dump/Print"
 cp "$here/photo-drop.sh" "$app/photo-drop.sh"; chmod +x "$app/photo-drop.sh"
+cp "$here/exif_helper.py" "$app/"
 # ~/Downloads is privacy-protected, so launchd can't let a bare shell script read it. A tiny
 # background app runs the script instead; macOS asks once to let "Photo Drop" use Downloads (Allow).
 rm -rf "$app/Photo Drop.app"
