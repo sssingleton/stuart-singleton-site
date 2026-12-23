@@ -120,6 +120,26 @@ end $$;
 drop trigger if exists trg_catalog_photo on public.photos;
 create trigger trg_catalog_photo after insert or update of drop_hash on public.photos for each row execute function catalog.on_photo();
 
+-- When a photo's public file is swapped, what was worked out from the old file no longer holds. Clearing drop_hash makes the
+-- photo drop fingerprint it again (its fill_hashes), which renews the catalog's copy and then the guess; its tags are redone once.
+create or replace function catalog.on_new_file() returns trigger language plpgsql security definer set search_path to '' as $$
+begin
+  begin
+    if new.src is not null and new.src is distinct from old.src then
+      if new.drop_hash is not distinct from old.drop_hash then new.drop_hash := null; end if;
+      if old.src is not null then
+        perform net.http_post(url := 'https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/smart-tag-photos',
+          headers := jsonb_build_object('Content-Type', 'application/json', 'x-job-token', (select token from public.app_job_tokens where name = 'smart-tag')),
+          body := jsonb_build_object('ids', jsonb_build_array(new.id), 'retag', true), timeout_milliseconds := 140000);
+      end if;
+    end if;
+  exception when others then raise warning 'catalog.on_new_file: %', sqlerrm;
+  end;
+  return new;
+end $$;
+drop trigger if exists trg_catalog_new_file on public.photos;
+create trigger trg_catalog_new_file before update of src on public.photos for each row execute function catalog.on_new_file();
+
 -- ---------- the door: is this already here? ----------
 create or replace function catalog.check_repeat(p jsonb) returns jsonb language plpgsql stable security definer set search_path to '' as $$
 declare k text := coalesce(p->>'kind', 'photo'); out jsonb;
@@ -291,7 +311,7 @@ end $$;
 -- now, photos added since the caller last looked, and how many ratings he has given since the method was last taught.
 create or replace function catalog.todo(p jsonb) returns jsonb language sql stable security definer set search_path to '' as $$
   select jsonb_build_object(
-    'guess', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'src', ph.src) order by ph.id), '[]'::jsonb) from public.photos ph
+    'guess', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'src', ph.src, 'look', fp.value, 'new_file', pr.basis is not null and pr.basis is distinct from fp.value) order by ph.id), '[]'::jsonb) from public.photos ph
         join catalog.assets a on a.source = 'site-photos' and a.source_key = ph.id::text and a.same_as is null
         left join catalog.fingerprints fp on fp.asset_id = a.id and fp.type = 'look'
         left join catalog.predictions pr on pr.asset_id = a.id
@@ -300,6 +320,7 @@ create or replace function catalog.todo(p jsonb) returns jsonb language sql stab
           and not exists (select 1 from catalog.feedback b where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut'))),
     'added', (select coalesce(jsonb_agg(jsonb_build_object('id', ph.id, 'src', ph.src, 'title', ph.title, 'place', ph.place, 'source_filename', ph.source_filename, 'captured_at', ph.captured_at) order by ph.id), '[]'::jsonb)
         from public.photos ph where p ? 'after' and ph.id > (p->>'after')::bigint and ph.src is not null),
+    'no_fingerprint', (select count(*) from public.photos where drop_hash is null and src is not null),
     'rated_since', (select count(*) from public.photo_favorites where p ? 'taught' and rating is not null and starred_at > (p->>'taught')::timestamptz)
                  + (select count(*) from catalog.feedback where p ? 'taught' and with_id is null and verdict in ('good', 'cut') and at > (p->>'taught')::timestamptz)) $$;
 
@@ -319,7 +340,7 @@ end $$;
 -- What the guesses learn from: his ratings, or a Good (4) or Cut (2) where he left no stars, plus the pictures still without either.
 create or replace function catalog.learning_set() returns jsonb language sql stable security definer set search_path to '' as $$
   select jsonb_agg(jsonb_build_object('id', a.id, 'src', p.src, 'stars', coalesce(f.rating, (select case b.verdict when 'good' then 4 else 2 end from catalog.feedback b
-      where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'day', p.captured_at::date))
+      where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'look', p.drop_hash))
   from catalog.assets a join public.photos p on a.source = 'site-photos' and p.id::text = a.source_key left join public.photo_favorites f on f.photo_id = p.id $$;
 
 create or replace function catalog.rate(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
@@ -357,7 +378,7 @@ create or replace function catalog.page_data(p jsonb) returns jsonb language sql
     'counts', (select jsonb_object_agg(k, n) from (select kind k, count(*) n from catalog.assets where same_as is null group by 1) c),
     'rated', (select count(*) from public.photo_favorites where rating is not null),
     'posted', (select count(distinct asset_id) from catalog.uses where state = 'posted' and gone_at is null),
-    'synced', (select max(at) from catalog.sync_log),
+    'synced', (select max(at) from catalog.sync_log where rows + gone > 0),
     'fonts', (select jsonb_agg(catalog.card(a) order by a.id) from catalog.assets a where kind = 'font'),
     'ask', (select jsonb_agg(c) from (select catalog.card(a) c from catalog.assets a join catalog.predictions p on p.asset_id = a.id join public.photos ph on a.source = 'site-photos' and ph.id::text = a.source_key
         where p.ask_rank is not null and not ph.hidden and a.same_as is null and not exists (select 1 from public.photo_favorites f where f.photo_id = ph.id and f.rating is not null)
@@ -389,6 +410,7 @@ end $$;
 
 create or replace function catalog.api(p_action text, p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
 begin
+  if p_action = 'pairs' then return catalog.make_pairs(p->>'id'); end if;  -- on its own: that function comes from 2026-12-23-catalog-pairings.sql
   return case p_action
     when 'lookup' then catalog.lookup(p->>'q', coalesce((p->>'limit')::int, 5))
     when 'check' then catalog.check_repeat(p)
@@ -399,7 +421,6 @@ begin
     when 'predictions' then catalog.save_predictions(p)
     when 'todo' then catalog.todo(p)
     when 'ping' then jsonb_build_object('ok', true)
-    when 'pairs' then catalog.make_pairs(p->>'id')  -- in 2026-12-23-catalog-pairings.sql
     else jsonb_build_object('error', 'unknown action') end;
 end $$;
 

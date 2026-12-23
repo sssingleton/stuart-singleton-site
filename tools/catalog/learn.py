@@ -32,8 +32,16 @@ def pictures(rows):
     have, came = {}, {}
     if os.path.exists(CACHE):
         z = np.load(CACHE); have = dict(zip(z['ids'].tolist(), z['e']))
-        if 'src' in z: came = dict(zip(z['ids'].tolist(), z['src'].tolist()))
-    new = [r for r in rows if r['id'] not in have or came.get(r['id'], '') not in ('', r['src'])]  # '' = read before links were kept
+        if 'look' in z: came = dict(zip(z['ids'].tolist(), z['look'].tolist()))
+    # read again only if the file changed: its look (the saved fingerprint) differs from the one it had then
+    new = [r for r in rows if r['id'] not in have or r.get('new_file') or (r.get('look') and came.get(r['id'], '') not in ('', r['look']))]
+    skip = {r['id'] for r in new}; first = [r for r in rows if r['id'] not in skip and r.get('look') and not came.get(r['id'])]
+    def keep_all():
+        with open(CACHE + '.new', 'wb') as f: np.savez(f, ids=np.array(list(have)), e=np.stack(list(have.values())), look=np.array([came.get(k, '') for k in have]))
+        os.replace(CACHE + '.new', CACHE)
+    if first:
+        for r in first: came[r['id']] = r['look']  # read before looks were kept
+        if not new: keep_all()
     if new:
         import onnxruntime
         from PIL import Image
@@ -54,8 +62,8 @@ def pictures(rows):
                 part = [(r, p) for r, p in zip(new[k:k + 64], pool.map(load, new[k:k + 64])) if p is not None]
                 if not part: continue
                 e = net.run(['image_embeds'], {'pixel_values': np.stack([p for _, p in part])})[0]
-                for (r, _), v in zip(part, e / np.linalg.norm(e, axis=1, keepdims=True)): have[r['id']] = v.astype(np.float32); came[r['id']] = r['src']
-                np.savez(CACHE, ids=np.array(list(have)), e=np.stack(list(have.values())), src=np.array([came.get(k, '') for k in have]))
+                for (r, _), v in zip(part, e / np.linalg.norm(e, axis=1, keepdims=True)): have[r['id']] = v.astype(np.float32); came[r['id']] = r.get('look') or ''
+                keep_all()
         print('new pictures read:', len(new))
     return have
 
@@ -108,12 +116,16 @@ def teach(version):
 
 
 def taste():
-    if os.path.exists(TASTE): return pickle.load(open(TASTE, 'rb'))
-    t = teach(1); keep(t); return t
+    """The method as last taught. The version number has its own small file, so a damaged taste.pkl can't bring back an old one."""
+    v = int(open(TASTE + '.version').read()) if os.path.exists(TASTE + '.version') else 1
+    try: return pickle.load(open(TASTE, 'rb'))
+    except FileNotFoundError: pass
+    except Exception as e: print('taste.pkl is damaged, teaching it again:', type(e).__name__)
+    t = teach(v); keep(t); return t
 
 
 def keep(t):
-    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE)
+    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE); open(TASTE + '.version', 'w').write(str(t['version']))
 
 
 def method(t): return f"look-alikes + taste, {t['version']}"

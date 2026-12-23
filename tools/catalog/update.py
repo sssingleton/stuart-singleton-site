@@ -9,7 +9,7 @@ small question, "anything after the last one I have?". With nothing new it write
 Saved work is in claude-scratch/ig-posted (every Instagram slide and library photo, fingerprinted once) and next to this
 file. The matching itself is posted_tracker's own, given only the new pictures.
 """
-import fcntl, json, os, pickle, shutil, subprocess, sys, urllib.parse
+import fcntl, json, os, pickle, shutil, subprocess, sys, urllib.parse, urllib.request
 import concurrent.futures as cf
 import numpy as np
 from PIL import Image
@@ -28,13 +28,22 @@ def read(name, default=None):
         return default
 
 
+DUE = KEPT + 'report_due'  # present from the first change until the tracker's report is rebuilt, even if a run is cut short
+
+
 def write(name, data, folder=KEPT):
+    if folder == KEPT and name in ('classified.json', 'classified_q.json', 'h_lib.json'): open(DUE, 'w').close()
     with open(folder + name + '.new', 'w' if name.endswith('.json') else 'wb') as f: (json if name.endswith('.json') else pickle).dump(data, f)
     os.replace(folder + name + '.new', folder + name)
 
 
 def small(im, size, mode):
     im = im.convert(mode); im.thumbnail((size, size), Image.LANCZOS); return np.asarray(im, dtype=np.float32)
+
+
+def give_up(key):
+    """Count a failed read. A picture is tried on five runs before it is left for good."""
+    t = read('tries.json', {}); k = json.dumps(key); t[k] = t.get(k, 0) + 1; write('tries.json', t); return t[k] >= 5
 
 
 def look(source, variants=False):
@@ -72,7 +81,7 @@ def instagram():
         d = json.loads(build.get(url)); page = [p for p in d.get('data', []) if p['id'] not in known]; fresh += page
         url = d.get('paging', {}).get('next') if page and len(page) == len(d['data']) else None  # reached one we have: stop
     if fresh: write('ig_media.json', fresh + have)
-    done = {(r[0], r[1]) for r in read('classified.json')} | {tuple(k) for k in read('unreadable.json', [])}
+    done = {(r[0], r[1]) for r in read('classified.json')} | {tuple(k) for k in read('unreadable.json', [])}  # unreadable: tried five times
     slides = {}
     for p in fresh + have:
         for i, c in enumerate((p.get('children') or {}).get('data') or [p]):
@@ -90,6 +99,7 @@ def library(added):
         link = p['src'].replace('/object/public/', '/render/image/public/') + ('?width=500&quality=80' if '/object/public/' in p['src'] else '')
         l = look(link, True)
         new.append((['site', p['id'], p, l[0] if l else {'err': 'unreadable'}, l[3] if l else None], l))
+    new = [(r, l) for r, l in new if l or give_up(['site', r[1]])]
     if not new: return 0
     ok = [(r, l) for r, l in new if l]
     if ok:
@@ -102,13 +112,15 @@ def library(added):
         print('Library:', len(new), 'photos added,', len(found), 'older Instagram slides turn out to be one of them')
         for name, i in (('thumbs_lib.pkl', 1), ('cthumbs_lib.pkl', 2)): d = read(name); d.update({('site', r[1]): l[i] for r, l in ok}); write(name, d)
     write('h_lib.json', lib + [r for r, _ in new])  # last, so a run cut short does these photos again
+    missed = [p['id'] for p in added if str(p['id']) not in known | {str(r[1]) for r, _ in new}]
+    if missed: print('  will try again next run:', missed)
     return len(new)
 
 
 def file_slides(slides):
     """Fingerprint new Instagram slides once, match them to the library and keep both."""
     with cf.ThreadPoolExecutor(6) as pool: looks = dict(zip(slides, pool.map(lambda s: look(s[1]), slides.values())))
-    bad = [list(k) for k, l in looks.items() if l is None]; ok = {k: (slides[k][0], l) for k, l in looks.items() if l}
+    bad = [list(k) for k, l in looks.items() if l is None and give_up(list(k))]; ok = {k: (slides[k][0], l) for k, l in looks.items() if l}
     found = match(ok)
     if ok:
         write('h_ig.json', [h for h in read('h_ig.json') if (h[0], h[1]) not in ok] + [[*k, mt, l[0]] for k, (mt, l) in ok.items()])
@@ -133,7 +145,9 @@ def feed_folders():
     if not todo and set(seen) == set(now): print('Feed folders: nothing new'); return 0
     looks = {k: look(p) for k, p in todo.items()}
     found = match({k: ('IMAGE', l) for k, l in looks.items() if l})
-    write('classified_q.json', [r for r in cls if r[1] in now and ('set', r[1]) not in todo] + found); write('feed_files.json', now)
+    for k, l in looks.items():
+        if l is None and not give_up([k[1], now[k[1]]]): del now[k[1]]  # not noted as seen, so the next run tries it again
+    write('classified_q.json', [r for r in cls if os.path.exists(f'{top}/{r[1]}') and ('set', r[1]) not in todo] + found); write('feed_files.json', now)
     print('Feed folders:', len(todo), 'new or changed slides,', len(set(seen) - set(now)), 'gone'); return 1
 
 
@@ -145,19 +159,43 @@ def main():
         try: return f(*a)
         except (Exception, SystemExit) as e: bad = 1; print(f'{f.__name__} failed: {type(e).__name__}: {str(e).split("access_token")[0][:200]}')
     import learn
-    t = learn.taste()
-    todo = step(catalog.call, 'todo', {'model': learn.method(t), 'taught': t['taught'], 'after': max(r[1] for r in read('h_lib.json') if r[0] == 'site')}) or {'guess': [], 'added': [], 'rated_since': 0}
+    t = step(learn.taste)
+    # every photo up to `after` is fingerprinted; ones still failing are asked for again
+    def last():
+        have = sorted(r[1] for r in read('h_lib.json') if r[0] == 'site'); waiting = [json.loads(k)[1] for k in read('tries.json', {}) if json.loads(k)[0] == 'site']
+        return min([have[-1]] + [i - 1 for i in waiting if i not in set(have)])
+    after = step(last); want = {'after': after} if after else {}
+    if t: want.update(model=learn.method(t), taught=t['taught'])
+    todo = step(ask, want) or {}
+    if todo.get('no_fingerprint') and step(fill, todo['no_fingerprint']): todo = step(ask, want) or todo
+    added = step(library, todo['added']) if todo.get('added') else 0
     slides = step(instagram)
-    changed = step(library, todo['added']) if todo['added'] else 0
-    if slides: changed = (step(file_slides, slides) or 0) + (changed or 0)
-    changed = (step(feed_folders) or 0) + (changed or 0)
-    if changed: step(lambda: subprocess.run([sys.executable, TOOLS + '/report.py'], check=True, stdout=subprocess.DEVNULL))
-    bad |= bool(step(catalog.sync))
-    if todo['rated_since'] >= learn.ENOUGH:
-        t = learn.teach(t['version'] + 1); learn.keep(t)
-        todo = step(catalog.call, 'todo', {'model': learn.method(t)}) or todo
-    print('Predicted ratings:', step(learn.new, todo['guess'], t) if todo['guess'] else 'nothing new')
+    if slides: step(file_slides, slides)
+    step(feed_folders)
+    if os.path.exists(DUE) and step(report): os.remove(DUE)
+    bad |= bool(step(catalog.sync, bool(added)))
+    if t and todo.get('rated_since', 0) >= learn.ENOUGH:
+        def again(): n = learn.teach(t['version'] + 1); learn.keep(n); return n
+        t = step(again) or t; todo = step(ask, {'model': learn.method(t)}) or {}
+    print('Predicted ratings:', step(learn.new, todo['guess'], t) if t and todo.get('guess') else 'nothing new')
     return bad
+
+
+def ask(want):
+    out = catalog.call('todo', want)
+    if 'error' in out: raise RuntimeError(out['error'])
+    return out
+
+
+def report():
+    subprocess.run([sys.executable, TOOLS + '/report.py'], check=True, stdout=subprocess.DEVNULL); return True
+
+
+def fill(n):
+    """Photos added or swapped in mr.manager have no fingerprint. The photo drop's own filler makes it, so all are made alike."""
+    token = subprocess.run(['security', 'find-generic-password', '-s', 'photo-drop-token', '-w'], capture_output=True, text=True, check=True).stdout.strip()
+    req = urllib.request.Request(catalog.API.split('/rest/')[0] + '/functions/v1/photo-drop-intake', json.dumps({'fill_hashes': min(n, 80)}).encode(), {'Content-Type': 'application/json', 'x-drop-token': token})
+    out = json.load(urllib.request.urlopen(req, timeout=140)); print('Fingerprints:', out.get('filled'), 'made,', out.get('left'), 'left'); return out.get('filled')
 
 
 if __name__ == '__main__': sys.exit(main())

@@ -6,6 +6,7 @@
 -- given a pairing, which moves that font up or down for photos sharing the tags of the one he judged.
 -- Worked out once per photo: when it is tagged, when he rates it and when he judges one of its pairings. make_pairs() with
 -- no photo does the whole library, for a new method only.
+drop function if exists catalog.make_pairs();  -- the first draft took no photo
 create or replace function catalog.make_pairs(p_photo text default null) returns jsonb language plpgsql security definer set search_path to '' as $$
 declare n int; g int;
 begin

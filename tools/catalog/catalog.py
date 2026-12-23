@@ -163,8 +163,9 @@ def save(path, text):
     os.replace(path + '.new', path)
 
 
-def sync():
-    """Compare each source with what was last sent, kept in sent.json, and send only the difference."""
+def sync(retry=False):
+    """Compare each source with what was last sent, kept in sent.json, and send only the difference.
+    Posts of something not filed yet wait under 'waiting' and are sent again when a photo is added (retry)."""
     bad, memo = 0, os.path.join(HERE, 'sent.json')
     try: sent = json.load(open(memo))
     except (OSError, ValueError): sent = {}  # first run, or a damaged file: send whole lists; the database only writes what differs
@@ -173,14 +174,15 @@ def sync():
             now = {}
             for r in sorted(same_photo(rows()), key=lambda r: json.dumps(r, sort_keys=True)): now.setdefault(r['asset'] + '\t' + r['ref'], r)
             if source in sent:
-                old = sent[source]
+                old = {k: r for k, r in sent[source].items() if not (retry and k in sent.get('waiting', {}).get(source, []))}
                 change = {'changed': [r for k, r in now.items() if old.get(k) != r], 'gone': [{'asset': r['asset'], 'ref': r['ref']} for k, r in old.items() if k not in now]}
                 if not change['changed'] and not change['gone']: print(source, 'nothing new'); continue
             else: change = list(now.values())
             out = call('sync', {'source': source, 'rows': change})
             if 'error' not in out:
-                lost = set(out.get('unknown_assets') or [])  # not filed yet: left out of the memo, so they are sent again next time
-                sent[source] = {k: r for k, r in now.items() if r['asset'] not in lost}; save(memo, json.dumps(sent))
+                lost = set(out.get('unknown_assets') or []); before = [] if retry or source not in sent else sent.get('waiting', {}).get(source, [])
+                sent.setdefault('waiting', {})[source] = [k for k, r in now.items() if r['asset'] in lost or k in before]
+                sent[source] = now; save(memo, json.dumps(sent))
         except (Exception, SystemExit) as e:  # one broken source never stops the others
             out = {'error': repr(e)}
         bad += 'error' in out
@@ -199,7 +201,7 @@ def check(path):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] not in ('lookup', 'check', 'sync', 'feedback'): sys.exit(__doc__)
-    if a[0] == 'sync': sys.exit(sync())
+    if a[0] == 'sync': sys.exit(sync(retry=True))
     if a[0] == 'lookup': print(json.dumps(call('lookup', {'q': ' '.join(a[1:])}), indent=1, ensure_ascii=False))
     if a[0] == 'check': print(json.dumps(check(a[1]), indent=1))
     if a[0] == 'feedback':
