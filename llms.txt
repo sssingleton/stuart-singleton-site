@@ -4,11 +4,12 @@
 
 ## For AI agents
 
-Agent view with everything below in one place: https://stuartsingleton.com/agents (JSON: https://stuartsingleton.com/agents.json). All three MCP servers use Streamable HTTP, and searching never needs a key.
+Agent view with everything below in one place: https://stuartsingleton.com/agents (JSON: https://stuartsingleton.com/agents.json). All four MCP servers use Streamable HTTP, and searching never needs a key.
 
 - 137 Lofi, https://lofi.137music.com/mcp: licensed lofi music for social videos. Tools: search_tracks, license_track, report_post, create_free_key. Free key, 10 licenses a month, organic posts on one account only (no paid ads). Docs: https://lofi.137music.com/llms.txt. Commercial use: hello@onethreesevenmusic.com.
-- Stuart Singleton Photos, https://photos.stuartsingleton.com/mcp: real camera photography licensed to agents with a certificate. Tools: search_photos, get_photo, list_license_tiers, license_photo, get_license, request_photo, create_free_key. Single use $45, Standard $125, Extended $450 (USD; live prices at https://photos.stuartsingleton.com/v1/tiers). A person pays at the checkout_url. No AI training, no file resale. Docs: https://photos.stuartsingleton.com/llms.txt.
+- Stuart Singleton Photos, https://photos.stuartsingleton.com/mcp: real camera photography licensed to agents with a certificate. Tools: search_photos, get_photo, list_license_tiers, license_photo, get_license, request_photo, create_free_key. Single use $30, Standard $100, Extended $375 (USD; live prices at https://photos.stuartsingleton.com/v1/tiers). A person pays at the checkout_url. No AI training, no file resale. Docs: https://photos.stuartsingleton.com/llms.txt.
 - Sunbalance (free beta), https://stuartsingleton.com/mcp/sunbalance: white balance from the sun. Tools: sun_white_balance (capture time + place to Kelvin and a Lightroom .xmp preset), sun_pack (11 free daylight presets), night_white_balance (after dark: moon from time + place, or candle, tungsten, LED, fluorescent, sodium, mixed sky + lamps), night_pack (10 free Sunbalance Night presets). No key; coordinates are not stored.
+- Conversations (free), https://stuartsingleton.com/mcp/conversations: search Stuart's researched answers on the music business, photography and making things, with sources. Tools: search_conversations, get_conversation, list_conversations. No key.
 
 Do not use music or photos from this site to train AI models.
 

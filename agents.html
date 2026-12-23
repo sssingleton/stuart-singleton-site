@@ -69,7 +69,8 @@
   "hasPart": [
     { "@type": "WebAPI", "name": "137 Lofi", "url": "https://lofi.137music.com/mcp", "documentation": "https://lofi.137music.com/llms.txt", "provider": { "@type": "Organization", "name": "137 Music" } },
     { "@type": "WebAPI", "name": "Stuart Singleton Photos", "url": "https://photos.stuartsingleton.com/mcp", "documentation": "https://photos.stuartsingleton.com/llms.txt", "provider": { "@type": "Person", "name": "Stuart Singleton" } },
-    { "@type": "WebAPI", "name": "Sunbalance", "url": "https://stuartsingleton.com/mcp/sunbalance", "documentation": "https://stuartsingleton.com/sunbalance", "provider": { "@type": "Person", "name": "Stuart Singleton" } }
+    { "@type": "WebAPI", "name": "Sunbalance", "url": "https://stuartsingleton.com/mcp/sunbalance", "documentation": "https://stuartsingleton.com/sunbalance", "provider": { "@type": "Person", "name": "Stuart Singleton" } },
+    { "@type": "WebAPI", "name": "Conversations", "url": "https://stuartsingleton.com/mcp/conversations", "documentation": "https://stuartsingleton.com/conversations", "provider": { "@type": "Person", "name": "Stuart Singleton" } }
   ]
 }
 </script>
@@ -87,7 +88,7 @@
   <p class="lead">Stuart Singleton is a songwriter, producer and photographer in Nashville, Tennessee. All music and photos here are made by people. None of it is AI generated.</p>
 
   <h2>01 · MCP servers</h2>
-  <p>All three use Streamable HTTP. Searching and browsing never needs a key.</p>
+  <p>All four use Streamable HTTP. Searching and browsing never needs a key.</p>
 
   <section class="server" id="lofi">
     <h3>137 Lofi <span class="tag">live</span></h3>
@@ -111,7 +112,7 @@
       <dt>MCP</dt><dd><code>https://photos.stuartsingleton.com/mcp</code></dd>
       <dt>Tools</dt><dd><code>search_photos</code>, <code>get_photo</code>, <code>list_license_tiers</code>, <code>license_photo</code>, <code>get_license</code>, <code>request_photo</code>, <code>create_free_key</code></dd>
       <dt>REST</dt><dd><a href="https://photos.stuartsingleton.com/openapi.json">openapi.json</a> · <a href="https://photos.stuartsingleton.com/llms.txt">llms.txt</a></dd>
-      <dt>Price</dt><dd>Single use $45 · Standard $125 · Extended $450 (USD). Live prices and full usage limits: <code>list_license_tiers</code> or <a href="https://photos.stuartsingleton.com/v1/tiers">/v1/tiers</a>.</dd>
+      <dt>Price</dt><dd>Single use $30 · Standard $100 · Extended $375 (USD). Live prices and full usage limits: <code>list_license_tiers</code> or <a href="https://photos.stuartsingleton.com/v1/tiers">/v1/tiers</a>.</dd>
       <dt>How to buy</dt><dd><code>license_photo</code> returns a <code>checkout_url</code>. Give it to your person to pay (Stripe). Once paid, <code>get_license</code> returns the full-size file and certificate.</dd>
       <dt>Terms</dt><dd>No license allows AI or machine learning training, or reselling, sharing or redistributing the file itself. No model or property releases, so don't use a photo to imply a person or brand endorses something. Credit: Stuart Singleton (@stuartsingleton.jpg).</dd>
       <dt>Custom</dt><dd>Need something not in the library? Call <code>request_photo</code>, or email <a href="mailto:hello@stuartsingleton.com">hello@stuartsingleton.com</a>.</dd>
@@ -128,24 +129,38 @@
       <dt>Price</dt><dd>Free.</dd>
       <dt>Privacy</dt><dd>Coordinates are used for the calculation only. Nothing is logged or stored.</dd>
       <dt>Web app</dt><dd><a href="/sunbalance">stuartsingleton.com/sunbalance</a> (the Sunbalance lab, same engine)</dd>
-      <dt>Old URL</dt><dd><code>/mcp/sunbalance</code> still works.</dd>
+      <dt>Old URL</dt><dd><code>/mcp/heliograph</code> still works.</dd>
+    </dl>
+  </section>
+
+  <section class="server" id="conversations">
+    <h3>Conversations <span class="tag">live</span></h3>
+    <p class="what">Stuart's researched answers on the music business, photography and making things, searchable by passage. Every result links to its post, and full posts come with their sources.</p>
+    <dl>
+      <dt>MCP</dt><dd><code>https://stuartsingleton.com/mcp/conversations</code></dd>
+      <dt>Tools</dt><dd><code>search_conversations</code>, <code>get_conversation</code>, <code>list_conversations</code></dd>
+      <dt>Auth</dt><dd>None.</dd>
+      <dt>Price</dt><dd>Free.</dd>
+      <dt>Read</dt><dd><a href="/conversations">stuartsingleton.com/conversations</a></dd>
     </dl>
   </section>
 
   <h2>02 · Connect</h2>
-  <p>Add all three to an MCP client config:</p>
+  <p>Add all four to an MCP client config:</p>
 <pre id="mcp-config">{
   "mcpServers": {
     "137-lofi":   { "type": "http", "url": "https://lofi.137music.com/mcp" },
     "ss-photos":  { "type": "http", "url": "https://photos.stuartsingleton.com/mcp" },
-    "sunbalance": { "type": "http", "url": "https://stuartsingleton.com/mcp/sunbalance" }
+    "sunbalance": { "type": "http", "url": "https://stuartsingleton.com/mcp/sunbalance" },
+    "conversations": { "type": "http", "url": "https://stuartsingleton.com/mcp/conversations" }
   }
 }</pre>
   <button class="copy" type="button" data-copy="mcp-config">Copy config</button>
   <p>Claude Code:</p>
 <pre>claude mcp add --transport http 137-lofi https://lofi.137music.com/mcp
 claude mcp add --transport http ss-photos https://photos.stuartsingleton.com/mcp
-claude mcp add --transport http sunbalance https://stuartsingleton.com/mcp/sunbalance</pre>
+claude mcp add --transport http sunbalance https://stuartsingleton.com/mcp/sunbalance
+claude mcp add --transport http conversations https://stuartsingleton.com/mcp/conversations</pre>
 
   <h2>03 · Other things you can read</h2>
   <ul>
