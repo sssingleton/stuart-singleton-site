@@ -110,11 +110,12 @@ for entry in "${queue[@]}"; do
   model=$(mdls -raw -name kMDItemAcquisitionModel "$f" 2>/dev/null); [[ $model == "(null)" ]] && model=""
   taken=$(mdls -raw -name kMDItemContentCreationDate "$f" 2>/dev/null); [[ $taken == "(null)" ]] && taken=""
   taken=${taken/ +0000/Z}; taken=${taken/ /T}
+  [[ $taken == 1970-* ]] && taken=""   # the epoch means "unknown"
   # network shares have no Spotlight metadata: read the EXIF ourselves
-  if [[ -z "$taken" || "$taken" == 1970-* || -z "$model" ]]; then
-    if ex=$(python3 "${0:A:h}/exif_helper.py" "$f" 2>/dev/null); then
+  if [[ -z "$taken" || -z "$model" ]]; then
+    if ex=$(python3 "${0:A:h}/exif_helper.py" "$master" 2>/dev/null); then
       [[ -z "$model" ]] && model=${ex%%	*}
-      [[ -z "$taken" || "$taken" == 1970-* ]] && taken=${ex#*	}
+      [[ -z "$taken" ]] && taken=${ex#*	}
     else
       log "NOTE $folder/$name: exif_helper.py is missing or failed"
     fi
@@ -134,11 +135,11 @@ for entry in "${queue[@]}"; do
 
   resp=$(curl "${args[@]}" -w '\n%{http_code}' "$URL" 2>&1)
   code=${resp##*$'\n'}; body=${resp%$'\n'*}
+  # Count server errors in a row. A photo that is too big or unreadable isn't server trouble.
+  if [[ $code == 2* || $body == *"exceeded the maximum"* || $body == *"could not fingerprint"* ]]; then errs=0; else errs=$(( ${errs:-0} + 1 )); fi
   if (( MATCH )); then
     print -r -- "$(date '+%Y-%m-%d %H:%M:%S')  $code  $name  $taken  ${body[1,120]}" >> "$DUMP/_name-match-log.txt"
-    continue
-  fi
-  if [[ $code == 200 ]]; then
+  elif [[ $code == 200 ]]; then
     if [[ $mode == move ]]; then
       dest="${f:h}/Sent to site/$(date +%Y-%m-%d)"
       mkdir -p "$dest"
@@ -151,9 +152,7 @@ for entry in "${queue[@]}"; do
   else
     log "FAILED $folder/$name (HTTP $code) ${body[1,200]}; will retry next run"
   fi
-  # Stop after 3 server errors in a row, and pause between photos if asked, so a big batch can't
-  # stall the site's database. A master over the size limit isn't server trouble.
-  if [[ $code == 2* || $body == *"exceeded the maximum"* ]]; then errs=0; else errs=$(( ${errs:-0} + 1 )); fi
+  # Stop after 3, and pause between photos if asked, so a big batch can't stall the site's database.
   if (( ${errs:-0} >= 3 )); then log "STOPPED after 3 server errors in a row"; break; fi
   sleep ${PHOTO_DROP_PAUSE:-0}
 done
