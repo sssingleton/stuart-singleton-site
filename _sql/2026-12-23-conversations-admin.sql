@@ -40,7 +40,7 @@ begin
     'since', (select min(day) from ev),
     'posts', coalesce((select jsonb_agg(jsonb_build_object(
         'slug', c.slug, 'no', c.no, 'title', c.title, 'topic', c.topic, 'teaser', c.teaser, 'read_min', c.read_min,
-        'release_at', c.release_at, 'approved', c.approved, 'listed', c.listed, 'updated_at', c.updated_at,
+        'release_at', c.release_at, 'approved', c.approved, 'listed', c.listed, 'list_from', c.list_from, 'updated_at', c.updated_at,
         'open', (c.approved and c.release_at is not null and c.release_at <= now()),
         'stored', c.html is not null,
         'views', coalesce(p.views, 0), 'visitors', coalesce(p.visitors, 0), 'reads', coalesce(p.reads, 0),
