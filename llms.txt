@@ -52,6 +52,7 @@ Free, in-depth guides by Stuart, each with a text playbook you can paste into Cl
 - [Build a second brain your AI can read](https://stuartsingleton.com/guides/second-brain-for-ai)
 - [Connect Claude to Instagram](https://stuartsingleton.com/guides/connect-claude-to-instagram)
 - [Build a print-on-demand merch store](https://stuartsingleton.com/guides/print-on-demand-merch-store)
+- [Who owns a song: masters and publishing](https://stuartsingleton.com/guides/masters-vs-publishing)
 - [Where to register a song](https://stuartsingleton.com/guides/where-to-register-a-song)
 
 ## Contact

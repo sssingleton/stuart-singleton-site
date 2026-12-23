@@ -7,6 +7,8 @@
     { "source": "/guides/home-server-tailscale-playbook.txt", "destination": "/guides/access-your-files-anywhere-playbook.txt", "permanent": true },
     { "source": "/solar", "destination": "/sunbalance", "permanent": true },
     { "source": "/heliograph", "destination": "/sunbalance", "permanent": true },
+    { "source": "/conversations/masters-vs-publishing", "destination": "/guides/masters-vs-publishing", "permanent": true },
+    { "source": "/conversations/where-to-register-a-song", "destination": "/guides/where-to-register-a-song", "permanent": true },
     { "source": "/conversations/heliograph", "destination": "/conversations/sunbalance", "permanent": true },
     { "source": "/shop/presets/heliograph-sun-pack", "destination": "/shop/presets/sunbalance-pack", "permanent": true },
     { "source": "/shop/presets/heliograph-sun-triad", "destination": "/shop/presets/sunbalance-triad", "permanent": true },

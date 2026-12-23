@@ -60,6 +60,7 @@ nav.top ul a[aria-current]{border-bottom:1px solid currentColor}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--rule)}
 .card{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.card[hidden]{display:none}
 .card .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
 .pill{border:1px solid var(--ink);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:12px}
 .card h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(32px,3vw,40px);line-height:1;letter-spacing:-.015em;text-wrap:balance}
@@ -115,7 +116,7 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
 </header>
 
 <section aria-label="Start here">
-  <div class="bar"><h2>Start here</h2><span class="meta">Updated November 17, 2026</span></div>
+  <div class="bar"><h2>Start here</h2><span class="meta">Updated December 23, 2026</span></div>
   <div class="feature">
     <div>
       <p class="k">No. 01 · Music business</p>
@@ -123,7 +124,7 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
     </div>
     <div style="align-self:end">
       <p class="dek">Kevin Kelly's famous math, rerun in 2026 dollars. How many superfans an artist really has, what followers are worth, and what to track instead.</p>
-      <div class="meta"><span>9 min read</span><span>October 18, 2026</span></div>
+      <div class="meta"><span>12 min read</span><span>December 23, 2026</span></div>
     </div>
   </div>
 </section>
@@ -143,19 +144,7 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
       <div class="top"><span class="pill">Music business</span><span>No. 01</span></div>
       <h3><a href="/conversations/1000-true-fans">Does the 1,000 true fans theory actually work?</a></h3>
       <p>The real math for musicians, adjusted to 2026.</p>
-      <div class="meta"><b>9 min</b><span>Oct 18, 2026</span></div>
-    </article>
-    <article class="card" data-t="music">
-      <div class="top"><span class="pill">Music business</span><span>No. 02</span></div>
-      <h3><a href="/conversations/masters-vs-publishing">Who owns a song: masters or publishing?</a></h3>
-      <p>The two copyrights in every song, who usually holds each, and who pays them.</p>
-      <div class="meta"><b>8 min</b><span>Nov 17, 2026</span></div>
-    </article>
-    <article class="card" data-t="music">
-      <div class="top"><span class="pill">Music business</span><span>No. 03</span></div>
-      <h3><a href="/conversations/where-to-register-a-song">How to collect every penny from your music</a></h3>
-      <p>Where every song needs to be registered, and who handles each one.</p>
-      <div class="meta"><b>9 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>12 min</b><span>Dec 23, 2026</span></div>
     </article>
     <article class="card" data-t="music">
       <div class="top"><span class="pill">Music business</span><span>No. 04</span></div>
@@ -167,25 +156,25 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
       <div class="top"><span class="pill">Music business</span><span>No. 10</span></div>
       <h3><a href="/conversations/cover-songs">Why did artists stop releasing cover songs?</a></h3>
       <p>Who gets paid on a cover, and why they faded from the charts.</p>
-      <div class="meta"><b>7 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>7 min</b><span>Dec 23, 2026</span></div>
     </article>
     <article class="card" data-t="music">
       <div class="top"><span class="pill">Music business</span><span>No. 09</span></div>
       <h3><a href="/conversations/independent-artist">If you need a team, are you really an independent artist?</a></h3>
       <p>The independent-versus-label divide, and the deals in between.</p>
-      <div class="meta"><b>6 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>6 min</b><span>Dec 23, 2026</span></div>
     </article>
     <article class="card" data-t="make">
       <div class="top"><span class="pill">Making things</span><span>No. 05</span></div>
       <h3><a href="/conversations/analog-vs-digital-recording">Is analog recording actually better than digital?</a></h3>
       <p>Sampling theory, the blind tests, and why most records use both.</p>
-      <div class="meta"><b>7 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>8 min</b><span>Dec 23, 2026</span></div>
     </article>
     <article class="card" data-t="photo">
       <div class="top"><span class="pill">Photography</span><span>No. 06</span></div>
       <h3><a href="/conversations/why-film-looks-different">Why is light harder to capture than sound?</a></h3>
       <p>Why light is so much harder to digitize than sound.</p>
-      <div class="meta"><b>7 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>9 min</b><span>Dec 23, 2026</span></div>
     </article>
     <article class="card" data-t="photo">
       <div class="top"><span class="pill">Photography</span><span>No. 07</span></div>
@@ -197,7 +186,7 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
       <div class="top"><span class="pill">Photography</span><span>No. 08</span></div>
       <h3><a href="/conversations/sunbalance">Can the sun tell you the color of a photo?</a></h3>
       <p>Sun height, the color of daylight, and the question that became Sunbalance.</p>
-      <div class="meta"><b>6 min</b><span>Nov 17, 2026</span></div>
+      <div class="meta"><b>7 min</b><span>Dec 23, 2026</span></div>
     </article>
   </div>
 </section>
@@ -205,7 +194,7 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
 <section class="topics" aria-label="Topics">
   <h2 id="topics">Topics</h2>
   <ul>
-    <li id="music-business"><em>Music business</em><span>Fans, rights, royalties, releases, and how labels work in 2026.</span><small>6 posts</small></li>
+    <li id="music-business"><em>Music business</em><span>Fans, rights, royalties, releases, and how labels work in 2026. For step-by-step help, see the <a href="/guides">guides</a>.</span><small>4 posts</small></li>
     <li id="photography"><em>Photography</em><span>Film, digital, light, and the science behind how photos look.</span><small>3 posts</small></li>
     <li id="making-things"><em>Making things</em><span>Tools, workflow, and building creative work with AI without letting it make the art.</span><small>1 post</small></li>
   </ul>

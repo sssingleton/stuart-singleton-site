@@ -212,6 +212,16 @@
   svg.day{width:100%;height:auto;display:block;overflow:visible}
 
   .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,36px);margin:44px 0 0;font-size:11px;line-height:1.7;letter-spacing:.03em}
+  .use{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin:48px 0 0;font-size:12px;line-height:1.7;letter-spacing:.02em}
+  .use p{margin:0 0 12px;color:#3b373e}
+  .use ul,.use ol{list-style:none;margin:0;padding:0}
+  .use li{padding:12px 0;border-top:1px solid var(--rule);color:#3b373e}
+  .use li b{display:block;font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.2;letter-spacing:0;color:var(--ink)}
+  .use li b a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}
+  .use li b i{font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mag);margin-left:8px}
+  .use code{font-family:var(--type);font-weight:700;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+  .use .urlrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--ink);padding:9px 11px;margin:8px 0 2px}
+  .use .urlrow button{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:0;padding:8px 12px;cursor:pointer;flex:none}
   .notes h3{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 6px}
   .notes h3 span{color:var(--mag);font-family:var(--mono);font-size:10px;letter-spacing:.2em;margin-right:8px;vertical-align:middle}
   .notes p{margin:0 0 8px;color:#3b373e}
@@ -225,7 +235,7 @@
   @media (max-width:940px){
     .stage{grid-template-columns:minmax(0,1fr)}
     .dialcol{position:relative;top:0}
-    .notes{grid-template-columns:1fr}
+    .notes,.use{grid-template-columns:1fr}
   }
   @media (max-width:560px){
     .nav > div:last-child{display:none}
@@ -405,6 +415,28 @@
     </div>
   </section>
 
+  <section class="use" aria-label="Presets and Claude">
+    <div id="presets">
+      <div class="step"><span class="n">↓</span><span class="t">Just want presets?</span></div>
+      <p>These packs are built from the same sun model. Pick the light you were in and skip the time and place.</p>
+      <ul>
+        <li><b><a href="/shop/presets/sunbalance-pack">Sunbalance Pack</a><i>Free</i></b>11 Lightroom presets for daylight, from blue hour and golden hour to overcast and open shade.</li>
+        <li><b><a href="/shop/presets/sunbalance-triad">Sunbalance Triad</a><i>Paid</i></b>White balance plus a color grade built around it.</li>
+        <li><b>Sunbalance Night<i>Free in Claude</i></b>10 presets for after dark: moonlight, candles, tungsten, LEDs and streetlights. Ask for them once Claude is connected.</li>
+      </ul>
+    </div>
+    <div id="claude">
+      <div class="step"><span class="n">+</span><span class="t">Add it to Claude</span><span class="s">free · no account</span></div>
+      <p>Sunbalance also runs as an MCP server, a standard way to give an AI assistant tools it can use. Tell Claude when and where you took a photo, and it runs this same sun math and hands you the preset.</p>
+      <ol>
+        <li><b>1. Open connectors</b>In Claude, go to Customize, then Connectors. Click + Add, then Add custom connector.</li>
+        <li><b>2. Paste this address</b>
+          <div class="urlrow"><code id="mcpUrl">https://stuartsingleton.com/mcp/sunbalance</code><button type="button" id="mcpCopy">Copy</button></div>Name it Sunbalance, click Continue, choose No sign in, then Add.</li>
+        <li><b>3. Turn it on and ask</b>In a chat, click +, then Connectors, and switch it on. Try: “I took this in Nashville on November 24 at 4:42 pm. What white balance should I use?”</li>
+      </ol>
+      <p style="margin-top:12px">Claude’s free plan allows one custom connector. On Team and Enterprise plans, an owner adds it first. In Claude Code: <code>claude mcp add --transport http sunbalance https://stuartsingleton.com/mcp/sunbalance</code></p>
+    </div>
+  </section>
   <footer>
     <div class="foot-mast" aria-label="Kelvin"><span class="L">K</span><span class="L">E</span><span class="L">L</span><span class="L">V</span><span class="L">I</span><span class="L">N</span></div>
     <div class="colophon">
@@ -424,5 +456,12 @@
 <script src="/labs/heliograph/core.js"></script>
 <script src="/labs/heliograph/tz.js"></script>
 <script src="/labs/heliograph/app.js"></script>
+<script>
+document.getElementById('mcpCopy').addEventListener('click',function(e){
+  var b=e.currentTarget,u=document.getElementById('mcpUrl').textContent;
+  function done(t){b.textContent=t;setTimeout(function(){b.textContent='Copy'},1800)}
+  try{navigator.clipboard.writeText(u).then(function(){done('Copied')},function(){done('Select it')})}catch(x){done('Select it')}
+});
+</script>
 </body>
 </html>
