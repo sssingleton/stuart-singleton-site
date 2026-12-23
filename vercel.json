@@ -1,4 +1,8 @@
 {
+  "functions": {
+    "api/conversations.mjs": { "includeFiles": "conversations/index.html" },
+    "api/conversations-mcp.mjs": { "includeFiles": "{conversations,guides}/**/*.html" }
+  },
   "redirects": [
     { "source": "/camera-gear", "destination": "/gear#camera", "permanent": false },
     { "source": "/camera-gear.html", "destination": "/gear#camera", "permanent": false },
@@ -32,6 +36,7 @@
     { "source": "/guides/:slug", "destination": "/guides/:slug.html" },
     { "source": "/sunbalance", "destination": "/labs/heliograph/index.html" },
     { "source": "/mcp/sunbalance", "destination": "/api/heliograph-mcp" },
+    { "source": "/mcp/conversations", "destination": "/api/conversations-mcp" },
     { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
     { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
