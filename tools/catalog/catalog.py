@@ -4,6 +4,7 @@
   catalog.py lookup PH-0590 | 590 | DSCF7224 | "sunlit villas" | frameline | <instagram link>
   catalog.py check photo.jpg            is this photo or font already filed?
   catalog.py sync                       send every past and planned post (runs daily)
+  catalog.py pairs                      suggest fonts for photos again from tags, ratings and feedback
   catalog.py feedback PH-0590 good "love the light" [--with FN-0006]
 
 Reads the token from ./token next to this file (never print it, never commit it).
@@ -149,12 +150,19 @@ def same_photo(rows):
 
 def sync():
     bad = 0
+    memo = os.path.join(HERE, 'last_sync.json')
+    seen = json.load(open(memo)) if os.path.exists(memo) else {}
     for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets), ('bluesky', bluesky), ('site-fonts', site_fonts)):
-        try: out = call('sync', {'source': source, 'rows': same_photo(rows())})
+        try:
+            now = sorted(same_photo(rows()), key=lambda r: json.dumps(r, sort_keys=True))
+            mark = hashlib.sha256(json.dumps(now, sort_keys=True).encode()).hexdigest()
+            if seen.get(source) == mark: print(source, 'nothing new'); continue  # the database is only touched for real changes
+            out = call('sync', {'source': source, 'rows': now})
+            if 'error' not in out: seen[source] = mark
         except (OSError, KeyError, ValueError) as e: out = {'error': repr(e)}
         bad += 'error' in out
         print(source, json.dumps(out))
-    print('pairs', json.dumps(call('pairs', {})))
+    json.dump(seen, open(memo, 'w'))
     return bad
 
 
@@ -168,7 +176,8 @@ def check(path):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not a or a[0] not in ('lookup', 'check', 'sync', 'feedback'): sys.exit(__doc__)
+    if not a or a[0] not in ('lookup', 'check', 'sync', 'pairs', 'feedback'): sys.exit(__doc__)
+    if a[0] == 'pairs': print(json.dumps(call('pairs', {})))
     if a[0] == 'sync': sys.exit(sync())
     if a[0] == 'lookup': print(json.dumps(call('lookup', {'q': ' '.join(a[1:])}), indent=1, ensure_ascii=False))
     if a[0] == 'check': print(json.dumps(check(a[1]), indent=1))

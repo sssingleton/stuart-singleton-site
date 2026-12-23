@@ -79,6 +79,7 @@
     { "source": "/p", "has": [{ "type": "query", "key": "id", "value": "(?<id>\\d+)" }, { "type": "header", "key": "user-agent", "value": ".*Pinterest.*" }], "missing": [{ "type": "query", "key": "src" }], "destination": "/api/pin?id=:id" },
     { "source": "/p", "destination": "/index.html" },
     { "source": "/mr.manager/galleries", "destination": "/gallery-admin.html" },
+    { "source": "/mr.manager/catalog", "destination": "/catalog-admin.html" },
     { "source": "/conversations/drafts", "destination": "/conversations-admin.html" },
     { "source": "/mr.manager", "destination": "/index.html" },
 
@@ -93,6 +94,8 @@
     { "source": "/mr.manager", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/mr.manager/:path*", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" } ] },
     { "source": "/gallery-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" } ] },
+    { "source": "/mr.manager/catalog", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/catalog-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations/drafts", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations/fonts/:path*", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] },

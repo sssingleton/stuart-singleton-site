@@ -270,9 +270,10 @@ begin
   return jsonb_build_object('rows', n);
 end $$;
 
--- What the nightly guess learns from: his ratings, plus the pictures still without one.
+-- What the nightly guess learns from: his ratings, or a Good (4) or Cut (2) where he left no stars, plus the pictures still without either.
 create or replace function catalog.learning_set() returns jsonb language sql stable security definer set search_path to '' as $$
-  select jsonb_agg(jsonb_build_object('id', a.id, 'src', p.src, 'stars', f.rating, 'hidden', p.hidden, 'same_as', a.same_as, 'day', p.captured_at::date))
+  select jsonb_agg(jsonb_build_object('id', a.id, 'src', p.src, 'stars', coalesce(f.rating, (select case b.verdict when 'good' then 4 else 2 end from catalog.feedback b
+      where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'day', p.captured_at::date))
   from catalog.assets a join public.photos p on a.source = 'site-photos' and p.id::text = a.source_key left join public.photo_favorites f on f.photo_id = p.id $$;
 
 create or replace function catalog.rate(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
@@ -314,6 +315,7 @@ create or replace function catalog.page_data(p jsonb) returns jsonb language sql
     'fonts', (select jsonb_agg(catalog.card(a) order by a.id) from catalog.assets a where kind = 'font'),
     'ask', (select jsonb_agg(c) from (select catalog.card(a) c from catalog.assets a join catalog.predictions p on p.asset_id = a.id join public.photos ph on a.source = 'site-photos' and ph.id::text = a.source_key
         where p.ask_rank is not null and not ph.hidden and a.same_as is null and not exists (select 1 from public.photo_favorites f where f.photo_id = ph.id and f.rating is not null)
+          and not exists (select 1 from catalog.feedback b where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut'))
         order by p.ask_rank limit 12) q),
     'repeats', (select jsonb_agg(jsonb_build_object('a', catalog.card(x), 'b', catalog.card(y), 'distance', r.distance)) from catalog.repeats r join catalog.assets x on x.id = r.a join catalog.assets y on y.id = r.b
         where r.verdict is null and y.same_as is null and x.same_as is null),
