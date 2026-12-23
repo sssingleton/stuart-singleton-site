@@ -74,7 +74,7 @@
   @media (max-width:640px) {
     .card { grid-template-columns:1fr; } .card .btn { justify-self:start; }
     .tile { padding:12px; } .tile span { font-size:13px; }
-    .src, #size { display:none; }
+    .src, #size { display:none; } th { white-space:normal; vertical-align:bottom; }
     .bar .t { order:3; flex-basis:100%; white-space:normal; }
   }
 </style>
@@ -129,7 +129,8 @@
   }
 
   window.addEventListener('hashchange', function () { if (data) route(); });
-  function load() { return rpc('conversations_admin', { p_days: days }).then(function (d) { data = d; }); }
+  // False when another period was picked while this one was loading.
+  function load() { var asked = days; return rpc('conversations_admin', { p_days: asked }).then(function (d) { if (asked !== days) return false; data = d; return true; }); }
   function route() {
     return (data ? Promise.resolve() : load()).then(function () {
       var m = /^#read=([a-z0-9-]+)$/.exec(location.hash);
@@ -171,7 +172,7 @@
       (data.sources.length ? '<h2>Where visits come from</h2><p class="sub">' + from(data.sources) + '</p>' : '') +
       '<p class="note" style="margin-top:22px">“Read to the end” means someone spent at least 30 seconds and reached the sources.</p>';
     app.innerHTML = h;
-    app.querySelectorAll('[data-days]').forEach(function (x) { x.onclick = function () { days = +x.dataset.days; load().then(list).catch(fail); }; });
+    app.querySelectorAll('[data-days]').forEach(function (x) { x.onclick = function () { days = +x.dataset.days; load().then(function (fresh) { if (fresh) return route(); }).catch(fail); }; });
   }
   function from(rows) { return rows.map(function (s) { return esc(s.key) + ' ' + num(s.n); }).join(' · '); }
   function extra(name, r) { return r ? '<tr><td>' + name + '</td><td class="n">' + num(r.views) + '</td><td class="n">' + num(r.visitors) + '</td><td class="n">–</td><td class="src">–</td></tr>' : ''; }
