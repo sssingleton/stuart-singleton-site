@@ -139,7 +139,7 @@ header.top{position:sticky;top:0;z-index:5;background:#ffffffe8;backdrop-filter:
 .seepage{margin-top:14px}.seepage summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:400 13px/1 var(--mono,inherit);letter-spacing:.12em;text-transform:uppercase}
 .rd .rdbody{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;margin-top:14px}
 @media(max-width:640px){.rd .rdbody{grid-template-columns:minmax(0,1fr)}.rdnow{flex-direction:row;flex-wrap:wrap}.rdnow canvas{width:110px;height:110px}}
-.rdnow{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.rdnow canvas{width:180px;height:180px;border-radius:10px;border:1px solid var(--card-line,#ccc)}
+.rdkey{font-style:normal;color:#d9622b;margin-left:4px}.rdnow{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.rdnow canvas{width:180px;height:180px;border-radius:10px;border:1px solid var(--card-line,#ccc)}
 #pad{width:100%;max-width:460px;aspect-ratio:1;border-radius:12px;background:#fbfbf8;touch-action:none;display:block;border:1px solid var(--card-line,#ccc)}
 .rdpad .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rdpad label.btn input{display:none}
 .fix{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px;padding-bottom:clamp(40px,6vw,80px)}
@@ -388,7 +388,7 @@ dialog::backdrop{background:#000a}
 <dialog id="redo"><div class="dlg rd">
   <div class="dh"><div><b id="rdt" style="font-size:20px"></b><div class="small" id="rdnote"></div></div><button class="btn" id="rdclose" type="button">Close</button></div>
   <div class="rdbody">
-    <div class="rdnow"><span class="small">Now in your font</span><canvas id="rdcur" width="180" height="180"></canvas><button class="btn" id="rdok" type="button">It looks right</button><button class="btn" id="rdback" type="button" hidden>Go back to the photo one</button></div>
+    <div class="rdnow"><span class="small">Now in your font</span><canvas id="rdcur" width="180" height="180"></canvas><span class="small">In your photo <i class="rdkey">orange = what I read</i></span><canvas id="rdpho" width="180" height="180" aria-label="This letter in your photo"></canvas><button class="btn" id="rdagain" type="button">Read it again</button><button class="btn" id="rdok" type="button">It looks right</button><button class="btn" id="rdback" type="button" hidden>Go back to the photo one</button></div>
     <div class="rdpad"><canvas id="pad" width="600" height="600" aria-label="Draw the letter here"></canvas>
       <div class="row"><button class="btn" id="pundo" type="button">Undo</button><button class="btn" id="pclear" type="button">Clear</button><label class="btn">Snap just this letter<input id="psnap" type="file" accept="image/*" capture="environment"></label><button class="btn pri" id="puse" type="button">Use this</button></div>
       <p class="small" id="phint"></p></div>
@@ -467,7 +467,7 @@ let src=null;      // {img canvas full res}
 let gray=null,W=0,H=0,lab=null,comps=[],marks=[];  // analysis
 const OV=new Map();  // letters redone by hand: ch -> {canvas,x0,y0,x1,y1,base,cap}
 const view=$('view'),vx=view.getContext('2d');
-window.__lab={get marks(){return marks},get comps(){return comps},get H(){return H}};
+window.__lab={get marks(){return marks},get comps(){return comps},get H(){return H},get ABC(){return ABC},get CUT(){return CUT},flagOf:m=>flagOf(m),cutwhy:k=>CUTWHY[k]};
 
 function sampleCanvas(){
   const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');
@@ -658,11 +658,23 @@ function coverage(){const h=have(),miss=SET.filter(c=>!h.has(c)),got=SET.length-
 
 /* ---------- your letters: review every character, redo any of them ---------- */
 const ABC=[...'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ','0123456789','.,!?&@#'].flatMap(x=>[...x]);
+const CUT=new Map();const CUTWHY={bottom:'The bottom of it runs off the edge of what I could read, so it may be cut off.',top:'The top of it runs off the edge of what I could read, so it may be cut off.',left:'Its left side runs off the edge of what I could read, so it may be cut off.',right:'Its right side runs off the edge of what I could read, so it may be cut off.'};
+const flagOf=m=>m?(m.flag||(m.canvas?'':CUT.get(m.ids.join(',')))||''):'';
 const WHY={touching:'It touched the letter next to it, so I cut it apart.',wide:'It came out wider than your other letters, so it may hold a bit of a neighbour.',narrow:'It came out narrower than expected, so part of it may be missing.'};
-function bestOf(ch){if(OV.has(ch))return OV.get(ch);const ms=groups().filter(m=>m.ch===ch);return ms.find(m=>!m.flag)||ms[0]||null}
-function stateOf(ch){if(OV.has(ch))return 'mine';const m=bestOf(ch);return !m?'miss':m.flag?'chk':'ok'}
+function bestOf(ch){if(OV.has(ch))return OV.get(ch);const ms=groups().filter(m=>m.ch===ch);return ms.find(m=>!flagOf(m))||ms[0]||null}
+function stateOf(ch){if(OV.has(ch))return 'mine';const m=bestOf(ch);return !m?'miss':flagOf(m)?'chk':'ok'}
 function chkN(){return ABC.filter(c=>stateOf(c)==='chk').length}
 function inkColor(){return getComputedStyle($('review')).color||'#222'}
+// the letter as it sits in the photo, with a wide margin, and the ink the lab used tinted orange: shows whether the writing or the reading went wrong
+function photoTo(cv,m){const x=cv.getContext('2d');x.fillStyle='#f4f2ec';x.fillRect(0,0,cv.width,cv.height);if(!m||!src)return;
+  const S=m.canvas||src,s=m.canvas?1:src.width/W,cap=m.cap||MH,pd=cap*.6,x0=Math.max(0,m.x0-pd),y0=Math.max(0,m.y0-pd),x1=Math.min((m.canvas?S.width:W)-1,m.x1+pd),y1=Math.min((m.canvas?S.height:H)-1,m.y1+pd);
+  const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(cv.width/bw,cv.height/bh),dw=bw*k,dh=bh*k,ox=(cv.width-dw)/2,oy=(cv.height-dh)/2;
+  x.imageSmoothingQuality='high';x.drawImage(S,x0*s,y0*s,bw*s,bh*s,ox,oy,dw,dh);if(m.canvas)return;
+  const t=traceMark(m),o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const q=o.getContext('2d'),sc=k/t.want;
+  q.save();q.translate(ox+(t.ox-x0)*k,oy+(t.oy-y0)*k);q.beginPath();
+  for(const l of t.loops){l.forEach(([a,b],i)=>{const X=(a-1)*sc,Y=(b-1)*sc;i?q.lineTo(X,Y):q.moveTo(X,Y)});q.closePath()}
+  q.fillStyle='rgba(255,110,40,.55)';q.fill('evenodd');q.restore();x.drawImage(o,0,0);
+  if(t.cut){x.strokeStyle='#d33';x.lineWidth=3;x.setLineDash([6,4]);x.strokeRect(2,2,cv.width-4,cv.height-4)}}
 function glyphTo(cv,m,color){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!m)return;let c,cw,ch,base,cap;
   if(m.canvas){cw=m.x1-m.x0+1;ch=m.y1-m.y0+1;c=document.createElement('canvas');c.width=cw;c.height=ch;const q=c.getContext('2d');q.drawImage(m.canvas,m.x0,m.y0,cw,ch,0,0,cw,ch);
     const d=q.getImageData(0,0,cw,ch);for(let i=0;i<d.data.length;i+=4){const v=d.data[i];d.data[i+3]=v<160?255:0}q.putImageData(d,0,0)}
@@ -696,8 +708,8 @@ function inkOnly(){const c=document.createElement('canvas');c.width=c.height=600
   x.strokeStyle='#161616';x.fillStyle='#161616';x.lineCap='round';x.lineJoin='round';x.lineWidth=RD.pen;
   for(const s of RD.strokes){if(s.length===1){x.beginPath();x.arc(s[0][0],s[0][1],RD.pen/2,0,7);x.fill();continue}x.beginPath();x.moveTo(s[0][0],s[0][1]);for(const p of s.slice(1))x.lineTo(p[0],p[1]);x.stroke()}return c}
 function openRedo(ch){const g=guides(ch);RD={ch,g,strokes:[],base:null,pen:Math.max(6,Math.min(40,g.st.pen*PC))};const st=stateOf(ch);
-  $('rdt').textContent=`Redo “${ch}”`;$('rdnote').textContent=st==='miss'?'This one is missing from your photo.':st==='chk'?(WHY[(bestOf(ch)||{}).flag]||'This one may not have read cleanly.'):st==='mine'?'You redid this one by hand.':'This one read cleanly. Redo it if you like.';
-  glyphTo($('rdcur'),bestOf(ch),'#232323');$('rdok').hidden=st!=='chk';$('rdback').hidden=st!=='mine';
+  $('rdt').textContent=`Redo “${ch}”`;$('rdnote').textContent=st==='miss'?'This one is missing from your photo.':st==='chk'?(WHY[flagOf(bestOf(ch))]||CUTWHY[flagOf(bestOf(ch))]||'This one may not have read cleanly.'):st==='mine'?'You redid this one by hand.':'This one read cleanly. Redo it if you like.';
+  glyphTo($('rdcur'),bestOf(ch),'#232323');photoTo($('rdpho'),bestOf(ch));$('rdagain').hidden=st==='miss'||st==='mine';$('rdok').hidden=st!=='chk';$('rdback').hidden=st!=='mine';
   $('phint').textContent='Write it in the blue band, sitting on the baseline. Use your finger, a stylus or a mouse.';padDraw();$('redo').showModal()}
 {const c=$('pad');let cur=null;const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
   c.addEventListener('pointerdown',e=>{if(!RD)return;e.preventDefault();c.setPointerCapture(e.pointerId);cur=[pt(e)];RD.strokes.push(cur);padDraw()});
@@ -706,7 +718,8 @@ function openRedo(ch){const g=guides(ch);RD={ch,g,strokes:[],base:null,pen:Math.
 $('pundo').addEventListener('click',()=>{if(RD&&RD.strokes.length){RD.strokes.pop();padDraw()}else if(RD&&RD.base){RD.base=null;padDraw()}});
 $('pclear').addEventListener('click',()=>{if(RD){RD.strokes=[];RD.base=null;padDraw()}});
 $('rdclose').addEventListener('click',()=>$('redo').close());
-$('rdok').addEventListener('click',()=>{for(const m of marks)if(m.ch===RD.ch)m.flag='';$('redo').close();renderABC();rebuild()});
+$('rdagain').addEventListener('click',()=>{const ch=RD.ch;for(const m of marks)if(m.ch===ch)m.rescan=1;for(const m of groups())if(m.ch===ch)traceMark(m);rebuild();setTimeout(()=>{renderABC();openRedo(ch)},400)});
+$('rdok').addEventListener('click',()=>{for(const m of marks)if(m.ch===RD.ch){m.flag='';CUT.delete(m.ids.join(','));m.cutok=1}$('redo').close();renderABC();rebuild()});
 $('rdback').addEventListener('click',()=>{OV.delete(RD.ch);$('redo').close();renderABC();coverage();rebuild()});
 $('puse').addEventListener('click',()=>{const c=inkOnly(),d=c.getContext('2d').getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
   for(let y=0;y<600;y++)for(let x=0;x<600;x++)if(d[(y*600+x)*4+3]>40&&d[(y*600+x)*4]<160){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -733,15 +746,28 @@ $('psnap').addEventListener('change',e=>{const f=e.target.files[0];e.target.valu
 function traceMark(m){
   // render crop at higher res from full source, mask by component
   const S=m.canvas||src,s=m.canvas?1:src.width/W,want=Math.min(4,Math.max(1,180/(m.cap||40)));
-  const sx=m.x0*s,sy=m.y0*s,sw=(m.x1-m.x0+1)*s,sh=(m.y1-m.y0+1)*s;
-  const w=Math.max(2,Math.round((m.x1-m.x0+1)*want)),h=Math.max(2,Math.round((m.y1-m.y0+1)*want));
+  // look a bit past the box: tails and descenders that went faint in the small analysis copy still belong to the letter
+  const pd=m.canvas?0:Math.round((m.cap||MH)*(m.rescan?.5:.22)),X0=Math.max(0,m.x0-pd),Y0=Math.max(0,m.y0-pd),X1=Math.min(W-1,m.x1+pd),Y1=Math.min(H-1,m.y1+pd);
+  const sx=X0*s,sy=Y0*s,sw=(X1-X0+1)*s,sh=(Y1-Y0+1)*s;
+  const w=Math.max(2,Math.round((X1-X0+1)*want)),h=Math.max(2,Math.round((Y1-Y0+1)*want));
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(S,sx,sy,sw,sh,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
   // local threshold: midpoint between paper and ink inside crop
   let mn=255,mx=0;const v=new Float32Array(w*h);for(let i=0;i<w*h;i++){v[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];if(v[i]<mn)mn=v[i];if(v[i]>mx)mx=v[i]}
   const th=(mn+mx)/2,on=new Uint8Array((w+2)*(h+2)),W2=w+2;
-  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const ax=m.x0+Math.floor(xx/want),ay=m.y0+Math.floor(y/want);let ok=!!m.canvas;
-    for(let dy=-1;dy<=1&&!ok;dy++)for(let dx=-1;dx<=1&&!ok;dx++){const q=(ay+dy)*W+ax+dx;if(q>=0&&q<W*H&&m.ids.includes(lab[q]))ok=true}
-    if(ok&&v[y*w+xx]<th)on[(y+1)*W2+xx+1]=1}
+  const own=new Uint8Array(w*h);// 1 = this letter, 2 = another letter's ink
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const ax=X0+Math.floor(xx/want),ay=Y0+Math.floor(y/want);let ok=!!m.canvas,other=false;
+    for(let dy=-1;dy<=1&&!ok;dy++)for(let dx=-1;dx<=1&&!ok;dx++){const q=(ay+dy)*W+ax+dx;if(q>=0&&q<W*H){if(m.ids.includes(lab[q]))ok=true;else if(lab[q]>=0)other=true}}
+    own[y*w+xx]=ok?1:other?2:0;if(ok&&v[y*w+xx]<th)on[(y+1)*W2+xx+1]=1}
+  let grew=0,cut='';
+  if(!m.canvas){const st=[];for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(on[(y+1)*W2+xx+1])st.push(y*w+xx);
+    while(st.length){const p=st.pop(),y=(p/w)|0,xx=p-y*w;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,x2=xx+dx;if(yy<0||x2<0||yy>=h||x2>=w)continue;const q=yy*w+x2;
+      if(on[(yy+1)*W2+x2+1]||own[q]===2||v[q]>=th)continue;on[(yy+1)*W2+x2+1]=1;grew++;st.push(q)}}
+    // still running into the edge of what we looked at (or of the photo): the letter is probably cut off
+    const edge=(yy,x2)=>on[(yy+1)*W2+x2+1];let b=0,t=0,l=0,r=0;for(let xx=0;xx<w;xx++){if(edge(h-1,xx))b++;if(edge(0,xx))t++}for(let y=0;y<h;y++){if(edge(y,0))l++;if(edge(y,w-1))r++}
+    const big=Math.max(2,want*1.5);cut=b>big?'bottom':t>big?'top':l>big?'left':r>big?'right':''}
+  // trim to the ink so the padding doesn't widen the letter
+  let bx0=w,bx1=-1,by0=h;for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(on[(y+1)*W2+xx+1]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(y<by0)by0=y}
+  if(bx1<0){bx0=0;bx1=w-1}
   // boundary edges, filled pixel on the right in screen coords
   const E=new Map(),k=(a,b)=>a+','+b,add=(a,b,c2,d2)=>{const key=k(a,b);(E.get(key)||E.set(key,[]).get(key)).push([c2,d2])};
   for(let y=0;y<h+2;y++)for(let xx=0;xx<W2;xx++){if(!on[y*W2+xx])continue;
@@ -754,7 +780,9 @@ function traceMark(m){
     for(let i=1;i<pts.length-1;i++){const dd=Math.abs((by-ay)*pts[i][0]-(bx-ax)*pts[i][1]+bx*ay-by*ax)/L;if(dd>dm){dm=dd;ix=i}}
     return dm>eps?rdp(pts.slice(0,ix+1),eps).slice(0,-1).concat(rdp(pts.slice(ix),eps)):[pts[0],pts[pts.length-1]]};
   const simp=loops.map(l=>{const half=l.length>>1;const a=rdp(l.slice(0,half+1),.9),b=rdp(l.slice(half).concat([l[0]]),.9);return a.slice(0,-1).concat(b.slice(0,-1))}).filter(l=>l.length>=3);
-  return {loops:simp,want,w,h};
+  const sh2=bx0;const out=simp.map(l=>l.map(([a,b2])=>[a-sh2,b2]));
+  const key=m.ids.join(',');if(!m.canvas){if(cut&&!m.cutok)CUT.set(key,cut);else CUT.delete(key)}
+  return {loops:out,want,w:bx1-bx0+1,h,oy:Y0,ox:X0+bx0/want,cut,grew};
 }
 function buildFont(){
   if(!window.opentype){$('bnote').textContent='The font library did not load. Check your connection and try again.';return}
@@ -764,7 +792,7 @@ function buildFont(){
   if(!pick.size){$('bnote').textContent='No letters yet.';return}
   const glyphs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new opentype.Path()}),new opentype.Glyph({name:'space',unicode:32,advanceWidth:260,path:new opentype.Path()})];
   const mk=(m,name,uni)=>{const t=traceMark(m),s=700/(m.cap*t.want),p=new opentype.Path(),lb=40;
-    const fx=X=>Math.round(lb+(X-1)*s),fy=Y=>Math.round(((m.base-m.y0)*t.want-(Y-1))*s);
+    const fx=X=>Math.round(lb+(X-1)*s),fy=Y=>Math.round(((m.base-t.oy)*t.want-(Y-1))*s);
     for(const l of t.loops){const n=l.length,mid=i=>[(l[i][0]+l[(i+1)%n][0])/2,(l[i][1]+l[(i+1)%n][1])/2];let st=mid(n-1);p.moveTo(fx(st[0]),fy(st[1]));
       for(let i=0;i<n;i++){const md=mid(i);p.quadraticCurveTo(fx(l[i][0]),fy(l[i][1]),fx(md[0]),fy(md[1]))}p.close()}
     const o={name,advanceWidth:Math.round(t.w*s+lb*2),path:p};if(uni!=null)o.unicode=uni;return new opentype.Glyph(o)};
@@ -785,7 +813,7 @@ function buildFont(){
   const buf=font.toArrayBuffer(),fam='Made '+name+' '+Date.now();
   return new FontFace(fam,buf).load().then(ff=>{document.fonts.add(ff);$('tester').style.fontFamily=`'${fam}',Caveat,cursive`;
     $('mini').style.fontFamily=`'${fam}',Caveat,cursive`;if(!isSample){fonts=fonts.filter(f=>f.n!==name);fonts.unshift({n:name,c:'Handmade',f:`'${fam}'`,g:[...pick.keys()].includes('A')&&pick.has('a')?'Aa':[...pick.keys()].slice(0,2).join(''),s:pick.size+' characters',t:TEX[fonts.length%TEX.length],mine:1});tabs();grid()}
-    $('bnote').textContent=`${isSample?'Sample font':'"'+name+'"'}: ${pick.size} characters${alt1.length?`, ${alt1.length} with extra versions that rotate as you type`:''}. Type below to try it.${isSample?'':' It is also the first card in the library.'}`;lastFont={buf,name};window.__lastFont=lastFont;return {buf,name,characters:[...pick.keys()],versions:alt1.length+alt2.length}})
+    $('bnote').textContent=`${isSample?'Sample font':'"'+name+'"'}: ${pick.size} characters${alt1.length?`, ${alt1.length} with extra versions that rotate as you type`:''}. Type below to try it.${isSample?'':' It is also the first card in the library.'}`;lastFont={buf,name};renderABC();window.__lastFont=lastFont;return {buf,name,characters:[...pick.keys()],versions:alt1.length+alt2.length}})
    .catch(()=>{$('bnote').textContent='That font could not load. Open "Check the letters" below and fix any wrong ones.'});
 }
 let lastFont=null,dls=null;

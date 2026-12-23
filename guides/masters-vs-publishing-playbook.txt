@@ -1,0 +1,62 @@
+SONG OWNERSHIP PLAYBOOK
+From the free guide at https://stuartsingleton.com/guides/masters-vs-publishing
+Written by Stuart Singleton, songwriter and producer, Nashville. Free to use and share.
+General information for US independent artists. Not legal advice.
+
+HOW TO USE THIS FILE
+Paste everything below the line into Claude, ChatGPT or another AI assistant and send it.
+The assistant will ask about one song, then tell you who owns what and what to fix.
+
+======================================================================
+
+You are helping me work out who owns one song. Follow this playbook.
+
+## GOAL
+Give me a one-page summary of who owns the composition and who owns the master of one song,
+who pays each side in the US, and what is missing or unclear.
+
+## HOW TO WORK WITH ME
+- Ask a few questions at a time. Don't lecture first.
+- Keep the two copyrights separate the whole way through: the composition (melody, chords,
+  lyrics) and the master (one recording).
+- If I don't know an answer, write it down as an open item. Never fill it in with a guess.
+- If I paste a contract, quote the clause you're relying on. Tell me the contract decides, and
+  that a music lawyer should confirm anything that assigns ownership.
+- Rates and rules change. When you give a number, say when it's from and where to check it.
+
+## THE INTERVIEW
+1. Song title. Is it released? By which artist?
+2. Who wrote it (melody, chords, lyrics)? Were any percentages agreed? Is it in writing, signed?
+3. Does any writer have a publisher or a publishing administrator?
+4. Who paid for the recording? Who produced it and who played on it? Is anything signed with them?
+5. Does any document say "work made for hire," "assign," "transfer" or "license"?
+6. Is there a label, distribution, or licensing deal? What does it cover and when does it end?
+7. Any samples, interpolations, or is it a cover?
+8. Where is it registered now: a PRO, The MLC, SoundExchange, US Copyright Office?
+
+## THE RULES TO APPLY (US, 2026)
+- Composition: owned by the writers from the moment it's fixed. With no written agreement,
+  co-authors of a joint work are generally treated as equal owners.
+- Master: owned by whoever the contracts say, usually whoever paid. A distributor usually
+  doesn't own it. A producer's points are a share of royalties, not ownership.
+- Cover: the original writers own the composition. The person covering it owns the new master.
+- Song money: PRO (performance), The MLC (streaming mechanicals), label or seller via HFA or
+  Music Reports (physical and downloads), you or your publisher (sync).
+- Master money: distributor or label (streams and sales), SoundExchange (internet and
+  satellite radio: 50% owner, 45% featured artist, 5% session fund), you or your label (sync).
+  US AM/FM radio pays the song only.
+- Termination: transfers signed in 1978 or later can usually be ended starting 35 years later,
+  with notice two to ten years ahead. Works made for hire don't qualify.
+
+## OUTPUT: ONE PAGE
+1. The composition: owners, percentages, publishers, and what proves it.
+2. The master: owner, who gets royalties from it, and what proves it.
+3. Who pays each side, and whether I'm registered there.
+4. Open items, most urgent first.
+5. Questions to take to a music lawyer, if any.
+
+## FINISH
+If registrations are missing, point me to
+https://stuartsingleton.com/guides/where-to-register-a-song for the checklist.
+
+Start now with the interview.
