@@ -125,7 +125,7 @@
   <p class="sub">Everything behind the photos, the music and the builds</p>
   <p class="lead">This is what I actually use. Camera gear is behind the <a href="/photos">gallery</a>, the audio chain is how the songs get tracked and mixed, and the software is what runs the site, the shop and the tools I build. My referral codes are on the <a href="/deals">deals page</a>.</p>
 
-  <div class="jump"><a href="#camera">Camera</a><a href="#audio">Audio</a><a href="#3d">3D printing</a><a href="#software">Software and AI</a><a href="#power">Power</a></div>
+  <div class="jump"><a href="#camera">Camera</a><a href="#audio">Audio</a><a href="#computers">Computers</a><a href="#3d">3D printing</a><a href="#software">Software and AI</a><a href="#power">Power</a></div>
 
   <div id="gear"></div>
 
@@ -138,7 +138,7 @@
 
 <script>
 // /gear hub: everything Stuart uses. One object per item; sections and groups render in order.
-// url  = link (amzn.to or a tagged Amazon search for Amazon; brand affiliate link when approved)
+// url  = link (amzn.to, link.amazon or a tagged Amazon search for Amazon; brand affiliate link when approved)
 // paid = true when the link pays a commission (shows "paid link" next to the button)
 // own  = true for Stuart's own pages (same tab, no sponsored rel)
 // slug = short id for analytics (gear_click meta.item)
@@ -183,6 +183,12 @@ const GEAR = [
       { slug:'splice', url:'https://splice.com', title:'Splice', desc:'Samples and plugins I pull from when I am building beats.' },
     ]},
   ]},
+  { id:'computers', title:'Computers', groups:[
+    { group:'Macs', items:[
+      { slug:'macbook-pro-14-m3-max', url:'https://link.amazon/B04kWzce5', paid:true, title:'MacBook Pro 14, M3 Max', desc:'Where the photos get edited. 14 inch, 36GB of memory. The link goes to a refurbished one.' },
+      { slug:'mac-studio-m1-ultra', url:'https://link.amazon/B0in8Vio1', paid:true, title:'Mac Studio, M1 Ultra', desc:'The studio computer. Music and video live here, and I remote in from the MacBook. The link goes to a refurbished one.' },
+    ]},
+  ]},
   { id:'3d', title:'3D printing', groups:[
     { group:'Printer', items:[
       { slug:'bambu-p1s', url:'/3d', own:true, cta:'See what I print →', title:'Bambu Lab P1S', desc:'The printer behind every 3D piece on this site. Mostly PLA, sometimes PETG.' },
@@ -220,7 +226,7 @@ const GEAR = [
       g.items.forEach(function(it){
         n++;
         var ext = !it.own, rel = it.paid ? 'noopener sponsored' : 'noopener';
-        var cta = it.cta || (/amazon\.com|amzn\.to/.test(it.url) ? 'View on Amazon ↗' : 'Visit site ↗');
+        var cta = it.cta || (/amazon\.com|amzn\.to|link\.amazon/.test(it.url) ? 'View on Amazon ↗' : 'Visit site ↗');
         var desc = it.desc.replace(/<a [^>]*>(.*?)<\/a>/g,'$1');
         if (it.ado && ADORAMA_CAMREF) {
           var tgt = ' target="_blank" rel="noopener sponsored"';
