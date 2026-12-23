@@ -46,7 +46,8 @@ same facts everywhere, and give me a checklist of what's done.
 Draft a one-page split sheet from my answers: song title, date, every writer with legal name,
 writing name, %, PRO, IPI, publisher and publisher IPI, and signature/date lines. Flag missing IPIs.
 Remind me: settle splits when everyone agrees the song is done and before mastering, and give every
-writer a signed copy.
+writer a signed copy. If the song has a sample or interpolation, that license is a separate document
+and should be final before release too.
 
 ## OUTPUT 2: REGISTRATION WORKSHEET
 One block of facts I'll paste into every site, so they match exactly: title, alternate titles,
@@ -55,6 +56,8 @@ writers + splits + IPIs, publishers, ISRC(s), UPC, release date, duration, artis
 
 ## THE REGISTRATIONS (in this order)
 1. DISTRIBUTOR (recording): upload; get ISRC per track and UPC. Fill every credit field.
+   If I want my own ISRCs: USISRC sells a registrant code ($95 one time, as of 2026). Companies that
+   assign single ISRCs should be approved ISRC Managers, listed at usisrc.org.
    Note any add-ons turned on (Content ID, lyrics) to avoid double claims later.
 2. PRO (song): ASCAP, BMI, SESAC or GMR. Register the song with all writers, splits, IPIs, and the
    ISRC. This produces the ISWC. If self-published, check whether I should register a publisher
@@ -67,7 +70,8 @@ writers + splits + IPIs, publishers, ISRC(s), UPC, release date, duration, artis
 4. MECHANICALS OUTSIDE THE MLC: physical copies and non-US mechanicals usually need a publisher or
    admin. Explain the trade-off; don't push either way.
 5. SOUNDEXCHANGE (recording): register once as featured artist and, if I own the master, as rights
-   owner. Remind me session players have a share through a fund.
+   owner. Unclaimed money is held for three years, then the claim can lapse, so check
+   for older releases too. Remind me session players have a share through a fund.
 6. US COPYRIGHT OFFICE (both): pays nothing directly but needed to sue in the US. File within 3
    months of release to keep statutory damages and fees available. Composition and recording are
    separate works; explain when one sound recording application can cover both. Tell me to check
@@ -81,7 +85,7 @@ writers + splits + IPIs, publishers, ISRC(s), UPC, release date, duration, artis
 
 ## FINISH
 Give me the final checklist with dates done, and a one-paragraph "next release" version of the
-steps I can reuse. Point me to https://stuartsingleton.com/conversations/where-to-register-a-song
-for the background on why each step matters.
+steps I can reuse. Point me to https://stuartsingleton.com/guides/masters-vs-publishing
+for the background on who owns each copyright.
 
 Start now with the interview.
