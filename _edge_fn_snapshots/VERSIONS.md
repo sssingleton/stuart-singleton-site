@@ -81,3 +81,16 @@ bad signature → 400 (verification path intact).
 - `create-digital-checkout` **v4 → v5** (`verify_jwt: false`): passes `pricing:"set"` through to the print quote, requires a destination in that mode, "Standard shipping" label, `metadata[pricing]=set`. Snapshots `create-digital-checkout.v4/` (rollback) and `create-digital-checkout.v5/`.
 - Tested with quoteOnly (creates nothing): 8x12 paper US $31 + $15 shipping, GB $31 + $8; 2x 8x12 + framed 8x12 to US used the live cart quote ($45 shipping vs ~$59 summed); BR refused (422); legacy call unchanged ($45, free shipping).
 - Front end (index.html `SET_PRICING`, `SET_PRICES`, `setShipFetch`; checkout.html country step; catalog-data.js prices; generator copy): see the PR. Client galleries (g.html) stay on the legacy all-in path.
+
+## photo-drop-intake — v9 (2026-12-23, `verify_jwt` stays OFF; own token check)
+The look-alike check compared new photos with the first 1,000 fingerprints only, and `photos.phash` held two
+kinds that can't be compared (the admin page's and the intake's). Now the intake keeps its own in
+`photos.drop_hash`, reads them a page at a time, and fills any that are missing first. A look-alike whose
+capture time is known and different (a burst) goes up hidden as a possible duplicate instead of being skipped.
+If the check can't run, the photo isn't added and the Mac retries. JSON `{ "fill_hashes": 150 }` only fills
+missing values. New rows leave `phash` empty; the admin page's matching tool fills it with its own kind.
+
+## quote-sweep — v3 (2026-12-23, `verify_jwt` stays OFF; own token check)
+Adds a check on the shop's own prices: a US order must keep 50% of `set_price_cents` after Prodigi and Stripe
+(`shop_below_floor` in `price_sweep_log`, same digest email). The older 30% check reads `price_cents`, which
+only client galleries sell at since 2026-12-19. v2 (paged reads, 2026-11-05) was live but never saved here.

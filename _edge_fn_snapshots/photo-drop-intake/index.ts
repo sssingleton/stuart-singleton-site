@@ -15,7 +15,7 @@
 //                   (photo id) if given, else match_photo_file(filename, taken_at), else perceptual
 //                   hash of the preview. Returns { attached: id } or { attached: null, reason }.
 // Duplicate rule (Stuart 2026-11-28): before creating a photo, (1) same bytes, (2) same filename + capture
-// day, (3) perceptual hash within 5 bits = the same photo: never create one, attach the master to the
+// day, (3) perceptual hash within 5 bits, unless both capture times are known and differ = the same photo: never create one, attach the master to the
 // existing photo if it's bigger. A weaker hint (same name, unknown date; or hash within 10 bits) creates
 // the photo but logs it 'possible_duplicate', which auto-publish skips and the Drop Inbox flags.
 // Returns { id } for a new draft, or { duplicate: <photo id> } if the same file (SHA-256) or a near
@@ -51,7 +51,8 @@ function cameraFrom(model: string): string {
 const bucketFor = (cam: string) => (cam === 'fujifilm-xt5' ? 'photos' : 'photos-' + cam);
 const stamp = () => Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
-// Same 9x8 difference hash the admin computes in the browser (used to match print masters later).
+// 9x8 difference hash. The admin page makes one too, but shrinks the photo another way, so the two can't
+// be compared: this one lives in photos.drop_hash, the admin's in photos.phash.
 async function dhash(publicUrl: string): Promise<string | null> {
   try {
     const r = await fetch(publicUrl.replace('/object/public/', '/render/image/public/') + '?width=64&quality=80&resize=contain');
@@ -70,6 +71,39 @@ async function dhash(publicUrl: string): Promise<string | null> {
     for (let k = 0; k < 64; k += 4) hex += parseInt(bits.slice(k, k + 4), 2).toString(16);
     return hex;
   } catch { return null; }
+}
+
+// Give photos that have no drop_hash yet (added in /mr.manager, or a failed try) one. Returns how many are left.
+async function fillHashes(limit: number) {
+  const { data, error } = await admin.from('photos').select('id,src').is('drop_hash', null).not('src', 'is', null).order('id', { ascending: false }).limit(limit);
+  if (error) throw new Error('reading photos: ' + error.message);
+  const todo = (data || []) as { id: number; src: string }[];
+  let filled = 0;
+  for (let i = 0; i < todo.length; i += 8) {
+    await Promise.all(todo.slice(i, i + 8).map(async (p) => {
+      const h = await dhash(p.src);
+      if (h && !(await admin.from('photos').update({ drop_hash: h }).eq('id', p.id)).error) filled++;
+    }));
+  }
+  const left = await admin.from('photos').select('id', { count: 'exact', head: true }).is('drop_hash', null);
+  return { tried: todo.length, filled, left: left.count };
+}
+
+// Two frames of a burst look alike too. When both capture times are known and differ, it isn't the same photo.
+const otherMoment = (a: string | null, b: string | null) => !!a && !!b && Math.abs(Date.parse(a) - Date.parse(b)) >= 1000;
+
+// Every drop_hash on the site. One read stops at 1,000 rows, so go a page at a time.
+async function siteHashes() {
+  await fillHashes(80);
+  // deno-lint-ignore no-explicit-any
+  const rows: any[] = [];
+  for (let last = 0; ;) {
+    const { data, error } = await admin.from('photos').select('id,drop_hash,img_w,img_h,captured_at').not('drop_hash', 'is', null).gt('id', last).order('id').limit(1000);
+    if (error) throw new Error('reading fingerprints: ' + error.message);
+    if (!data?.length) return rows;
+    rows.push(...data);
+    last = data[data.length - 1].id;
+  }
 }
 
 // Fill in the original filename / capture time on a site photo that doesn't have them yet
@@ -108,15 +142,16 @@ async function attachMaster(form: FormData, preview: File, master: FormDataEntry
       const ph = await dhash(admin.storage.from('photos').getPublicUrl(tmp).data.publicUrl);
       await admin.storage.from('photos').remove([tmp]);
       if (ph) {
-        const all = await admin.from('photos').select('id,phash,img_w,img_h').not('phash', 'is', null);
+        const all = await siteHashes();
         const aspect = w && h ? w / h : null;
         let best: { id: number; d: number } | null = null;
-        for (const r of all.data || []) {
+        for (const r of all) {
           if (aspect && r.img_w && r.img_h && Math.abs(r.img_w / r.img_h - aspect) > 0.03) continue;
-          const d = hamming(ph, String(r.phash));
+          if (otherMoment(takenAt, r.captured_at)) continue;
+          const d = hamming(ph, String(r.drop_hash));
           if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
         }
-        if (best) { target = best.id; how = 'phash ' + best.d; }
+        if (best) { target = best.id; how = 'look ' + best.d; }
       }
     }
   }
@@ -160,6 +195,13 @@ Deno.serve(async (req) => {
   const tok = req.headers.get('x-drop-token') || '';
   const t = await admin.from('app_job_tokens').select('token').eq('name', 'photo-drop').maybeSingle();
   if (!tok || !t.data || t.data.token !== tok) return json({ error: 'not allowed' }, 403);
+
+  // JSON { fill_hashes: n }: only fill missing drop_hash values, nothing else
+  if ((req.headers.get('content-type') || '').includes('application/json')) {
+    const b = await req.json().catch(() => ({}));
+    if (!b.fill_hashes) return json({ error: 'expected multipart form' }, 400);
+    return json(await fillHashes(Math.min(150, Math.max(1, Number(b.fill_hashes) || 1))));
+  }
 
   let form: FormData;
   try { form = await req.formData(); } catch { return json({ error: 'expected multipart form' }, 400); }
@@ -215,13 +257,18 @@ Deno.serve(async (req) => {
   // near duplicate of a photo already on the site (re-export or resize of the same frame)? Skip it, say which.
   const ph = await dhash(src);
   if (ph) {
-    const all = await admin.from('photos').select('id,phash,img_w,img_h').not('phash', 'is', null);
+    // deno-lint-ignore no-explicit-any
+    let all: any[];
+    try { all = await siteHashes(); } catch (e) {
+      await admin.storage.from(bucket).remove([path]); // can't check for a repeat, so don't add it; the Mac tries again next run
+      return json({ error: 'repeat check: ' + (e as Error).message }, 500);
+    }
     const aspect = w && h ? w / h : null;
     let best: { id: number; d: number } | null = null;
-    for (const r of all.data || []) {
+    for (const r of all) {
       if (aspect && r.img_w && r.img_h && Math.abs(r.img_w / r.img_h - aspect) > 0.03) continue; // different shape, different frame
-      const d = hamming(ph, String(r.phash));
-      if (d <= NEAR_DUP && (!best || d < best.d)) best = { id: r.id, d };
+      const d = hamming(ph, String(r.drop_hash));
+      if (d <= NEAR_DUP && !otherMoment(takenAt, r.captured_at) && (!best || d < best.d)) best = { id: r.id, d };
       if (d <= NEAR_DUP * 2 && !possible) possible = r.id;
     }
     if (matchOnly) {
@@ -246,7 +293,7 @@ Deno.serve(async (req) => {
 
   const span = w && h ? (h > w ? 'tall' : w / h >= 2 ? 'span-2' : '') : '';
   const ins = await admin.from('photos').insert({
-    src, tags: null, span, camera: cam, for_sale: false, hidden: true, img_w: w, img_h: h, phash: ph,
+    src, tags: null, span, camera: cam, for_sale: false, hidden: true, img_w: w, img_h: h, drop_hash: ph,
     source_filename: filename, captured_at: takenAt,
   }).select('id').single();
   if (ins.error) return json({ error: 'save photo: ' + ins.error.message }, 500);
