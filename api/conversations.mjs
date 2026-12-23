@@ -132,9 +132,10 @@ async function home(s) {
   return html(page);
 }
 
-// A stored post going public: drop the notes to Stuart left in the draft, and count visits like the posts in the repo.
+// A stored post going public: drop the draft's notes to Stuart and its noindex tag, and count visits like the posts in the repo.
 const publicPage = (stored) => {
-  const page = stored.replace(/[ \t]*<!--\s*(?:Stuart:|DRAFT:)[\s\S]*?-->\n?/g, '');
+  const page = stored.replace(/[ \t]*<!--\s*(?:Stuart:|DRAFT:)[\s\S]*?-->\n?/g, '')
+    .replace(/<meta name="robots" content="noindex[^>]*>\n?/g, '');
   return page.includes('/conversations/visits.js') ? page
     : page.replace('</body>', () => '<script src="/conversations/visits.js" defer></script>\n</body>');
 };

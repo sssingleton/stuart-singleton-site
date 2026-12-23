@@ -141,7 +141,7 @@
   }
 
   function draftCard(p) {
-    var bits = [TOPICS[p.topic] || p.topic, p.read_min ? p.read_min + ' min read' : '', p.release_at ? 'Planned for ' + date(p.release_at, true) : 'No date yet'].filter(Boolean);
+    var bits = [TOPICS[p.topic] || p.topic, p.read_min ? p.read_min + ' min read' : '', p.approved && !p.listed ? (p.list_from ? 'Hidden until ' + date(p.list_from, true) : 'Hidden') : '', p.release_at ? (p.approved ? 'Opens ' : 'Planned for ') + date(p.release_at, true) : 'No date yet'].filter(Boolean);
     return '<div class="card"><div><div class="t">' + esc(p.title) + '</div><p>' + esc(p.teaser) + '</p><div class="m"><span class="tag' + (p.approved ? ' live">Approved' : '">Needs your OK') + '</span>' + esc(bits.join(' · ')) + '</div></div>' +
       (p.stored ? '<a class="btn solid" href="#read=' + esc(p.slug) + '">Read it</a>' : '<span class="note" style="margin:0">Text not loaded yet</span>') + '</div>';
   }
