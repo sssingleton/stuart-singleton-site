@@ -103,6 +103,19 @@ def feed_sets():
     return rows
 
 
+def bluesky():
+    """@stuartsingletonjpg on Bluesky, posted and planned, from its poster's queue (site photo ids or file names)."""
+    rows = []
+    for i in json.load(open(PHOTO + '/_bluesky/queue.json'))['items']:
+        if i['status'] not in ('posted', 'approved'): continue
+        done = i['status'] == 'posted'
+        for p in i['photo_ids']:
+            rows.append({'asset': f'site:{p}' if p.isdigit() else f'socials:{p}', 'ref': 'bluesky ' + i['id'], 'state': 'posted' if done else 'planned',
+                         'channel': 'bluesky', 'account': '@stuartsingletonjpg.bsky.social', 'kind': 'photo post',
+                         'date': i.get('posted_on') if done else i['date'], 'url': i.get('link'), 'evidence': i['title']})
+    return rows
+
+
 def same_photo(rows):
     """The socials folder holds copies of site photos. Use the site photo when the pictures agree."""
     lib = {(r[0], str(r[1])): r for r in json.load(open(SCRATCH + '/ig-posted/h_lib.json')) if 'err' not in r[3]}
@@ -120,7 +133,7 @@ def same_photo(rows):
 
 def sync():
     bad = 0
-    for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets)):
+    for source, rows in (('ig-tracker', ig_tracker), ('reel-queue', reel_queue), ('feed-sets', feed_sets), ('bluesky', bluesky)):
         try: out = call('sync', {'source': source, 'rows': same_photo(rows())})
         except (OSError, KeyError, ValueError) as e: out = {'error': repr(e)}
         bad += 'error' in out
