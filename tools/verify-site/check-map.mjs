@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs every verify.mjs command written in the feature map, so the map can't quietly go stale.
 //   node tools/verify-site/check-map.mjs [page ...]     e.g. check-map.mjs prints booking
-// Prints one line per command and exits 1 if any fails. Commands sit in ```bash blocks in
+// Prints one line per command and exits 1 if any fails. Commands sit in code blocks in
 // .claude/skills/verify-site/references/features/<page>.md; the title is the "# " line above each.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,7 +19,7 @@ if (unknown.length) { console.error('no such page: ' + unknown.join(', ') + '. P
 const jobs = [];
 for (const page of only.length ? only : pages) {
   const text = fs.readFileSync(path.join(MAP, page + '.md'), 'utf8');
-  for (const [, block] of text.matchAll(/```bash\n([\s\S]*?)```/g)) {
+  for (const [, block] of text.matchAll(/```\w*\n([\s\S]*?)```/g)) {
     let title = '';
     for (const line of block.replace(/\\\n\s*/g, ' ').split('\n')) {
       if (line.startsWith('# ')) title = line.slice(2);

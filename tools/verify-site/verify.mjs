@@ -61,7 +61,7 @@ const route = opt('route', '/mr.manager');
 const tab = opt('tab', null);
 const fixtures = path.resolve(opt('fixtures', path.join(HERE, 'fixtures')));
 if (tab && route !== '/mr.manager') stop('--tab only works on /mr.manager');
-if (!fs.existsSync(fixtures)) stop('no fixtures folder at ' + fixtures);
+if (!fs.statSync(fixtures, { throwIfNoEntry: false })?.isDirectory()) stop('no fixtures folder at ' + fixtures);
 const out = path.resolve(opt('out', path.join(process.env.TMPDIR || '/tmp', 'verify-site-' + Date.now())));
 fs.mkdirSync(out, { recursive: true });
 
@@ -116,7 +116,11 @@ const server = http.createServer((req, res) => {
   const { pathname, search } = new URL(req.url, 'http://x');
   const p = decodeURIComponent(pathname);
   const moved = apply(redirects, p);
-  if (moved) { res.writeHead(308, { location: moved + (moved.includes('?') ? search.replace('?', '&') : search) }).end(); return; }
+  if (moved) {
+    const [to, hash] = moved.split('#');
+    res.writeHead(308, { location: to + (to.includes('?') ? search.replace('?', '&') : search) + (hash ? '#' + hash : '') }).end();
+    return;
+  }
   const f = fileFor(p) || fileFor(apply(rewrites, p) || '/404');
   if (!f) { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found: ' + p); return; }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
@@ -260,7 +264,7 @@ async function untilShown(locator, wanted) {
 }
 for (const { kind, arg } of steps) {
   try {
-    if (kind === 'go') { await (arg === 'back' ? page.goBack() : arg === 'forward' ? page.goForward() : page.reload()); await page.waitForTimeout(1500); }
+    if (kind === 'go') { await (arg === 'back' ? page.goBack() : arg === 'forward' ? page.goForward() : page.reload()); if (!page.url().startsWith(base)) throw new Error('left the site'); await page.waitForTimeout(1500); }
     if (kind === 'click') { await page.click(arg, { timeout: 20000 }); await page.waitForTimeout(1000); }
     if (kind === 'fill' || kind === 'select') {
       const cut = arg.indexOf('=>');
