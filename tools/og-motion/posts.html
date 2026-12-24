@@ -149,7 +149,8 @@ const SCENES={
       /* IN: struck, hangs from its last letter, then drops; comes back by hopping in from the left */
       const hang=t<HIT?0:t<FALL?spring((t-HIT)/1.1)*.42:.42,fall=clamp((t-FALL)/.55),slide=seg(t,FALL+.15,.6)*(1-seg(t,BACK-.05,.5)),ox=seg(t,FALL+.2,.5)*(1-seg(t,BACK,.4));
       put(w,y,w.glyphs.map((g,i)=>i<2?{dy:9999}:{dx:-cut*slide,tint:ox}));
-      if(ox>0){x.save();x.globalAlpha=ox;put(mark,y,[],{ink:OX,x:qx});x.restore()}
+      const ask=seg(t,FALL+.72,.25)*(1-seg(t,BACK-.32,.25));
+      if(ask>0){x.save();x.globalAlpha=ask;put(mark,y,[],{ink:OX,x:qx});x.restore()}
       const pick=o=>{M.letters(x,w,w.glyphs.map((g,i)=>i<2?{}:{dy:9999}),{x:0,y:0,ink:INK,accent:OX,...o})};
       if(t<BACK){x.save();const px=L+cut-6,py=y-w.cap/2+4;x.translate(px-hang*105,py+hang*30+fall*fall*420);x.rotate(-hang-fall*.9);x.translate(-px,-py);x.translate(L,y);pick({});x.restore()}
       else{const u=clamp((t-BACK)/.75);x.save();x.translate(mix(-cut*1.6,L,out(u)),y-Math.sin(Math.PI*u)*w.cap*.7);pick({});x.restore()}
