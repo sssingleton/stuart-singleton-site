@@ -242,7 +242,7 @@
   function draw(ctx, m, id, p, { x, y, ink, accent = ink, room = m.cap * 3, glow = 0 }) {
     const s = STYLES[id]; if (!s) throw new Error('No motion style called ' + id);
     p = clamp(p);
-    const base = m.cap / 2, max = Math.max(1, room / m.cap), top = -m.up + base, tall = m.up + m.down;
+    const base = m.cap / 2, reach = Math.max(m.up - base, m.down + base), max = Math.max(1, room / 2 / reach), top = -m.up + base, tall = m.up + m.down;
     const opts = { x, y, ink, accent, glow }, word = o => letters(ctx, m, [], Object.assign({}, opts, o));
     if (s.bands) {
       const cut = s.bands(p);
