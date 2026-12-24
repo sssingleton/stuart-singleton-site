@@ -4043,7 +4043,7 @@ function loadShopSets() {
         if (r.error || !r.data) return;
         if (!r.data.length && !SHOP_SETS.length) return;
         SHOP_SETS = r.data;
-        if (drawnSig !== null && drawnSig === photosSig()) return; // same sets as the saved copy
+        if (drawnSig !== null) { try { redrawPhotosIfChanged(); } catch (e) {} return; } // no-op when they match the saved copy
         try { if (typeof shopMode !== 'undefined' && shopMode) renderShop(); } catch (e) {}
       }, function () { SHOP_SETS_DONE = true; _res(); });
   } catch (e) { _res(); }

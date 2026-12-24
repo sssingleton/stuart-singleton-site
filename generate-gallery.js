@@ -46,7 +46,7 @@ function peopleTags() {
 async function main() {
   const people = peopleTags();
   // Same order as loadPhotos() in index.html.
-  const rows = await readAll('photos?select=id,src,tags,span,camera,for_sale,mockup_url,img_w,img_h,title' +
+  const rows = await readAll('photos?select=id,src,tags,span,camera,for_sale,mockup_url,mockup_frame_black,mockup_frame_white,mockup_frame_natural,img_w,img_h,title' +
     '&hidden=eq.false&order=sort_order.asc,created_at.desc,id.asc', 'photos');
   const rank = await readAll('rpc/gallery_photo_order?order=pos.asc,photo_id.asc', 'gallery order');
   const masters = await readAll('photo_assets?select=photo_id,width,height&variant=eq.print-master&order=id.asc', 'masters');
