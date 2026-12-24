@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Conversations share preview</title>
+<!-- Draws the animated share preview for /conversations. render.mjs steps window.frame(t) and writes the files. Open it in a browser to watch it loop.
+     Three of the motion styles in labs/type-library/motion.js, combined over three lines: a ball bounces along and fills outlined
+     letters (Ball), letters stretch as it lands (Widen), and part of a word hops up a line and pushes it over (Hop). -->
+<style>
+@font-face{font-family:"Inter Tight";src:url(/conversations/fonts/inter-tight-latin-800-normal.woff2);font-weight:800}
+body{margin:0;background:#888}canvas{display:block;width:1200px;height:630px}
+</style><canvas id="c" width="1200" height="630"></canvas>
+<script src="/labs/type-library/motion.js"></script>
+<script>
+const PAPER='#E4E0D6',INK='#1D1B18',OX='#962033',W=1200,H=630,LEFT=52;
+const M=SSMotion,{inOut}=M.ease,clamp=M.clamp,x=document.getElementById('c').getContext('2d');
+window.seconds=9.6;
+window.ready=document.fonts.load('800 100px "Inter Tight"','CONVERSATIONS').then(()=>{
+  const font=px=>`800 ${px}px "Inter Tight"`,tracking=-.035;
+  const first=M.layout(x,'CONVERSATIONS',{font,width:985,tracking}),size=first.size;
+  const lines=[first,...['BY STUART','SINGLETON'].map(w=>M.layout(x,w,{font,width:9999,maxSize:size,tracking}))];
+  const gap=first.cap*1.42,ys=[-1,0,1].map(k=>H/2+k*gap),R=first.cap*.145;
+  /* when each letter turns to an outline, and when the ball fills it again */
+  const EMPTY=.9,HOP=2.2,STEP=.165,BACK=HOP+first.n*STEP+.18,ZIP=.055;
+  const on=[first.glyphs.map((g,i)=>HOP+i*STEP),lines[1].glyphs.map((g,i)=>BACK+(lines[1].n-1-i)*ZIP),lines[2].glyphs.map((g,i)=>BACK+lines[1].n*ZIP+.2+i*ZIP)];
+  const DONE=on[2][lines[2].n-1],LIFT=DONE+.55,DROP=LIFT+1.75;
+  const swell=(t,at,grow,hold,back)=>inOut((t-at)/grow)*(1-inOut((t-at-grow-hold)/back));
+  const stretch=l=>l.glyphs.filter(g=>g.seam).map(g=>g.i);
+  const good=lines.map(stretch),CHUNK=4; // SING hops up beside BY STUART
+  const left=(l,i)=>l.glyphs[i].mid-l.glyphs[i].w/2,chunkW=left(lines[2],CHUNK)+first.cap*.34;
+  const moves=(k,t)=>lines[k].glyphs.map((g,i)=>{
+    const off=EMPTY+.75*M.noise(i+k*17,3),a={fill:t>=off&&t<on[k][i]?0:1,tint:t>=on[k][i]?1-clamp((t-on[k][i]-.1)/.3):0};
+    let w=0;const can=good[k].includes(i);
+    if(k===0&&can)w+=.62*swell(t,on[0][i]-.02,.16,.04,.34);
+    if(k===0&&i===good[0][0])w+=1.05*swell(t,LIFT+.1,.4,.35,.45);
+    if(k===0&&i===good[0][good[0].length-1])w+=1.05*swell(t,LIFT+.95,.4,.3,.45);
+    if(k===2&&i===good[2][good[2].length-1])w+=1.6*swell(t,LIFT+.45,.4,.5,.45);
+    a.wide=w*first.cap;
+    const up=inOut((t-LIFT-.12)/.42)*(1-inOut((t-DROP)/.42)),over=inOut((t-LIFT)/.42)*(1-inOut((t-DROP-.12)/.42));
+    if(k===1)a.dx=chunkW*over;
+    if(k===2&&i<CHUNK)a.dy=-gap*up;
+    return a});
+  /* top of a letter at time t, in page pixels */
+  const spot=(k,i,t)=>{const mv=moves(k,t);let push=0;for(let j=0;j<i;j++)push+=mv[j].wide;return{x:LEFT+lines[k].glyphs[i].mid+push+mv[i].wide/2,y:ys[k]-first.cap/2-R}};
+  const path=[{t:HOP-.55,x:-120,y:ys[0]-330,r:R*6,h:0},...on[0].map((t,i)=>({t,...spot(0,i,t),r:R,h:i?null:0}))];
+  /* between trips the ball is the full stop after SINGLETON */
+  const stop=t=>({x:LEFT+lines[2].width+moves(2,t).reduce((s,a)=>s+a.wide,0)+R*1.5,y:ys[2]+first.cap/2-R,r:R});
+  const end=LEFT+lines[1].width+R*2.2;
+  const leave=[{t:EMPTY,...stop(0)},{t:EMPTY+.75,x:W+420,y:H-40,r:R*18,h:90}];
+  path.push({t:BACK-.19,x:LEFT+first.width+R*2,y:ys[0]+gap*.6,r:R,h:first.cap*.35},{t:BACK-.02,x:end,y:ys[1],r:R,h:0},{t:BACK+lines[1].n*ZIP,x:LEFT-R*1.6,y:ys[1],r:R,h:0},{t:BACK+lines[1].n*ZIP+.18,x:LEFT-R*1.6,y:ys[2],r:R,h:0},
+    {t:DONE,x:LEFT+lines[2].width+R*1.5,y:ys[2],r:R,h:0},{t:DONE+.14,...stop(DONE+.14),h:0});
+  window.frame=t=>{
+    t%=seconds;x.fillStyle=PAPER;x.fillRect(0,0,W,H);
+    lines.forEach((l,k)=>M.letters(x,l,moves(k,t),{x:LEFT,y:ys[k],ink:INK,accent:OX,line:2.2}));
+    const b=t<=EMPTY||t>=DONE+.14?stop(t):t<leave[1].t?M.hop(leave,t,0):t>path[0].t?M.hop(path,t,first.cap*.5):null;
+    if(b)M.drawBall(x,b,{x:0,y:0,accent:OX});
+  };
+  if(!navigator.webdriver){const go=n=>{frame(n/1000);requestAnimationFrame(go)};requestAnimationFrame(go)}
+});
+</script>
