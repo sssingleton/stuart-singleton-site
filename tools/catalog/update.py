@@ -14,6 +14,7 @@ import concurrent.futures as cf
 import numpy as np
 from PIL import Image
 import catalog
+import second
 
 TOOLS = catalog.PHOTO + '/_instagram/posted_tracker'
 KEPT = catalog.SCRATCH + '/ig-posted/'
@@ -86,6 +87,12 @@ def match(seen, added=()):
     finally: shutil.rmtree(home, ignore_errors=True)
 
 
+def settle(rows, gray, more=None):
+    """The second look at new matches: borders cut off, nearly blank photos and slides of text sorted out (second.py)."""
+    if not rows: return rows
+    return second.check(rows, gray, {**read('thumbs_lib.pkl'), **(more or {})}, {tuple(k): tuple(v) if v else None for k, v in read('by_eye.json', [])})
+
+
 def instagram():
     """Posts newer than the newest one on file. Returns the slides not matched yet, as {(post, slide): (type, link)}."""
     have = read('ig_media.json', []); known = {p['id'] for p in have}; e = build.env(); fresh = []
@@ -123,6 +130,11 @@ def library(added):
                  if not r[5] and gray.get((r[0], r[1])) is not None and 'err' not in prints.get((r[0], r[1]), [0, 0, 0, {'err': 1}])[3]}
         ids = {(r[0], r[1]) for r, _ in ok}
         found = {(r[0], r[1]): r for r in match(shortlisted(loose, lib, [r for r, _ in ok]), ok) if r[5] == 'strong' and (r[3], r[4]) in ids}  # color alone is too weak to reopen an old slide
+        # slides with a border hide from the matcher: any that fit a new photo get the second look, against the whole library
+        keys = [k for k in loose if k not in found]; fit = second.scores([gray[k] for k in keys], [l[1] for _, l in ok]) if keys else []
+        maybe = {k for k, f in zip(keys, fit) if f.max() >= min(second.FOUND.values())}; more = {('site', r[1]): l[1] for r, l in ok}
+        again = [found.get((r[0], r[1]), r) for r in cls if (r[0], r[1]) in found or (r[0], r[1]) in maybe]
+        found = {(r[0], r[1]): r for r in settle(again, gray, more) if r[5] and (r[3], r[4]) in ids}
         if found: write('classified.json', [found.get((r[0], r[1]), r) for r in cls])
         print('Library:', len(new), 'photos added,', len(found), 'older Instagram slides turn out to be one of them')
         for name, i in (('thumbs_lib.pkl', 1), ('cthumbs_lib.pkl', 2)): d = read(name); d.update({('site', r[1]): l[i] for r, l in ok}); write(name, d)
@@ -136,7 +148,7 @@ def file_slides(slides):
     """Fingerprint new Instagram slides once, match them to the library and keep both."""
     with cf.ThreadPoolExecutor(6) as pool: looks = dict(zip(slides, pool.map(lambda s: look(s[1]), slides.values())))
     bad = [list(k) for k, l in looks.items() if l is None and give_up(list(k))]; ok = {k: (slides[k][0], l) for k, l in looks.items() if l}
-    found = match(ok)
+    found = settle(match(ok), {k: l[1] for k, (_, l) in ok.items()})
     if ok:
         write('h_ig.json', [h for h in read('h_ig.json') if (h[0], h[1]) not in ok] + [[*k, mt, l[0]] for k, (mt, l) in ok.items()])
         for name, i in (('thumbs_ig.pkl', 1), ('cthumbs_ig.pkl', 2)): d = read(name); d.update({k: l[i] for k, (_, l) in ok.items()}); write(name, d)
@@ -159,7 +171,7 @@ def feed_folders():
     todo = {('set', rel): f'{top}/{rel}' for rel, v in now.items() if seen.get(rel) != v}
     if not todo and set(seen) == set(now): print('Feed folders: nothing new'); return 0
     looks = {k: look(p) for k, p in todo.items()}
-    found = match({k: ('IMAGE', l) for k, l in looks.items() if l})
+    found = settle(match({k: ('IMAGE', l) for k, l in looks.items() if l}), {k: l[1] for k, l in looks.items() if l})
     for k, l in looks.items():
         if l is None and not give_up([k[1], now[k[1]]]): del now[k[1]]  # not noted as seen, so the next run tries it again
     write('classified_q.json', [r for r in cls if os.path.exists(f'{top}/{r[1]}') and ('set', r[1]) not in todo] + found); write('feed_files.json', now)
