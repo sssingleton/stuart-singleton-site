@@ -25,12 +25,20 @@ const changed = [];
 for (let i = 0; i + 1 < diff.length; i += 2) changed.push({ status: diff[i], file: diff[i + 1] });
 const changedFiles = new Set(changed.map(c => c.file));
 const files = git('ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0').filter(f => f && fs.existsSync(path.join(ROOT, f)));
-const restore = f => `git checkout ${base} -- "${f}"`;
+/* Where the branch left main, spelled out so the command works in any clone. CI's own base only exists in CI. */
+const restore = f => `git checkout $(git merge-base origin/main HEAD) -- "${f}"`;
 
 /* ---- 1. Frozen snapshots ---- */
 const isFrozen = f => /\.v\d+(\.|\/|$)/.test(f) || (f.startsWith(SNAPSHOTS) && /[._-]v\d+(\.|\/|$)/.test(f));
+const inOldSnapshotFolder = f => {
+  const folder = (f.match(/^(.*?\.v\d+[^/]*)\//) || [])[1];
+  return folder && git('ls-tree', '--name-only', base, '--', folder).trim() !== '';
+};
 for (const { status, file } of changed) {
-  if (status !== 'A' && isFrozen(file)) {
+  if (status === 'A' && inOldSnapshotFolder(file)) {
+    fail(file, 'Frozen snapshot: this folder records what was deployed, so nothing can be added to it later.',
+      'move the file into a new folder with the next version number.');
+  } else if (status !== 'A' && isFrozen(file)) {
     fail(file, 'Frozen snapshot: a file with a version in its name is a record of what was deployed. Add new versions, never change or remove old ones.',
       `${restore(file)}   then save your version as a new file with the next version number.`);
   }
@@ -47,6 +55,7 @@ const read = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'file-rules-'));
 try {
   for (const f of new Set(BUILT.flatMap(b => [b.from, b.by]))) {
+    if (!fs.existsSync(path.join(ROOT, f))) continue; // its generator then fails, and is reported below
     fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
   }
@@ -85,7 +94,7 @@ for (const { file } of changed) {
   const g = FROM_PHOTOS.find(x => x.out.test(file));
   if (g && !g.by.some(b => changedFiles.has(b))) {
     fail(file, `Generated file: built by ${g.by[0]} from the photos table, so a hand edit is lost at the next rebuild.`,
-      `git checkout ${base} -- "${file}" (or delete it if it is new)   then change ${g.by[0]} or the photos table. The scheduled rebuild does the rest.`);
+      `${restore(file)}   (or delete it if it is new). Then change ${g.by[0]} or the photos table. The rebuild does the rest: every 6 hours, or now from Actions > Rebuild shop feeds.`);
   }
 }
 
