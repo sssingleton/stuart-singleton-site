@@ -1,0 +1,188 @@
+<!doctype html><meta charset="utf-8"><title>Conversations post previews</title>
+<!-- One moving share preview per Conversations post: posts.html?post=<slug> loops it in a browser, render.mjs writes the files.
+     Each scene shows one fact from its post, so when a number changes in the post, change it here and render a new version.
+     start = the moment the loop opens on. That frame is also the still for apps that don't play video, so it has to work alone. -->
+<style>
+@font-face{font-family:"Inter Tight";src:url(/conversations/fonts/inter-tight-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:"Instrument Serif";src:url(/conversations/fonts/instrument-serif-latin-400-italic.woff2);font-style:italic}
+body{margin:0;background:#888}canvas{display:block;width:1200px;height:630px}
+</style><canvas id="c" width="1200" height="630"></canvas>
+<script src="/labs/type-library/motion.js"></script>
+<script>
+const PAPER='#E4E0D6',INK='#1D1B18',OX='#962033',MUTED='#6C665D',W=1200,H=630,L=52,WIDE=W-L*2,TAU=Math.PI*2;
+const M=SSMotion,{inOut,out,spring}=M.ease,clamp=M.clamp,x=document.getElementById('c').getContext('2d');
+const font=px=>`800 ${px}px "Inter Tight"`;
+const line=(text,width=WIDE,maxSize=999)=>M.layout(x,text,{font,width,maxSize,tracking:-.035});
+/* several lines at one size, set by the longest */
+const block=(texts,width=WIDE)=>{const size=Math.min(...texts.map(s=>line(s,width).size));return texts.map(s=>line(s,9999,size))};
+const seg=(t,at,len)=>inOut((t-at)/len),mix=(a,b,q)=>a+(b-a)*q;
+const swell=(t,at,grow,hold,back)=>seg(t,at,grow)*(1-seg(t,at+grow+hold,back));
+const put=(l,y,moves=[],o={})=>M.letters(x,l,moves,{x:L,y,ink:INK,accent:OX,line:2.4,...o});
+const ball=(bx,by,r,color=OX)=>M.drawBall(x,{x:bx,y:by,r},{x:0,y:0,accent:color});
+const small=(s,sx,y,{size=36,color=MUTED,align='left'}={})=>{x.save();x.font=`italic ${size}px "Instrument Serif"`;x.fillStyle=color;x.textAlign=align;x.textBaseline='alphabetic';x.fillText(s,sx,y);x.restore()};
+/* departure board: line a turns over to line b, letter by letter */
+const flip=(a,b,y,q,{ca=INK,cb=INK,sx=L,sb=sx}={})=>{
+  const d=a.cap*1.6,h=a.cap*1.5;x.save();x.beginPath();x.rect(0,y-h/2,W,h);x.clip();
+  const at=(l,i)=>inOut(clamp((q-.45*(l.glyphs[i].mid/WIDE))/.55));
+  if(q<1)put(a,y,a.glyphs.map((g,i)=>({dy:-d*at(a,i)})),{ink:ca,x:sx});
+  if(q>0)put(b,y,b.glyphs.map((g,i)=>({dy:d*(1-at(b,i))})),{ink:cb,x:sb});
+  x.restore()};
+const mast=(no,color=INK,quiet=MUTED)=>{put(HEAD,70,[],{ink:color});small('No. '+no,W-L,82,{size:42,color:quiet,align:'right'})};
+let HEAD;
+
+const SCENES={
+  /* about 2% of an artist's listeners are superfans: 1,000 dots, 20 left */
+  '1000-true-fans':{no:'01',seconds:7.6,start:4.3,make(){
+    const [a,q,b]=block(['1,000 LISTENERS.','HOW MANY SUPERFANS?','ABOUT 20 SUPERFANS.']),C=50,R=20,dx=WIDE/C,dy=12.9;
+    const fans=new Map();
+    /* spread the 20 out: one per block of 10 x 5 dots */
+    for(let k=0;k<20;k++){const c=k%5*10+1+Math.floor(M.noise(k,1)*8),r=Math.floor(k/5)*5+1+Math.floor(M.noise(k,2)*3);fans.set(r*C+c,k)}
+    return t=>{put(a,165);
+      if(t<4)flip(q,b,275,clamp((t-3.1)/.8),{cb:OX});else flip(b,q,275,clamp((t-6.5)/.8),{ca:OX});
+      for(let i=0;i<1000;i++){const k=fans.get(i),cx=L+dx*(i%C+.5),cy=352+dy*Math.floor(i/C),gone=.7+2.3*M.noise(i,7),back=6.4+.8*(i%C)/C;
+        if(k!=null)continue;const off=seg(t,gone,.18)*(1-seg(t,back,.25));
+        if(off<1){x.globalAlpha=1-off;ball(cx,cy,4.7,INK)}
+        if(off>0){x.globalAlpha=off*.45;x.strokeStyle=INK;x.lineWidth=1.3;x.beginPath();x.arc(cx,cy,3.9,0,TAU);x.stroke()}x.globalAlpha=1}
+      for(const [i,k] of fans){const hot=seg(t,2.6+k*.02,.4)*(1-seg(t,6.4,.4)),jump=[4.9,5.6].reduce((s,at)=>s+Math.sin(Math.PI*clamp((t-at-k%5*.06)/.45)),0);
+        const cx=L+dx*(i%C+.5),cy=352+dy*Math.floor(i/C)-jump*20;ball(cx,cy,mix(4.7,12.5,hot),INK);if(hot){x.globalAlpha=hot;ball(cx,cy,mix(4.7,12.5,hot));x.globalAlpha=1}}
+    }}},
+
+  /* the subscription doesn't follow what you play: the coin empties the last line and leaves */
+  'where-your-spotify-money-goes':{no:'04',seconds:7.4,start:0,make(){
+    const ls=block(['YOUR MONEY','DOESN’T FOLLOW','WHAT YOU PLAY.'],1030),cap=ls[0].cap,gap=cap*1.4,ys=[0,1,2].map(k=>272+k*gap),r=cap*.46;
+    const rest={x:L+ls[0].width+r*1.75,y:ys[0]},SWEEP=2.5,END=3.9,right=L+ls[2].width,g0=ls[0].glyphs,IN=4.5,STEP=.17,land=i=>IN+i*STEP,top=ys[0]-cap/2-r,far=W+r*2;
+    const path=[{t:1.3,...rest,r},{t:1.85,x:far-r*1.7,y:rest.y-20,r,h:60},{t:SWEEP,x:far-r*1.7,y:ys[2],r,h:0},{t:END,x:-r*2,y:ys[2],r,h:0},{t:END+.01,x:-r*2,y:top-30,r,h:0},...g0.map((g,i)=>({t:land(i),x:L+g.mid,y:top,r,h:i?cap*.34:0})),{t:land(g0.length-1)+.32,...rest,r,h:cap*.45}];
+    const passed=i=>SWEEP+(END-SWEEP)*(far-r*1.7-L-ls[2].glyphs[i].mid)/(far-r*1.7+r*2);
+    return t=>{
+      put(ls[0],ys[0],g0.map((g,i)=>({sy:1-.16*Math.sin(Math.PI*clamp((t-land(i)+.03)/.2)),base:true})));put(ls[1],ys[1]);
+      put(ls[2],ys[2],ls[2].glyphs.map((g,i)=>({fill:t>.95+i*.03&&t<passed(i)?1:0})));
+      const b=t<1.3?rest:M.hop(path,t,0),spin=t>=1.3&&t<END?(rest.x-b.x)/r:0;
+      ball(b.x,b.y,r);x.save();x.translate(b.x,b.y);x.rotate(-spin*(t>=SWEEP?1:0));x.fillStyle=PAPER;x.font=font(r*1.45);x.textAlign='center';x.textBaseline='alphabetic';x.fillText('$',0,r*.52);x.restore();
+    }}},
+
+  /* tape drifts, samples rebuild exactly; the question stays open */
+  'analog-vs-digital-recording':{no:'05',seconds:6.4,start:0,make(){
+    const [a,d]=block(['ANALOG','DIGITAL'],800),q=line('WHICH ONE IS MORE ACCURATE?'),ya=212,yd=ya+a.cap*1.3,yq=560,r=a.cap*.2;
+    const pad=document.createElement('canvas');pad.width=W;pad.height=H;const g=pad.getContext('2d',{willReadFrequently:true});
+    const word=(l,y,c)=>{g.clearRect(0,0,W,H);M.letters(g,l,[],{x:L,y,ink:c})};
+    word(d,yd,INK);const px=g.getImageData(0,0,W,H).data,S=9,dots=[];
+    for(let i=L;i<L+d.width;i+=S)for(let j=Math.round(yd-d.cap/2);j<yd+d.cap/2+2;j+=S){let c=0;for(let u=0;u<S;u+=2)for(let v=0;v<S;v+=2)c+=px[((j+v)*W+i+u)*4+3]>127;if(c>12)dots.push([i+S/2,j+S/2])}
+    return t=>{
+      const drift=swell(t,.7,.5,1.2,.7);
+      if(drift<.001)put(a,ya);else{word(a,ya,INK);const h0=Math.floor(ya-a.cap*.6),hh=Math.ceil(a.cap*1.2);
+        for(let i=0;i<L+a.width+20;i+=3)x.drawImage(pad,i,h0,3,hh,i,h0+Math.sin(i/62-t*7)*20*drift+Math.sin(i/21+t*5)*5*drift,3,hh)}
+      const s=swell(t,3.2,.3,1,.3);
+      if(s<.999){x.globalAlpha=1-s;put(d,yd);x.globalAlpha=1}
+      if(s>0){const scan=L+d.width*clamp((t-3.3)/1.1);x.fillStyle=INK;x.globalAlpha=s;
+        for(const [i,j] of dots){const z=mix(2.5,4.7,clamp((scan-i)/70));x.fillRect(i-z,j-z,z*2,z*2)}x.globalAlpha=1;
+        if(t>3.3&&t<4.4){x.fillStyle=OX;x.fillRect(scan-3,yd-d.cap*.62,6,d.cap*1.24)}}
+      put(q,yq,[],{ink:OX});
+      /* the ball can't make up its mind */
+      const bx=L+a.width+r*1.9,p=[{t:0,x:bx,y:ya,r},{t:2.7,x:bx,y:ya,r,h:0},{t:3.2,x:bx,y:yd,r,h:0},{t:5.4,x:bx,y:yd,r,h:0},{t:5.95,x:bx,y:ya,r,h:0}];
+      const b=M.hop(p,t,0),side=(t>2.7&&t<3.2)?Math.sin(Math.PI*(t-2.7)/.5):(t>5.4&&t<5.95)?Math.sin(Math.PI*(t-5.4)/.55):0;
+      ball(b.x+side*70,b.y-Math.sin(TAU*t/.8)*7*swell(t,.3,.3,1.6,.4)-Math.sin(TAU*t/.8)*7*swell(t,3.3,.3,1.3,.4),r);
+    }}},
+
+  /* each pixel measures one color, the other two are estimated */
+  'why-film-looks-different':{no:'06',seconds:7.2,start:.9,make(){
+    const [a,b]=block(['MOST CAMERAS GUESS','2 OF EVERY 3 COLORS.']),RGB=['#B4252F','#2F7D4B','#2B55A6'],r=92,cy=440,cx=[0,1,2].map(k=>W/2+(k-1)*360),STEP=1.8,seq=[1,0,1,2];
+    return t=>{
+      const n=Math.floor(t/STEP)%4,u=t-Math.floor(t/STEP)*STEP,shake=.3*Math.pow(1-clamp(u/.8),2)*clamp(u/.06);
+      put(a,165,a.glyphs.map((g,i)=>i<a.n-5?{}:{turn:Math.sin(u*22+i*1.7)*shake}));put(b,275);
+      const now=seq[n],prev=seq[(n+3)%4];
+      for(let k=0;k<3;k++){const on=k===now?spring(u/.6):k===prev?1-seg(u,0,.25):0,isOn=k===now;
+        x.save();x.globalAlpha=.2*(isOn?0:clamp(u/.3))*(.55+.45*Math.sin(t*TAU/STEP*3+k*2));ball(cx[k],cy,r*(.55+.4*M.noise(Math.floor(t*10),k+n*3)),RGB[k]);x.restore();
+        x.strokeStyle=RGB[k];x.lineWidth=5;x.beginPath();x.arc(cx[k],cy,r-2.5,0,TAU);x.stroke();
+        if(on>0)ball(cx[k],cy,r*Math.min(1.12,on),RGB[k]);
+        const ask=isOn?0:k===prev?seg(u,.15,.3):1;
+        if(ask>0){x.save();x.translate(cx[k],cy);x.rotate(Math.sin(t*TAU/STEP+k)*.16);x.scale(ask,ask);x.fillStyle=RGB[k];x.font=font(130);x.textAlign='center';x.textBaseline='alphabetic';x.fillText('?',0,47);x.restore()}
+        const q=clamp(u/.25);small(isOn?'measured':'guessed',cx[k],cy+r+58,{size:46,color:isOn?RGB[k]:MUTED,align:'center'})}
+    }}},
+
+  /* a screen photo is one capture, a film print is light crossing three times */
+  'film-vs-digital':{no:'07',seconds:8,start:0,make(){
+    const [d,f]=block(['DIGITAL','FILM'],720),one=line('1',200,d.size),nums=['1','2','3'].map(s=>line(s,200,d.size)),yd=208,yf=455,r=d.cap*.25,NX=W-L-one.width*2.45;
+    const LIGHT='#F0A63C',CLEAR=1.1,GONE=1.5,A=2.2,B=3.4,LEN=.95,end=L+f.width+r*2.5,from=-r*2;
+    const trips=[[A,from,L+d.width+r*2.5,yd],[B,from,end,yf],[B+LEN+.15,end,from,yf],[B+2*LEN+.3,from,end,yf]];
+    return t=>{
+      const clear=seg(t,CLEAR,GONE-CLEAR),at=k=>{const [s,p,q]=trips[k];return mix(p,q,inOut((t-s)/LEN))};
+      const solid=(l,k)=>l.glyphs.map(g=>({fill:t<GONE+.35*M.noise(g.i,k+2)||t>=trips[k][0]&&L+g.mid<at(k)?1:0}));
+      put(d,yd,solid(d,0));
+      /* second crossing: the dyes separate. third: light spreads into the paper */
+      const dye=t<GONE?1-clear:seg(t,trips[2][0]+.2,LEN),spread=t<GONE?1-clear:seg(t,trips[3][0]+.2,LEN);
+      if(spread>0){x.save();x.globalAlpha=spread*.8;x.shadowColor='#E2482F';x.shadowBlur=46;put(f,yf,[],{ink:'#E2482F',glow:46});x.restore()}
+      if(dye>0){x.save();x.globalCompositeOperation='multiply';x.globalAlpha=Math.min(1,dye*1.4);[['#F2C230',-11,-7],['#D8408A',10,-3],['#2FA3C7',1,11]].forEach(([c,ox,oy])=>M.letters(x,f,[],{x:L+ox*dye,y:yf+oy*dye,ink:c}));x.restore()}
+      put(f,yf,solid(f,1));
+      const showN=(l,y,s)=>{if(s<=0)return;x.save();x.translate(NX+l.width/2,y);x.scale(s,s);M.letters(x,l,[],{x:-l.width/2,y:0,ink:OX});x.restore()};
+      showN(nums[0],yd,t<GONE?1-clear:spring((t-A-LEN*.75)/.5));
+      const hits=[1,2,3].map(k=>trips[k][0]+LEN*.75),n=t<GONE?3:hits.filter(h=>t>=h).length;
+      if(n)showN(nums[n-1],yf,t<GONE?1-clear:spring((t-hits[n-1])/.5));
+      small('capture',NX+one.width/2,yd+d.cap/2+46,{size:44,align:'center'});small(n===1?'crossing of light':'crossings of light',NX+one.width/2,yf+d.cap/2+46,{size:44,align:'center'});
+      trips.forEach(([s,,,y],k)=>{if(t>s&&t<s+LEN){x.save();const b=at(k),g=x.createRadialGradient(b,y,0,b,y,r*3);g.addColorStop(0,'#FFE9B8');g.addColorStop(.3,LIGHT);g.addColorStop(.36,'rgba(240,166,60,.38)');g.addColorStop(1,'rgba(240,166,60,0)');x.fillStyle=g;x.fillRect(b-r*3,y-r*3,r*6,r*6);x.restore()}});
+    }}},
+
+  /* the four sun heights in the post's table */
+  'sunbalance':{no:'08',seconds:8,start:0,make(){
+    const ls=block(['WHAT COLOR','IS THE LIGHT','RIGHT NOW?'],690),cap=ls[0].cap,gap=cap*1.4,ys=[0,1,2].map(k=>178+k*gap);
+    const S=[{deg:5,k:2650,y:425,x:985,sky:[244,160,84],sun:[190,48,28]},{deg:10,k:3450,y:360,x:1000,sky:[245,192,132],sun:[226,96,40]},{deg:30,k:4600,y:268,x:1000,sky:[240,221,190],sun:[240,160,60]},{deg:90,k:5100,y:185,x:985,sky:[232,228,218],sun:[250,200,92]}];
+    const stops=[0,1,2,3,2,1,0],move=.5,first=1,rgb=c=>`rgb(${c.map(Math.round)})`,hor=520;
+    const nums=S.map(s=>({d:line(s.deg+'° SUN',9999,74),k:line(s.k+'K',9999,74)}));
+    return t=>{
+      let i=0;while(i<5&&t>=first+(i+1)*(8-first)/6)i++;const len=(8-first)/6,q=t<first?0:inOut((t-first-i*len)/move),a=S[stops[i]],b=S[stops[i+1]],m=k=>mix(a[k],b[k],q),mc=k=>a[k].map((v,j)=>mix(v,b[k][j],q));
+      x.fillStyle=rgb(mc('sky'));x.fillRect(0,0,W,H);
+      const sx=m('x'),sy=m('y'),g=x.createRadialGradient(sx,sy,60,sx,sy,420);g.addColorStop(0,'rgba(255,240,205,.75)');g.addColorStop(1,'rgba(255,240,205,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+      ball(sx,sy,88,rgb(mc('sun')));mast('08',INK,INK);
+      ls.forEach((l,k)=>put(l,ys[k]));
+      x.fillStyle=INK;x.fillRect(0,hor,W,H-hor);
+      const n=nums[stops[i]],o=nums[stops[i+1]],kx=W-L-n.k.width;
+      if(q<=0||n===o){put(n.d,577,[],{ink:PAPER});put(n.k,577,[],{ink:PAPER,x:kx})}
+      else{flip(n.d,o.d,577,q,{ca:PAPER,cb:PAPER});flip(n.k,o.k,577,q,{ca:PAPER,cb:PAPER,sx:kx,sb:W-L-o.k.width})}
+      small('modeled estimate, clear air',W/2+10,590,{size:38,color:'#B9B2A4',align:'center'});
+    }}},
+
+  /* knock the IN off INDEPENDENT */
+  'independent-artist':{no:'09',seconds:7,start:2.35,make(){
+    const q=line('NEED A TEAM?',760),w=line('INDEPENDENT'),y=432,yq=205,cut=w.glyphs[2].mid-w.glyphs[2].w/2,r=w.cap*.24;
+    const HIT=1.55,FALL=3.3,BACK=5.3,qx=L+w.width-cut+14,mark=line('?',400,w.size);
+    return t=>{
+      put(q,yq);
+      /* IN: struck, hangs from its last letter, then drops; comes back by hopping in from the left */
+      const hang=t<HIT?0:t<FALL?spring((t-HIT)/1.1)*.42:.42,fall=clamp((t-FALL)/.55),slide=seg(t,FALL+.15,.6)*(1-seg(t,BACK-.05,.5)),ox=seg(t,FALL+.2,.5)*(1-seg(t,BACK,.4));
+      put(w,y,w.glyphs.map((g,i)=>i<2?{dy:9999}:{dx:-cut*slide,tint:ox}));
+      const ask=seg(t,FALL+.72,.25)*(1-seg(t,BACK-.32,.25));
+      if(ask>0){x.save();x.globalAlpha=ask;put(mark,y,[],{ink:OX,x:qx});x.restore()}
+      const pick=o=>{M.letters(x,w,w.glyphs.map((g,i)=>i<2?{}:{dy:9999}),{x:0,y:0,ink:INK,accent:OX,...o})};
+      if(t<BACK){x.save();const px=L+cut-6,py=y-w.cap/2+4;x.translate(px-hang*105,py+hang*30+fall*fall*420);x.rotate(-hang-fall*.9);x.translate(-px,-py);x.translate(L,y);pick({});x.restore()}
+      else{const u=clamp((t-BACK)/.75);x.save();x.translate(mix(-cut*1.6,L,out(u)),y-Math.sin(Math.PI*u)*w.cap*.7);pick({});x.restore()}
+      /* the ball that does it */
+      const hitY=y-w.cap/2-r;
+      if(t>.7&&t<HIT+1){const b=M.hop([{t:.7,x:-r*3,y:hitY-190,r,h:0},{t:HIT,x:L+w.glyphs[0].mid,y:hitY,r,h:70},{t:HIT+.75,x:-r*3,y:hitY+30,r,h:130}],t,0);ball(b.x,b.y,r)}
+    }}},
+
+  /* Please Please Me: tracks 3, 4, 5, 10, 12 and 14 are covers */
+  'cover-songs':{no:'10',seconds:8.7,start:4.6,make(){
+    const [a,b,q]=block(['THE BEATLES’ FIRST ALBUM:','6 OF 14 WERE COVERS.','WHERE DID COVERS GO?']),how=line('HOW MANY WERE COVERS?',9999,a.size),covers=[3,4,5,10,12,14];
+    const n=14,gap=12,s=(WIDE-gap*(n-1))/n,y0=430,hh=150,IN=1.2,STEP=.19,land=i=>IN+i*STEP,r=24,lab=Array.from({length:14},(_,i)=>line(String(i+1),9999,40)),TELL=land(13)+.05,OUT=6,HOME=7.7;
+    return t=>{
+      put(a,165);
+      if(t<OUT)flip(how,b,270,clamp((t-TELL)/.8),{cb:OX});
+      else if(t<HOME)flip(b,q,270,clamp((t-OUT)/.8),{ca:OX});else flip(q,how,270,clamp((t-HOME)/.8));
+      for(let i=0;i<n;i++){const cov=covers.indexOf(i+1),at=land(i),hit=t>=at,sx=L+i*(s+gap),dip=8*Math.sin(Math.PI*clamp((t-at)/.22));
+        let up=0,color=INK,hole=0,fly=0;
+        if(cov>=0){up=hit?spring((t-at)/.6)*46:0;if(hit)color=OX;fly=clamp((t-OUT-.25-cov*.07)/.6);hole=t>OUT+.25+cov*.07?1:0;const back=seg(t,HOME+cov*.04,.45);
+          if(hole){x.strokeStyle=OX;x.lineWidth=3;x.setLineDash([9,8]);x.strokeRect(sx+2,y0+2-46*(1-back),s-4,hh-4);x.setLineDash([])}
+          if(back>0){const h=hh*back;x.fillStyle=INK;x.fillRect(sx,y0+hh-h,s,h);if(back>.6)put(lab[i],y0+hh-30,[],{ink:PAPER,x:sx+s/2-lab[i].width/2});continue}}
+        const ty=y0-up+dip+fly*fly*320;if(fly>=1)continue;
+        x.fillStyle=color;x.fillRect(sx,ty,s,hh);put(lab[i],ty+hh-30,[],{ink:PAPER,x:sx+s/2-lab[i].width/2})}
+      const path=[{t:IN-.6,x:-60,y:y0-170,r,h:0},...Array.from({length:n},(_,i)=>({t:land(i),x:L+i*(s+gap)+s/2,y:y0-r,r,h:i?52:0})),{t:land(13)+.45,x:W+80,y:y0-40,r,h:90}];
+      if(t>path[0].t&&t<path[path.length-1].t){const p=M.hop(path,t,0);ball(p.x,p.y,r)}
+    }}},
+};
+window.posts=Object.keys(SCENES);
+const slug=new URLSearchParams(location.search).get('post')||'1000-true-fans',scene=SCENES[slug];window.seconds=scene.seconds;
+window.ready=Promise.all([document.fonts.load('800 100px "Inter Tight"','A'),document.fonts.load('italic 40px "Instrument Serif"','a')]).then(()=>{
+  HEAD=line('CONVERSATIONS',9999,46);const draw=scene.make();
+  window.frame=t=>{t=(t+scene.start)%seconds;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,W,H);if(slug!=='sunbalance')mast(scene.no);draw(t)};
+  if(!navigator.webdriver){const go=n=>{frame(n/1000);requestAnimationFrame(go)};requestAnimationFrame(go)}
+});
+</script>
