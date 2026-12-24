@@ -13,7 +13,7 @@
 # Add a profile and check out
 node tools/verify-site/verify.mjs --route /shop/profiles --fixtures tools/verify-site/fixtures/shop \
   --expect-text "Halation Profiles" --click ".dg-add" --click "#cart-fab" --expect ".cart-dline" \
-  --click "#cart-checkout-btn" --expect-write "create-digital-checkout=>successUrl:http"
+  --click "#cart-checkout-btn" --expect-write "create-digital-checkout=>packIds:[00000000-0000-4000-8000-000000000101]=>successUrl:http"
 # Free pack from its direct link
 node tools/verify-site/verify.mjs --route /shop/presets/fixture-free --fixtures tools/verify-site/fixtures/shop \
   --expect "#dg-modal.open" --fill "#dg-free-email=>checker@verify.test" --click "#dg-modal form button[type=submit]" \

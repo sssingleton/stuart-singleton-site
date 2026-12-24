@@ -32,4 +32,4 @@ node tools/verify-site/verify.mjs --route /solar --expect-url /sunbalance
 - `vercel.json` rules that depend on who is asking (link-preview bots, Pinterest) are skipped here. Test previews on the Vercel preview with a bot user agent.
 - `/api/*` functions do not run here. Answers come from `api.<name>.json` fixtures, and `/api/geo` says US unless a fixture says otherwise.
 - Tool pages take a file from the visitor. Opening the page is not a test of the tool. Do the conversion with a real file and look at the result.
-- `/collections` shows a bare `{}` while no collection is published. Known, on the live site too.
+- `/collections` shows a bare `{}` on the live site while no collection is published. Here it is a 404, because this server does not serve a folder's `index.json`.

@@ -19,9 +19,9 @@ What this proves: the page loads with no JS errors, the change renders, buttons 
 ## Launch
 `node tools/verify-site/verify.mjs [--route /mr.manager] [--tab <data-tab>] [--phone] [--slow] [--fixtures <dir>] [--out <dir>] [steps...]`
 
-Steps run in order, one screenshot each: `--click`, `--fill "<css>=><value>"`, `--select "<css>=><value>"`, `--scroll`, `--expect "<css>"`, `--expect-text`, `--expect-gone`, `--expect-url`, `--expect-write "<table, function or host>=><text>"`. The top of `verify.mjs` explains each. A failed step exits 1, and a mistyped option exits 2.
+Steps run in order, one screenshot each: `--click`, `--fill "<css>=><value>"`, `--select "<css>=><value>"`, `--scroll`, `--go back|forward|reload`, `--expect "<css>"`, `--expect-text`, `--expect-gone`, `--expect-url`, `--expect-write "<table, function or host>=><text>=><text>..."` (every text in the same write). The top of `verify.mjs` explains each. A failed step exits 1, and a mistyped option or impossible setup exits 2. A misspelled `--expect-gone` always passes, so `--expect` the same thing first.
 
-`node tools/verify-site/check-map.mjs [page...]` runs every command in the feature map.
+`node tools/verify-site/check-map.mjs [page...]` runs every command in the feature map. A green map means the main paths still work. It is not proof of amounts, order contents or wording your change touches: match those in the write's body yourself.
 
 It serves the repo on localhost with the redirects and rewrites from `vercel.json` (rules for bots are skipped), starts Chromium (Playwright), and answers the outside world itself:
 - Supabase (`zbcdeglxwrappriwpxwt.supabase.co`): sign-in returns a mock session, `rpc/is_site_admin` returns true, any other table or RPC returns `<fixtures>/<table>.json` or `<fixtures>/rpc.<name>.json`, else `[]`. Storage signing returns a placeholder URL. Writes are recorded, never sent.
@@ -40,7 +40,7 @@ Ready = the admin panel is visible after the mock sign-in. First run needs regis
 - Data: copy `fixtures/master-review/` as a pattern. Put a few rows shaped exactly like the real RPC or table (column names from the SQL in `_sql/` or the code that reads them), named so they read as fixtures.
 
 ## Evidence
-`<out>/report.json`: `harnessErrors`, `consoleErrors`, `failedLocalRequests`, `supabaseWrites`, `outsidePosts`, `apiCalls`, `trackEvents`, `localStorage`, `finalUrl`, `screenshots`. Exit 1 on any console or harness error. A pass needs: the screenshot of the changed view, and for buttons the matching entry in `supabaseWrites`. Attach the screenshots to the PR or the inbox card. Before trusting a new check, break the change on purpose and watch it go red.
+`<out>/report.json`: `harnessErrors`, `consoleErrors`, `failedLocalRequests`, `supabaseWrites`, `rpcCalls` (database functions, which can write too), `outsidePosts`, `apiCalls`, `trackEvents`, `localStorage`, `finalUrl`, `screenshots`. Exit 1 on any console or harness error. A pass needs: the screenshot of the changed view, and for buttons the matching entry in `supabaseWrites`. Attach the screenshots to the PR or the inbox card. Before trusting a new check, break the change on purpose and watch it go red.
 
 ## The one fact that makes it safe
 Most changes are safe because of one fact: "nothing else writes this address", "every caller already passes a country", "the column is never null". Find it, write it in one sentence, and prove it. An unproven fact is the usual way a tidy diff breaks a page nobody opened.

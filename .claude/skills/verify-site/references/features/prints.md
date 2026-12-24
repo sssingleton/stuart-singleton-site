@@ -18,7 +18,7 @@ node tools/verify-site/verify.mjs --route /shop --fixtures tools/verify-site/fix
   --click "#shop-grid .shop-card-buy" --click '.print-mat-btn[data-material="paper"]' \
   --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --expect-text "shipping to United States" \
   --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect ".cart-line" \
-  --click "#cart-checkout-btn" --expect-write "create-checkout-session=>successUrl:http"
+  --click "#cart-checkout-btn" --expect-write "create-checkout-session=>sku:GLOBAL-FAP-8X12=>copies:1}=>pricing:set=>successUrl:http"
 # Shipping to another country
 node tools/verify-site/verify.mjs --route /shop --fixtures tools/verify-site/fixtures/shop \
   --click "#shop-grid .shop-card-buy" --select "#print-ship-status select=>GB" --expect-text "shipping to United Kingdom" \
@@ -30,9 +30,12 @@ node tools/verify-site/verify.mjs --route /shop --phone --fixtures tools/verify-
   --click "#shop-grid .shop-card-buy" --expect "#print-size-grid .print-size-btn"
 # Meta checkout link
 node tools/verify-site/verify.mjs --route "/checkout?products=1899-fap-8x12:1" --fixtures tools/verify-site/fixtures/shop \
-  --expect-text "1 print ready." --click "#go" --expect-write "create-checkout-session=>destination:US"
+  --expect-text "1 print ready." --click "#go" --expect-write "create-checkout-session=>photoId:1899,sku:GLOBAL-FAP-8X12=>copies:1}=>pricing:set=>destination:US"
 # Direct buy link
-node tools/verify-site/verify.mjs --route "/p?id=1899" --fixtures tools/verify-site/fixtures/shop --expect "#print-modal.open"
+node tools/verify-site/verify.mjs --route "/p?id=1899" --fixtures tools/verify-site/fixtures/shop --expect "#print-modal.open" \
+  --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --click "#print-addcart-btn" \
+  --expect-gone "#print-modal.open" --click "#cart-fab" --click "#cart-checkout-btn" \
+  --expect-write "create-checkout-session=>photoId:1899,sku:GLOBAL-FAP-8X12=>copies:1}=>pricing:set=>successUrl:http"
 ```
 
 ## What fools a tester

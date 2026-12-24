@@ -13,7 +13,7 @@
 # Choose and unlock one photo
 node tools/verify-site/verify.mjs --route "/g/fixture?code=FIXTURE" --fixtures tools/verify-site/fixtures/client-gallery \
   --expect-text "FIXTURE SHOOT" --click '.tile[data-id="fx-2"] .pick' --expect-text "1 left after this" \
-  --click "#d-go" --click "#s-go" --expect-write "client-gallery=>action:unlock"
+  --click "#d-go" --click "#s-go" --expect-write "client-gallery=>action:unlock=>code:FIXTURE=>photo_ids:[fx-2]"
 # A link without its code stays shut
 node tools/verify-site/verify.mjs --route /g/fixture --fixtures tools/verify-site/fixtures/client-gallery \
   --expect-text "LINK NOT RECOGNIZED"

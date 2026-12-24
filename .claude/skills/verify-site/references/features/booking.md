@@ -20,7 +20,7 @@ node tools/verify-site/verify.mjs --route /book --click "#svc-band" --expect "#b
   --click "#bk-expand" --scroll "#bk-doc-end" --click "#bk-agree" --fill "#bk-form [name=name]=>Checker" \
   --fill "#bk-form [name=email]=>checker@verify.test" --fill "#bk-form [name=d0]=>2099-01-15" \
   --fill "#bk-form [name=brief]=>fixture" --click "#bk-send" --expect-text "Request sent." \
-  --expect-write "agreement_acceptances=>agreement_text" --expect-write "bookings=>service:band"
+  --expect-write "agreement_acceptances=>email:checker@verify.test=>1. WHAT YOU GET=>2. WHAT IT COSTS=>venue in Davidson County." --expect-write "bookings=>service:band"
 # Contact form
 node tools/verify-site/verify.mjs --route / --click 'button[onclick="openContact()"]' \
   --fill "form[name=contact] [name=name]=>Checker" --fill "form[name=contact] [name=email]=>checker@verify.test" \
@@ -29,7 +29,7 @@ node tools/verify-site/verify.mjs --route / --click 'button[onclick="openContact
 ```
 
 ## What fools a tester
-- The agreement gate is a legal record. Any layout change to `/book` must show the checkbox still disabled before the agreement is opened, and the saved `agreement_text` must be the full text. The band command checks both ends of that.
+- The agreement gate is a legal record. Any layout change to `/book` must show the checkbox still disabled before the agreement is opened, and the saved `agreement_text` must be the full text. The band command checks that, by matching words from the start, the second section and the last line of the saved text. After a wording change, read the whole `agreement_text` in `report.json` against the page.
 - The acceptance is saved before the booking. If the order flips, a shoot can exist with no agreement.
 - The email call is not waited for. "Request sent." does not prove an email went out.
 - Never test this on the live site. It files a real booking and sends real email.

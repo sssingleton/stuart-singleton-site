@@ -24,6 +24,7 @@ for (const page of only.length ? only : pages) {
     for (const line of block.replace(/\\\n\s*/g, ' ').split('\n')) {
       if (line.startsWith('# ')) title = line.slice(2);
       if (line.startsWith('node tools/verify-site/verify.mjs')) jobs.push({ page, title, cmd: line });
+      else if (line.includes('verify.mjs')) { console.error(`${page}: this command would never run, start the line with "node tools/verify-site/verify.mjs": ${line}`); process.exit(2); }
     }
   }
 }

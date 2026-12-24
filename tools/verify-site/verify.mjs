@@ -11,19 +11,23 @@
 //
 // Steps run in the order given, one screenshot each:
 //   --click "<css>"            --fill "<css>=><value>"     --scroll "<css>"
-//   --select "<css>=><value>"
-//   --expect "<css>"           fails unless it is visible within 10 s
+//   --select "<css>=><value>"   --go back|forward|reload
+//   --expect "<css>"           fails unless it is visible within 10 s (see-through counts as not visible)
 //   --expect-text "<words>"    fails unless the words are visible on the page within 10 s
-//   --expect-gone "<css>"      fails unless nothing visible matches within 10 s
+//   --expect-gone "<css>"      fails unless nothing visible matches within 10 s. A misspelled
+//                              selector always passes, so --expect the same thing first
 //   --expect-url "<path>"      fails unless the address (path and query) is exactly this
-//   --expect-write "<name>" or "<name>=><text>"
-//                              fails unless the page tried to send a write to that table, edge
-//                              function or outside host, with <text> in its body (quotes ignored)
+//   --expect-write "<name>" or "<name>=><text>=><text>..."
+//                              fails unless the page tried to send one write to that table, edge
+//                              function, rpc.<name> or outside host, with every <text> in its body
+//                              (quotes ignored)
 //
 // Screenshots show the whole page, or only the visible screen on pages over 8,000 px tall
-// (--scroll first to see further down). Writes <out>/report.json: console errors, failed local requests, every write the page
-// tried to send to Supabase, posts to other companies (contact form), every /api call, analytics events, and localStorage at the end.
-// Exit 1 on any console error, failed step or unknown option.
+// (--scroll first to see further down). Writes <out>/report.json: console errors, failed local
+// requests, every table write and edge function call the page tried to send, every database function
+// it called (rpcCalls: some only read, some write), posts to other companies (contact form), every
+// /api call, analytics events, and localStorage at the end.
+// Exit 1 on any console error or failed step, 2 on a mistyped option or a setup that can't be right.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,14 +41,18 @@ const SUPA = 'zbcdeglxwrappriwpxwt.supabase.co';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const STEPS = ['click', 'fill', 'select', 'scroll', 'expect', 'expect-text', 'expect-gone', 'expect-url', 'expect-write'];
-const VALUED = ['route', 'tab', 'fixtures', 'out', ...STEPS];
+const STEPS = ['go', 'click', 'fill', 'select', 'scroll', 'expect', 'expect-text', 'expect-gone', 'expect-url', 'expect-write'];
+const ONCE = ['route', 'tab', 'fixtures', 'out'];
+const VALUED = [...ONCE, ...STEPS];
+const stop = (why) => { console.error('verify-site: ' + why); process.exit(2); };
 // A mistyped option must stop the run: silently skipping an --expect would read as a pass.
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
   if (args[i] === '--phone' || args[i] === '--slow') continue;
-  if (!args[i].startsWith('--') || !VALUED.includes(k)) { console.error('verify-site: unknown option ' + args[i]); process.exit(2); }
-  if (args[i + 1] === undefined || args[i + 1].startsWith('--')) { console.error('verify-site: ' + args[i] + ' needs a value'); process.exit(2); }
+  if (!args[i].startsWith('--') || !VALUED.includes(k)) stop('unknown option ' + args[i]);
+  if (!args[i + 1]?.trim() || args[i + 1].startsWith('--')) stop(args[i] + ' needs a value');
+  if (ONCE.includes(k) && args.indexOf(args[i]) !== i) stop(args[i] + ' is given twice');
+  if (k === 'go' && !['back', 'forward', 'reload'].includes(args[i + 1])) stop('--go takes back, forward or reload');
   i++;
 }
 const steps = args.flatMap((a, i) => (a.startsWith('--') && STEPS.includes(a.slice(2)) ? [{ kind: a.slice(2), arg: args[i + 1] }] : []));
@@ -52,6 +60,8 @@ const phone = args.includes('--phone'), slow = args.includes('--slow');
 const route = opt('route', '/mr.manager');
 const tab = opt('tab', null);
 const fixtures = path.resolve(opt('fixtures', path.join(HERE, 'fixtures')));
+if (tab && route !== '/mr.manager') stop('--tab only works on /mr.manager');
+if (!fs.existsSync(fixtures)) stop('no fixtures folder at ' + fixtures);
 const out = path.resolve(opt('out', path.join(process.env.TMPDIR || '/tmp', 'verify-site-' + Date.now())));
 fs.mkdirSync(out, { recursive: true });
 
@@ -89,7 +99,11 @@ function apply(rules, p) {
   }
   return null;
 }
+// Files .vercelignore keeps off the live site must not load here either.
+const hidden = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+  .map((l) => new RegExp((l.includes('/') ? '^' : '(^|/)') + l.replace(/^\//, '').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*') + '(/|$)'));
 function fileFor(p) {
+  if (hidden.some((h) => h.test(path.posix.normalize(p).replace(/^\//, '')))) return null;
   const f = path.join(ROOT, p);
   if (f !== ROOT && !f.startsWith(ROOT + path.sep)) return null;
   if (!fs.existsSync(f)) return null;
@@ -99,9 +113,10 @@ function fileFor(p) {
 }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
-  const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const { pathname, search } = new URL(req.url, 'http://x');
+  const p = decodeURIComponent(pathname);
   const moved = apply(redirects, p);
-  if (moved) { res.writeHead(308, { location: moved }).end(); return; }
+  if (moved) { res.writeHead(308, { location: moved + (moved.includes('?') ? search.replace('?', '&') : search) }).end(); return; }
   const f = fileFor(p) || fileFor(apply(rewrites, p) || '/404');
   if (!f) { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found: ' + p); return; }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
@@ -119,7 +134,7 @@ const user = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated',
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = [b64({ alg: 'HS256', typ: 'JWT' }), b64({ sub: user.id, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 }), 'mock'].join('.');
 const session = { access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'mock', user };
-const writes = [], outsidePosts = [], apiCalls = [], trackEvents = [];
+const writes = [], rpcCalls = [], outsidePosts = [], apiCalls = [], trackEvents = [];
 // Our own serverless functions in api/. They do not run here: answers come from
 // <fixtures>/api.<name>.json, and analytics events are kept so a check can read them.
 function apiAnswer(req) {
@@ -129,6 +144,14 @@ function apiAnswer(req) {
   apiCalls.push({ method: req.method(), name, body });
   return fixture('api.' + name, name === 'geo' ? { country: 'US' } : {});
 }
+// .single() asks for one object, not a list. PostgREST answers 406 when no row matches.
+const NO_ROW = { code: 'PGRST116', message: 'The result contains 0 rows' };
+const savedGallery = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'gallery.json'), 'utf8'));
+function oneRow(table, u) {
+  const rows = [].concat(fixture(table, table === 'photos' ? savedGallery().photos : []));
+  const wanted = [...u.searchParams].filter(([, v]) => v.startsWith('eq.'));
+  return rows.find((r) => wanted.every(([k, v]) => !(k in r) || String(r[k]) === v.slice(3))) ?? NO_ROW;
+}
 function supabaseAnswer(req) {
   const u = new URL(req.url());
   const m = req.method();
@@ -137,14 +160,16 @@ function supabaseAnswer(req) {
   const rpc = u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
   if (rpc) {
     if (rpc[1] === 'is_site_admin') return true;
+    rpcCalls.push({ name: rpc[1], body: req.postData() });
     return fixture('rpc.' + rpc[1], []);
   }
   const tbl = u.pathname.match(/^\/rest\/v1\/(\w+)/);
   if (tbl) {
     if (m !== 'GET' && m !== 'HEAD') { writes.push({ method: m, table: tbl[1], query: u.search, body: req.postData() }); return m === 'DELETE' ? [] : (safeJson(req.postData()) ?? []); }
+    if ((req.headers().accept || '').includes('vnd.pgrst.object')) return oneRow(tbl[1], u);
     // An empty print_sets is a real answer ("no sets are active") and hides every set, so
     // without a fixture it answers with the public sets already saved in gallery.json.
-    if (tbl[1] === 'print_sets') return fixture('print_sets', JSON.parse(fs.readFileSync(path.join(ROOT, 'gallery.json'), 'utf8')).sets || []);
+    if (tbl[1] === 'print_sets') return fixture('print_sets', savedGallery().sets || []);
     return fixture(tbl[1], []);
   }
   if (u.pathname.startsWith('/functions/v1/')) { writes.push({ method: m, function: u.pathname.slice(14), body: req.postData() }); return fixture('fn.' + u.pathname.slice(14), {}); }
@@ -178,7 +203,7 @@ await ctx.route('**/*', async (r) => {
   }
   if (u.host === SUPA) {
     const body = supabaseAnswer(r.request());
-    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    return r.fulfill({ status: body === NO_ROW ? 406 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   }
   if (r.request().method() === 'POST') outsidePosts.push({ host: u.host, path: u.pathname, body: r.request().postData() });
   const v = VENDOR.find((x) => x.match(u));
@@ -224,8 +249,18 @@ if (route === '/mr.manager') {
   await page.waitForTimeout(2000);
   shots.push(await shot('page'));
 }
+// Playwright calls a fully see-through element visible. A visitor would not.
+async function untilShown(locator, wanted) {
+  for (const end = Date.now() + 10000; ;) {
+    const shown = await locator.filter({ visible: true }).evaluateAll((els) => els.some((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
+    if (shown === wanted) return;
+    if (Date.now() > end) throw new Error(wanted ? 'not visible after 10 s' : 'still visible after 10 s');
+    await page.waitForTimeout(100);
+  }
+}
 for (const { kind, arg } of steps) {
   try {
+    if (kind === 'go') { await (arg === 'back' ? page.goBack() : arg === 'forward' ? page.goForward() : page.reload()); await page.waitForTimeout(1500); }
     if (kind === 'click') { await page.click(arg, { timeout: 20000 }); await page.waitForTimeout(1000); }
     if (kind === 'fill' || kind === 'select') {
       const cut = arg.indexOf('=>');
@@ -235,14 +270,14 @@ for (const { kind, arg } of steps) {
       else { await page.selectOption(css, value, { timeout: 20000 }); await page.waitForTimeout(500); }
     }
     if (kind === 'scroll') { await page.locator(arg).first().scrollIntoViewIfNeeded({ timeout: 20000 }); await page.waitForTimeout(500); }
-    if (kind === 'expect') await page.locator(arg).filter({ visible: true }).first().waitFor({ timeout: 10000 });
-    if (kind === 'expect-text') await page.getByText(arg).filter({ visible: true }).first().waitFor({ timeout: 10000 });
-    if (kind === 'expect-gone') await page.waitForFunction((sel) => ![...document.querySelectorAll(sel)].some((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })), arg, { timeout: 10000 });
+    if (kind === 'expect') await untilShown(page.locator(arg), true);
+    if (kind === 'expect-text') await untilShown(page.getByText(arg), true);
+    if (kind === 'expect-gone') await untilShown(page.locator(arg), false);
     if (kind === 'expect-write') {
-      const [name, text = ''] = arg.split('=>');
+      const [name, ...texts] = arg.split('=>');
       const plain = (b) => String(b || '').replace(/\\?"/g, '');
-      const sent = [...writes.map((w) => [w.table || w.function, w.body]), ...outsidePosts.map((o) => [o.host, o.body])].filter(([n]) => n === name);
-      if (!sent.some(([, b]) => plain(b).includes(text))) throw new Error(sent.length ? 'sent, but with ' + sent.map(([, b]) => plain(b).slice(0, 160)).join(' | ') : 'nothing was sent there');
+      const sent = [...writes.map((w) => [w.table || w.function, w.body]), ...rpcCalls.map((r) => ['rpc.' + r.name, r.body]), ...outsidePosts.map((o) => [o.host, o.body])].filter(([n]) => n === name);
+      if (!sent.some(([, b]) => texts.every((t) => plain(b).includes(t)))) throw new Error(sent.length ? 'sent, but with ' + sent.map(([, b]) => plain(b).slice(0, 160)).join(' | ') : 'nothing was sent there');
     }
     if (kind === 'expect-url' && page.url() !== base + arg) throw new Error('address is ' + page.url().replace(base, ''));
   } catch (e) { throw new Error(`--${kind} "${arg}": ${e.message.split('\n')[0]}`); }
@@ -257,7 +292,7 @@ let storage = {};
 try { storage = await page.evaluate(() => ({ ...localStorage })); } catch {}
 await browser.close(); server.close();
 
-const report = { route, tab, phone, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
+const report = { route, tab, phone, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, rpcCalls, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`verify-site: ${harnessErrors.length ? 'FAIL' : 'ran'}, ${shots.length} screenshots, ${consoleErrors.length} console errors, ${writes.length} attempted writes -> ${out}`);
 for (const e of harnessErrors) console.log('  FAILED: ' + e.slice(0, 200));
