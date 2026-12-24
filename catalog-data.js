@@ -414,6 +414,7 @@ async function fetchActiveSets() {
 module.exports = {
   fetchCatalog, fetchActiveSets, PRINT_SIZES, MIN_PRINT_DPI, RATIO_TOLERANCE, sizesForPhoto, sizeMaterial,
   slugForPhoto, titleForPhoto, describePhoto, classifyTags, renderURL, SITE,
+  supaFetch, SUPA_URL, SUPA_KEY,
 };
 
 if (require.main === module) {

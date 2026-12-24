@@ -115,6 +115,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preload" href="/type/sss-display/SSSDisplay-Cut.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/type/sss-display/sss-display.css">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+<script>
+  // Saved copy of the gallery (generate-gallery.js), asked for early so photos can draw
+  // without waiting on the database. The admin always works from live data.
+  window.__savedGallery = /^\/mr\.manager/.test(location.pathname) ? Promise.resolve(null)
+    : fetch('/gallery.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -2966,14 +2972,74 @@ const FALLBACK_PHOTOS = [];
 let PHOTOS = [];
 let activeTags = new Set();
 
-// Resolves the first time loadPhotos() finishes (success or fallback). Deep-link
+// Resolves the first time photos are ready (saved copy, live load or fallback). Deep-link
 // routing (e.g. /shop?buy=<id>) awaits this so it never opens a buy modal before
 // PHOTOS is populated — previously a fixed 900ms timer raced the network and
 // left the modal empty on cold direct loads.
 let _resolvePhotosReady;
 const photosReady = new Promise(res => { _resolvePhotosReady = res; });
 
-async function loadPhotos() {
+function resolvePhotosReady() {
+  if (_resolvePhotosReady) { _resolvePhotosReady(PHOTOS); _resolvePhotosReady = null; }
+}
+
+// ══ SAVED COPY FIRST (2026-12-23) ══
+// The live load below needs four database answers before it can draw, and on a slow spell
+// that took over 10 seconds. So the page draws from /gallery.json first, and the live load
+// then corrects it in place, redrawing only if something visible changed.
+let livePhotosLoaded = false; // live rows are in PHOTOS; the saved copy must not replace them
+let drawnSig = null;          // what the saved copy or boot load last drew
+
+// Everything a visitor can see change, in display order.
+function photosSig() {
+  return JSON.stringify([
+    galleryRankSort(PHOTOS).map(p => [p.id, p.src, getTagsArray(p).join(), p.camera, !!p.for_sale, p.title || '', p.span || '', p.img_w, p.img_h]),
+    (SHOP_SETS || []).map(s => [s.slug, s.name, s.photo_ids, s.family, s.cover_photo_id]),
+  ]);
+}
+function drawPhotos() {
+  drawnSig = photosSig();
+  renderCameraFilter();
+  renderTagCloud();
+  renderPhotos();
+  updateLocationSub();
+}
+// Redraw only if needed, without moving a visitor who has already scrolled.
+function redrawPhotosIfChanged() {
+  if (drawnSig === photosSig()) return;
+  const y = window.scrollY, shown = galleryShown;
+  drawPhotos();
+  if (!shopMode && shown > galleryShown) {
+    galleryShown = Math.min(shown, galleryVisible.length);
+    layoutGallery();
+  }
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+}
+// A link to a photo or set newer than the saved copy has to wait for the live load.
+function savedGalleryCoversLink(g) {
+  const q = new URLSearchParams(location.search);
+  const id = q.get('photo') || q.get('buy');
+  if (id && !g.photos.some(p => String(p.id) === id)) return false;
+  const m = /^\/sets\/([^\/]+)\/?$/.exec(location.pathname);
+  const slug = m ? decodeURIComponent(m[1]) : q.get('set');
+  return !slug || (g.sets || []).some(s => s.slug === slug);
+}
+async function applySavedGallery(liveFailed) {
+  const g = await window.__savedGallery;
+  if (!g || !Array.isArray(g.photos) || !g.photos.length || livePhotosLoaded) return false;
+  if (!liveFailed && !savedGalleryCoversLink(g)) return false;
+  // A print link may have loaded its own photo already: keep it if the copy lacks it.
+  const have = new Set(g.photos.map(p => String(p.id)));
+  PHOTOS = g.photos.map(p => ({ ...p, tags: p.tags || '' })).concat(PHOTOS.filter(p => !have.has(String(p.id))));
+  if (!GALLERY_RANK.size && Array.isArray(g.order)) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
+  if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
+  drawPhotos();
+  resolvePhotosReady();
+  return true;
+}
+
+// boot = the page's own first load. Admin edits call loadPhotos() with no argument and always redraw.
+async function loadPhotos(boot) {
   // Fetch the star order alongside the photos (not after them). If it lands after the
   // first render, re-render once it arrives instead of leaving the gallery unsorted.
   let rankDone = false;
@@ -2982,11 +3048,14 @@ async function loadPhotos() {
     // Paged: the API caps one response at 1,000 rows and there are more public photos than that.
     const { data, error } = await sbSelectAll(() => sb.from('photos').select('*').eq('hidden', false).order('sort_order', { ascending: true }).order('created_at', { ascending: false }).order('id'));
     if (error || !data || data.length === 0) throw new Error('empty');
-    PHOTOS = data.map(p => ({ ...p, tags: p.tags || '' }));
-    await Promise.all([attachMasterDims(), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
-    if (!rankDone) rankP.then(() => { try { if (GALLERY_RANK.size && (shopMode || photoMode === 'gallery')) renderPhotos(); } catch (e) {} });
+    const live = data.map(p => ({ ...p, tags: p.tags || '' }));
+    await Promise.all([attachMasterDims(live), Promise.race([rankP, new Promise(r => setTimeout(r, 2500))])]);
+    PHOTOS = live;
+    livePhotosLoaded = true;
+    if (!rankDone) rankP.then(() => { try { if (GALLERY_RANK.size && (shopMode || photoMode === 'gallery')) redrawPhotosIfChanged(); } catch (e) {} });
   } catch {
-    PHOTOS = FALLBACK_PHOTOS;
+    // Live load failed: stay on what is already showing, else the saved copy.
+    if (drawnSig === null && !(await applySavedGallery(true))) PHOTOS = FALLBACK_PHOTOS;
   }
   // Print sets stack in the gallery, so give their fetch a moment to land before the
   // first render (it is usually already back). If it's slow, render now and restack later.
@@ -2994,16 +3063,14 @@ async function loadPhotos() {
     var setsP = (typeof loadShopSets === 'function') ? loadShopSets() : null;
     if (setsP && !SHOP_SETS_DONE) {
       await Promise.race([setsP, new Promise(r => setTimeout(r, 1200))]);
-      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') { renderCameraFilter(); renderPhotos(); } } catch (e) {} });
+      if (!SHOP_SETS_DONE) setsP.then(() => { try { if (!shopMode && photoMode === 'gallery') redrawPhotosIfChanged(); } catch (e) {} });
     }
   } catch (e) {}
-  renderCameraFilter();
-  renderTagCloud();
-  renderPhotos();
-  updateLocationSub();
-  if (_resolvePhotosReady) { _resolvePhotosReady(PHOTOS); _resolvePhotosReady = null; }
+  if (boot) redrawPhotosIfChanged(); else drawPhotos();
+  resolvePhotosReady();
 }
-loadPhotos();
+loadPhotos(true);
+applySavedGallery();
 
 // Pull the measured dimensions of each photo's print-master (private full-res
 // asset) so the buy modal can offer print sizes based on the MASTER, not the
@@ -3011,17 +3078,22 @@ loadPhotos();
 // their sizes gated by their ~2048px display image. Best-effort: any failure
 // just leaves photos without master dims, and the modal falls back to measuring
 // the web src as before.
-async function attachMasterDims() {
+async function attachMasterDims(list) {
   try {
     const { data, error } = await sbSelectAll(() => sb.from('photo_assets')
       .select('photo_id,width,height')
       .eq('variant', 'print-master').order('id'));
-    if (error || !data) return;
+    if (error || !data) {
+      // Keep the sizes already known (saved copy or an earlier load) over none at all.
+      const old = new Map(PHOTOS.map(p => [String(p.id), p]));
+      list.forEach(p => { const o = old.get(String(p.id)); if (o && o.masterW) { p.masterW = o.masterW; p.masterH = o.masterH; } });
+      return;
+    }
     const byId = {};
     data.forEach(a => {
       if (a.width && a.height) byId[String(a.photo_id)] = { w: a.width, h: a.height };
     });
-    PHOTOS.forEach(p => {
+    list.forEach(p => {
       const m = byId[String(p.id)];
       if (m) { p.masterW = m.w; p.masterH = m.h; }
     });
@@ -3952,17 +4024,26 @@ function renderShopFilters() {
 var SHOP_SETS = null;
 var SHOP_SETS_DONE = false; // true once the print_sets fetch has answered (even if empty)
 var SHOP_SETS_P = null; // resolves once the print_sets fetch answers; the gallery waits briefly on it so stacks don't pop in
+var _resolveShopSets = null;
+// Sets from the saved copy, shown until the live fetch answers.
+function seedShopSets(sets) {
+  SHOP_SETS = sets;
+  SHOP_SETS_DONE = true;
+  if (_resolveShopSets) setTimeout(_resolveShopSets, 0);
+}
 function loadShopSets() {
-  if (SHOP_SETS !== null) return SHOP_SETS_P;
-  SHOP_SETS = [];
-  var _res; SHOP_SETS_P = new Promise(function (r) { _res = r; });
+  if (SHOP_SETS_P) return SHOP_SETS_P;
+  SHOP_SETS = SHOP_SETS || [];
+  var _res; SHOP_SETS_P = new Promise(function (r) { _res = _resolveShopSets = r; });
   try {
     sb.from('print_sets').select('name,slug,photo_ids,family,sort,created_at,active,cover_photo_id').order('sort', { ascending: true }).order('created_at', { ascending: false })
       .then(function (r) {
         SHOP_SETS_DONE = true;
         setTimeout(_res, 0);
-        if (r.error || !r.data || !r.data.length) return;
+        if (r.error || !r.data) return;
+        if (!r.data.length && !SHOP_SETS.length) return;
         SHOP_SETS = r.data;
+        if (drawnSig !== null && drawnSig === photosSig()) return; // same sets as the saved copy
         try { if (typeof shopMode !== 'undefined' && shopMode) renderShop(); } catch (e) {}
       }, function () { SHOP_SETS_DONE = true; _res(); });
   } catch (e) { _res(); }
