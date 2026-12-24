@@ -58,7 +58,7 @@ Free, in-depth guides by Stuart, each with a text playbook you can paste into Cl
 
 ## Conversations
 
-Long-form questions and answers on the music business, photography and making things, researched with Claude and checked by Stuart. Searchable by agents (Streamable HTTP, no key): https://stuartsingleton.com/mcp/conversations
+Long-form questions and answers on the music business, photography and making things, researched with Claude, fact-checked with Gemini and checked by Stuart. Searchable by agents (Streamable HTTP, no key): https://stuartsingleton.com/mcp/conversations
 
 - [All conversations](https://stuartsingleton.com/conversations)
 - [Does the 1,000 true fans theory actually work?](https://stuartsingleton.com/conversations/1000-true-fans)
