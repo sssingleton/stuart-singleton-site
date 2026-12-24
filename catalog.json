@@ -11,8 +11,8 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-12-23T23:09:06.433Z",
-  "count": 576,
+  "generatedAt": "2026-12-24T04:23:22.941Z",
+  "count": 577,
   "products": [
     {
       "id": 1899,
@@ -24397,6 +24397,154 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 97
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-16X24",
+          "label": "16x24in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 275
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-CAN-20X30",
+          "label": "20x30in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 141
+        },
+        {
+          "sku": "GLOBAL-CAN-24X36",
+          "label": "24x36in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 179
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-24X36",
+          "label": "24x36in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 279
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1495,
+      "title": "Waterfront Town with Mountains, France",
+      "description": "A body of water with a rocky shoreline in the foreground and a town with buildings and mountains in the background",
+      "url": "https://stuartsingleton.com/p?id=1495",
+      "printPage": "https://stuartsingleton.com/print/print-1495",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1797368505153_4m9s.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "fujifilm-xt5",
+      "aspectRatio": "3648:5472",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 3648,
+      "pixelHeight": 5472,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 279
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-FAP-16X24",
+          "label": "16x24in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 64
         },
         {
           "sku": "GLOBAL-CFPM-MOTH-8X12",
