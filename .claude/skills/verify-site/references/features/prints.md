@@ -30,7 +30,7 @@ node tools/verify-site/verify.mjs --route /shop --phone --fixtures tools/verify-
   --click "#shop-grid .shop-card-buy" --expect "#print-size-grid .print-size-btn"
 # Meta checkout link
 node tools/verify-site/verify.mjs --route "/checkout?products=1899-fap-8x12:1" --fixtures tools/verify-site/fixtures/shop \
-  --expect-text "1 print ready." --click "#go" --expect-write "create-checkout-session=>sku:GLOBAL-FAP-8X12=>photoId:1899=>copies:1}],pricing:set=>/shop,destination:US"
+  --expect-text "1 print ready." --click "#go" --expect-write "create-checkout-session=>items:[{photoId:1899,sku:GLOBAL-FAP-8X12,frameColor:null,variant:print-master,copies:1}],pricing:set=>/shop,destination:US"
 # Direct buy link
 node tools/verify-site/verify.mjs --route "/p?id=1899" --fixtures tools/verify-site/fixtures/shop --expect "#print-modal.open" \
   --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --click "#print-addcart-btn" \
