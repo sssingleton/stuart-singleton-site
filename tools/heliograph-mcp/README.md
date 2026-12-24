@@ -12,6 +12,7 @@ No Triad pack, prices or upsell copy until the paid pack launches.
 
 Rebuild the generated modules after changing `labs/heliograph/core.js`, `tz.js` or the Sun Pack:
 
+    node tools/heliograph-mcp/build.js   # core.js and tz.js only
     node tools/heliograph-mcp/build.js "<AI Projects>/Photography/Editing/heliograph-sun-pack" (renamed copies: claude-scratch/sunbalance-presets)
     node tools/heliograph-mcp/night-pack.js [folder to also write the .xmp files]   # Sunbalance Night, built from core.js
     cd tools/heliograph-mcp && node test.mjs

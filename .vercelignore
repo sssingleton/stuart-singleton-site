@@ -3,7 +3,7 @@
 .github
 _analytics_build
 _booking_build
-_cart_build
+_cart_build_retired
 _edge_fn_snapshots
 _og_build
 _sql

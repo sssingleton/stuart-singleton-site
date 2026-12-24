@@ -23,11 +23,13 @@ When a post opens, add its slug to `ALWAYS_OPEN` in middleware.js and to generat
 seeing stats. The file is public, so draft text only ever comes from `conversation_draft()`.
 New post pages need `<script src="/conversations/visits.js" defer></script>` before `</body>`.
 
+## File names carry rules, CI checks them
+`node tools/check-file-rules.mjs` runs on every pull request; run it before pushing. It covers frozen
+`.v<N>` snapshots, generated files, and one source per edge function, and each error says how to fix it.
+
 ## Generated files are rebuilt by CI
-`.github/workflows/rebuild-shop-feeds.yml` runs every 6 hours (and on demand from the
-Actions tab) and commits to `main` when photos changed: the three catalog CSVs, feed-img/,
-print/, prints.html, catalog.json, catalog-titles.json, gallery.json, sitemap.xml, robots.txt.
-So `git pull` before working on main, and don't hand-edit those files: change the
-generator or the photos table instead. robots.txt comes from generate-sitemap.js.
+`.github/workflows/rebuild-shop-feeds.yml` rebuilds the shop feeds, print and collection pages, catalogs,
+gallery.json, sitemap.xml and robots.txt every 6 hours (and on demand from the Actions tab) and commits to
+`main` when photos changed. So `git pull` before working on main.
 gallery.json is the saved copy the gallery and shop draw from before the live database answers
 (`applySavedGallery` in index.html). A photo column the first draw needs must be added there too.

@@ -141,7 +141,7 @@ const module = { exports: {} };
 
   /* ---------- after dark: moon + lamps ---------- */
 
-  /* Moon position + phase, low precision (about 0.3°; Meeus-style series as in SunCalc).
+  /* Moon position + phase, low precision (about 1°; Meeus-style series as in SunCalc).
      Topocentric (parallax) and refraction corrected, so it matches what you see. */
   function moonPosition(date, lat, lon) {
     const d = date.getTime() / 86400000 + 2440587.5 - 2451545;
