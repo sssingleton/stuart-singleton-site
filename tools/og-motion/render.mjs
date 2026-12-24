@@ -1,5 +1,6 @@
-// Renders the animated share preview: node tools/og-motion/render.mjs <version>
-// Writes conversations/img/og-conversations-<version>.png (still = first frame) and .mp4. Needs playwright and ffmpeg.
+// Renders an animated share preview: node tools/og-motion/render.mjs <version> [post slug]
+// No slug = the /conversations page (conversations.html); with a slug = that post's scene (posts.html).
+// Writes conversations/img/og-<conversations or slug>-<version>.png (still = first frame) and .mp4. Needs playwright and ffmpeg.
 // Chat apps cache previews by address, so use a new version each time the art changes, then update the og tags.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,8 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), FPS = 30;
-const version = process.argv[2];
-if (!/^[a-z0-9]+$/.test(version || '')) { console.error('Usage: node tools/og-motion/render.mjs <version, e.g. m1>'); process.exit(1); }
+const [version, slug] = process.argv.slice(2);
+if (!/^[a-z0-9]+$/.test(version || '') || !/^[a-z0-9-]*$/.test(slug || '')) { console.error('Usage: node tools/og-motion/render.mjs <version, e.g. m1> [post slug]'); process.exit(1); }
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const server = createServer(async (q, r) => {
   const f = path.join(ROOT, path.normalize(new URL(q.url, 'http://x').pathname));
@@ -21,11 +22,12 @@ await once(server, 'listening');
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  await page.goto(`http://127.0.0.1:${server.address().port}/tools/og-motion/conversations.html`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/tools/og-motion/${slug ? `posts.html?post=${slug}` : 'conversations.html'}`);
+  if (slug && !await page.evaluate(s => window.posts.includes(s), slug)) throw new Error('No scene for ' + slug + ' in posts.html');
   await page.evaluate(() => window.ready);
   const total = Math.round(await page.evaluate(() => window.seconds) * FPS);
   const shot = t => page.evaluate(t => { window.frame(t); return document.getElementById('c').toDataURL('image/png').split(',')[1]; }, t).then(s => Buffer.from(s, 'base64'));
-  const out = path.join(ROOT, 'conversations/img/og-conversations-' + version);
+  const out = path.join(ROOT, `conversations/img/og-${slug || 'conversations'}-${version}`);
   await writeFile(out + '.png', await shot(0));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
