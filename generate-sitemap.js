@@ -50,6 +50,7 @@ const topRoutes = [
   { loc: `${SITE}/guides/print-on-demand-merch-store`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/guides/where-to-register-a-song`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/guides/masters-vs-publishing`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${SITE}/guides/build-your-music-team`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/guides/home-emergency-kit`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/sunbalance`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/lut-converter`, priority: '0.5', changefreq: 'monthly' },

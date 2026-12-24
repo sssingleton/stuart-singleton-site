@@ -13,7 +13,7 @@ const INSTRUCTIONS =
   'Posts open on a release date; locked ones show only a title and date, so do not guess at what they say. ' +
   'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest is sourced or labeled as an estimate. Music posts are US-based general information, not legal advice.';
 // Music pieces that began as Conversations and now live in Guides.
-const GUIDES = [['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music']];
+const GUIDES = [['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music']];
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const TOPIC = { type: 'string', enum: Object.keys(TOPICS), description: 'music = music business, photo = photography, make = making things.' };
