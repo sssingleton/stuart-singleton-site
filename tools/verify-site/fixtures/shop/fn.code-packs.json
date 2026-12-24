@@ -1,0 +1,17 @@
+{
+  "packs": [
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "name": "Fixture Presets",
+      "kind": "preset",
+      "cover_image_url": "https://photos.stuartsingleton.com/fixture-fixture-presets.jpg",
+      "pack_files": [
+        {
+          "id": "00000000-0000-4000-8000-000000000203",
+          "file_name": "fixture-presets.zip",
+          "file_size": 2048
+        }
+      ]
+    }
+  ]
+}

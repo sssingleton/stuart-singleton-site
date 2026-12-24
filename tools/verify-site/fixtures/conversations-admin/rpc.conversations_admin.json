@@ -1,0 +1,79 @@
+{
+  "days": 30,
+  "since": "2026-06-01",
+  "posts": [
+    {
+      "slug": "fixture-open",
+      "no": null,
+      "title": "Fixture open post",
+      "topic": "photo",
+      "teaser": "Fixture teaser",
+      "read_min": 3,
+      "release_at": "2026-06-01T12:00:00Z",
+      "approved": true,
+      "listed": true,
+      "list_from": null,
+      "updated_at": "2026-06-01T12:00:00Z",
+      "open": true,
+      "stored": true,
+      "views": 4,
+      "visitors": 3,
+      "reads": 1,
+      "prev_views": 0,
+      "all_views": 4,
+      "sources": []
+    },
+    {
+      "slug": "fixture-draft",
+      "no": null,
+      "title": "Fixture draft post",
+      "topic": "photo",
+      "teaser": "Fixture teaser",
+      "read_min": 3,
+      "release_at": null,
+      "approved": false,
+      "listed": false,
+      "list_from": null,
+      "updated_at": "2026-06-01T12:00:00Z",
+      "open": false,
+      "stored": true,
+      "views": 0,
+      "visitors": 0,
+      "reads": 0,
+      "prev_views": 0,
+      "all_views": 0,
+      "sources": []
+    }
+  ],
+  "hub": {
+    "views": 2,
+    "visitors": 2
+  },
+  "glossary": null,
+  "totals": {
+    "views": 6,
+    "visitors": 4,
+    "reads": 1
+  },
+  "prev": {
+    "views": 0,
+    "visitors": 0,
+    "reads": 0
+  },
+  "sources": [
+    {
+      "key": "Direct or unknown",
+      "n": 4
+    }
+  ],
+  "daily": [
+    {
+      "day": "2026-06-01",
+      "views": 2
+    },
+    {
+      "day": "2026-06-02",
+      "views": 4
+    }
+  ]
+}

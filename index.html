@@ -4144,6 +4144,9 @@ function setModalHide() {
   document.documentElement.classList.remove('set-open');
   try { setRouteMeta('/shop'); } catch (e) {}
 }
+// An open set page owns the address and title. On a slow load, navigate()'s mode timer and the
+// packs fetch both land after it opens and used to reset the address to /shop.
+function setPageOpen() { return document.documentElement.classList.contains('set-open'); }
 function closeSetModal() {
   setModalHide();
   if (/^\/sets\//.test(location.pathname)) {
@@ -4713,10 +4716,12 @@ function setPhotoMode(mode) {
   }
   // Keep the URL honest so /shop and /book are shareable
   const targetPath = isShop ? '/shop' : isBook ? '/book' : '/photos';
-  if (window.location.pathname !== targetPath) {
-    history.replaceState({ page: isShop ? 'shop' : isBook ? 'book' : 'photos' }, '', targetPath);
+  if (!(isShop && setPageOpen())) {
+    if (window.location.pathname !== targetPath) {
+      history.replaceState({ page: isShop ? 'shop' : isBook ? 'book' : 'photos' }, '', targetPath);
+    }
+    if (typeof setRouteMeta === 'function') setRouteMeta(targetPath);
   }
-  if (typeof setRouteMeta === 'function') setRouteMeta(targetPath);
   try { syncShopTabs(isShop); } catch (e) {}
 }
 
@@ -9583,7 +9588,7 @@ function syncShopTabs(isShop) {
   if (sub) sub.textContent = shopTab === 'profiles' ? 'halation film profiles · lightroom + mobile + luts' : shopTab === 'presets' ? 'lightroom presets · instant download' : 'fine-art prints · ships to 37 countries';
   if (digital) renderDigital();
   var path = shopTab === 'prints' ? '/shop' : '/shop/' + shopTab;
-  if (window.location.pathname !== path && !/^\/shop\/(profiles|presets)\/[a-z0-9-]+$/.test(window.location.pathname)) {
+  if (!setPageOpen() && window.location.pathname !== path && !/^\/shop\/(profiles|presets)\/[a-z0-9-]+$/.test(window.location.pathname)) {
     try { history.replaceState({ page: 'shop' }, '', path + window.location.search); } catch (e) {}
   }
   try { addHover('#shop-tabs .shop-tab'); } catch (e) {}

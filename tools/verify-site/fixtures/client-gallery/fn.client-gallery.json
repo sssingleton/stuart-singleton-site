@@ -1,0 +1,79 @@
+{
+  "ok": true,
+  "unlocked": 1,
+  "title": "Fixture shoot",
+  "client": "Fixture Client",
+  "shoot_date": "2026-01-10",
+  "expires_at": "2099-01-10",
+  "is_active": true,
+  "photos": [
+    {
+      "id": "fx-1",
+      "n": 1,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-1.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-1.jpg",
+      "unlocked": true
+    },
+    {
+      "id": "fx-2",
+      "n": 2,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-2.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-2.jpg",
+      "unlocked": false
+    },
+    {
+      "id": "fx-3",
+      "n": 3,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-3.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-3.jpg",
+      "unlocked": false
+    },
+    {
+      "id": "fx-4",
+      "n": 4,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-4.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-4.jpg",
+      "unlocked": false
+    },
+    {
+      "id": "fx-5",
+      "n": 5,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-5.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-5.jpg",
+      "unlocked": false
+    },
+    {
+      "id": "fx-6",
+      "n": 6,
+      "w": 600,
+      "h": 400,
+      "thumb": "https://photos.stuartsingleton.com/fixture-client-6.jpg",
+      "large": "https://photos.stuartsingleton.com/fixture-client-6.jpg",
+      "unlocked": false
+    }
+  ],
+  "allowance": {
+    "total": 3,
+    "used": 1,
+    "remaining": 2,
+    "included": 3,
+    "bonus": 0,
+    "purchased": 0
+  },
+  "pricing": {
+    "each_cents": 2500,
+    "bundle_size": 5,
+    "bundle_cents": 10000
+  },
+  "url": "https://checkout.stripe.com/c/pay/fixture-gallery"
+}
