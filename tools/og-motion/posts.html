@@ -31,20 +31,18 @@ const mast=(no,color=INK,quiet=MUTED)=>{put(HEAD,70,[],{ink:color});small('No. '
 let HEAD;
 
 const SCENES={
-  /* about 2% of an artist's listeners are superfans: 1,000 dots, 20 left */
-  '1000-true-fans':{no:'01',seconds:7.6,start:4.3,make(){
-    const [a,q,b]=block(['1,000 LISTENERS.','HOW MANY SUPERFANS?','ABOUT 20 SUPERFANS.']),C=50,R=20,dx=WIDE/C,dy=12.9;
-    const fans=new Map();
-    /* spread the 20 out: one per block of 10 x 5 dots */
-    for(let k=0;k<20;k++){const c=k%5*10+1+Math.floor(M.noise(k,1)*8),r=Math.floor(k/5)*5+1+Math.floor(M.noise(k,2)*3);fans.set(r*C+c,k)}
-    return t=>{put(a,165);
-      if(t<4)flip(q,b,275,clamp((t-3.1)/.8),{cb:OX});else flip(b,q,275,clamp((t-6.5)/.8),{ca:OX});
-      for(let i=0;i<1000;i++){const k=fans.get(i),cx=L+dx*(i%C+.5),cy=352+dy*Math.floor(i/C),gone=.7+2.3*M.noise(i,7),back=6.4+.8*(i%C)/C;
-        if(k!=null)continue;const off=seg(t,gone,.18)*(1-seg(t,back,.25));
-        if(off<1){x.globalAlpha=1-off;ball(cx,cy,4.7,INK)}
-        if(off>0){x.globalAlpha=off*.45;x.strokeStyle=INK;x.lineWidth=1.3;x.beginPath();x.arc(cx,cy,3.9,0,TAU);x.stroke()}x.globalAlpha=1}
-      for(const [i,k] of fans){const hot=seg(t,2.6+k*.02,.4)*(1-seg(t,6.4,.4)),jump=[4.9,5.6].reduce((s,at)=>s+Math.sin(Math.PI*clamp((t-at-k%5*.06)/.45)),0);
-        const cx=L+dx*(i%C+.5),cy=352+dy*Math.floor(i/C)-jump*20;ball(cx,cy,mix(4.7,12.5,hot),INK);if(hot){x.globalAlpha=hot;ball(cx,cy,mix(4.7,12.5,hot));x.globalAlpha=1}}
+  /* the post's estimate: 200,000 to 500,000 monthly listeners to find 1,000 superfans who buy. One dot = 1,000 people, 200 dots */
+  '1000-true-fans':{no:'01',seconds:7.8,start:3.9,make(){
+    const [a,q,b]=block(['1,000 TRUE FANS?','HOW MANY LISTENERS?','200,000+ LISTENERS.'],1060),C=40,N=200,d=WIDE/C,r=9.6,top=376,home=2*C+7;
+    const at=i=>({x:L+d*(i%C+.5),y:top+d*Math.floor(i/C)}),h=at(home),far=Math.hypot(W-L-h.x,d*2);
+    /* the one dot of fans hops in, then the listeners spread out from it */
+    const path=[{t:.3,x:-60,y:h.y-40,r:26,h:0},{t:.95,x:L+d*2.4,y:h.y,r:26,h:70},{t:1.5,x:h.x,y:h.y,r:26,h:60}];
+    return t=>{put(a,165,[],{ink:OX});
+      if(t<5)flip(q,b,275,clamp((t-2.2)/.8));else flip(b,q,275,clamp((t-6.7)/.8));
+      for(let i=0;i<N;i++){if(i===home)continue;const p=at(i),w=Math.hypot(p.x-h.x,p.y-h.y)/far,on=spring(clamp((t-1.75-w*1.35)/.5))*(1-seg(t,6.5+.6*(1-w),.3));if(on>.02)ball(p.x,p.y,r*on,INK)}
+      const lab=seg(t,3.05,.4)*(1-seg(t,6.4,.3));if(lab){x.save();x.globalAlpha=lab;small('one dot = 1,000 people',L,570,{size:42});small('our estimate',W-L,570,{size:42,align:'right'});x.restore()}
+      if(t>.3&&t<1.5){const p=M.hop(path,t,0);ball(p.x,p.y,p.r||26)}
+      else if(t>=1.5){const beat=[4.4,5.3].reduce((s,k)=>s+Math.sin(Math.PI*clamp((t-k)/.45)),0),out=seg(t,7.2,.4);ball(h.x,h.y,(mix(26,13,seg(t,1.7,.5))+beat*5)*(1-out))}
     }}},
 
   /* the subscription doesn't follow what you play: the coin empties the last line and leaves */
