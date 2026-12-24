@@ -1,0 +1,7 @@
+{
+  "quote": true,
+  "subtotal": 3100,
+  "shippingCents": 700,
+  "amountTotal": 3800,
+  "url": "https://checkout.stripe.com/c/pay/fixture"
+}
