@@ -122,7 +122,7 @@ def library(added):
         loose = {(r[0], r[1]): (r[2], (prints[(r[0], r[1])][3], gray[(r[0], r[1])], color[(r[0], r[1])])) for r in cls
                  if not r[5] and gray.get((r[0], r[1])) is not None and 'err' not in prints.get((r[0], r[1]), [0, 0, 0, {'err': 1}])[3]}
         ids = {(r[0], r[1]) for r, _ in ok}
-        found = {(r[0], r[1]): r for r in match(shortlisted(loose, lib, [r for r, _ in ok]), ok) if r[5] and (r[3], r[4]) in ids}
+        found = {(r[0], r[1]): r for r in match(shortlisted(loose, lib, [r for r, _ in ok]), ok) if r[5] == 'strong' and (r[3], r[4]) in ids}  # color alone is too weak to reopen an old slide
         if found: write('classified.json', [found.get((r[0], r[1]), r) for r in cls])
         print('Library:', len(new), 'photos added,', len(found), 'older Instagram slides turn out to be one of them')
         for name, i in (('thumbs_lib.pkl', 1), ('cthumbs_lib.pkl', 2)): d = read(name); d.update({('site', r[1]): l[i] for r, l in ok}); write(name, d)
