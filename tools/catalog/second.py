@@ -13,6 +13,7 @@ from PIL import Image
 
 FOUND = {'IMAGE': 0.72, 'VIDEO': 0.76}  # a match from here up; covers of videos carry text, and wrong ones reach 0.70
 KEEP, CLEARLY = 0.45, 0.08              # an old match below KEEP is wrong; another photo wins only if it fits this much better
+SURE = 0.8                              # unless the matcher's own outline score is this high: a tight crop, which this check can't line up
 CROPS = [(1, .5), (1, 0), (1, 1), (1, .25), (1, .75), (.93, .5), (.85, .5)]  # (share of the photo, where along it)
 
 
@@ -61,18 +62,18 @@ def check(rows, thumbs, library, by_eye=None):
     post = lambda r: os.path.dirname(str(r[1])) or r[0]  # a feed folder's slides are named by path
     todo = [r for r in rows if slide(r) not in by_eye and thumbs.get(slide(r)) is not None]
     fit = scores([thumbs[slide(r)] for r in todo], [library[k] for k in names]) if todo and names else []
-    better = []
+    better = []; wrong = lambda r, old: r[5] and old < KEEP and r[6] < SURE
     for r, f in zip(todo, fit):
         if r[5] and photo(r) not in at: continue  # its photo has no thumbnail to compare
         old = float(f[at[photo(r)]]) if r[5] else -1.0; need = max(FOUND.get(r[2], FOUND['VIDEO']), old + CLEARLY)
         if f.max() >= need: better.append((float(f.max()), need, old, r, f))
-        elif r[5] and old < KEEP: r[5] = None
+        elif wrong(r, old): r[5] = None
     for r in rows:
         if slide(r) in by_eye: r[3:6] = [*by_eye[slide(r)], 'by eye'] if by_eye[slide(r)] else [r[3], r[4], None]
     moving = {id(b[3]) for b in better}; taken = {(post(r), photo(r)) for r in rows if r[5] and id(r) not in moving}
     for _, need, old, r, f in sorted(better, key=lambda b: -b[0]):
         pick = next((names[j] for j in np.argsort(-f) if f[j] >= need and (post(r), names[j]) not in taken), None)
         if pick: r[3:6] = [*pick, 'strong']
-        elif old < KEEP: r[5] = None
+        elif wrong(r, old): r[5] = None
         if r[5]: taken.add((post(r), photo(r)))
     return rows
