@@ -31,7 +31,7 @@ const mast=(no,color=INK,quiet=MUTED)=>{put(HEAD,70,[],{ink:color});small('No. '
 let HEAD;
 
 const SCENES={
-  /* the post's estimate: 200,000 to 500,000 monthly listeners to find 1,000 superfans who buy. One dot = 1,000 people, 200 dots */
+  /* the post's estimate: 200,000 to 1 million monthly listeners to find 1,000 superfans who buy. One dot = 1,000 people, 200 dots */
   '1000-true-fans':{no:'01',seconds:7.8,start:3.9,make(){
     const [a,q,b]=block(['1,000 TRUE FANS?','HOW MANY LISTENERS?','200,000+ LISTENERS.'],1060),C=40,N=200,d=WIDE/C,r=9.6,top=376,home=2*C+7;
     const at=i=>({x:L+d*(i%C+.5),y:top+d*Math.floor(i/C)}),h=at(home),far=Math.hypot(W-L-h.x,d*2);
