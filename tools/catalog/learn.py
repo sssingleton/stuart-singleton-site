@@ -125,7 +125,9 @@ def taste():
 
 
 def keep(t):
-    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE); open(TASTE + '.version', 'w').write(str(t['version']))
+    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE)
+    with open(TASTE + '.version.new', 'w') as f: f.write(str(t['version']))
+    os.replace(TASTE + '.version.new', TASTE + '.version')
 
 
 def method(t): return f"look-alikes + taste, {t['version']}"

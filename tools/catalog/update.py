@@ -53,19 +53,33 @@ def look(source, variants=False):
     return build.hashes(im, variants), small(im, 128, 'L'), small(im, 64, 'RGB'), list(im.size)
 
 
-def match(seen, only=None):
-    """posted_tracker's matcher, for {key: (type, look)} against the whole library, or only the new library rows given."""
+def shortlisted(seen, lib, new, top=40):
+    """The slides that have one of the new photos among their `top` nearest in the whole library, the same shortlist
+    verify.py starts from. A new photo must beat the library, not just be the only one on offer."""
+    rows = [r for r in lib + new if 'err' not in r[3]]; fresh = {(r[0], r[1]) for r in new}
+    bits = lambda v: np.frombuffer(int(v).to_bytes(32, 'big'), np.uint8)
+    all_ = np.stack([bits(v) for r in rows for v in r[3].values()]); start = np.cumsum([0] + [len(r[3]) for r in rows[:-1]])
+    ones = np.array([bin(i).count('1') for i in range(256)], np.uint8)
+    out = {}
+    for k, (mt, l) in seen.items():
+        d = np.minimum.reduceat(ones[all_ ^ bits(l[0]['full'])].sum(1, dtype=np.int32), start)
+        if any((rows[j][0], rows[j][1]) in fresh for j in np.argsort(d, kind='stable')[:top]): out[k] = (mt, l)
+    return out
+
+
+def match(seen, added=()):
+    """posted_tracker's matcher, for {key: (type, look)} against the whole library, plus rows not saved in it yet."""
     if not seen: return []
     home = os.path.join(catalog.HERE, 'match-tmp'); box = home + '/Library/Application Support/claude-scratch/ig-posted/'
     shutil.rmtree(home, ignore_errors=True); os.makedirs(box)
     try:
         write('h_new.json', [[*k, mt, l[0]] for k, (mt, l) in seen.items()], box)
         write('thumbs_new.pkl', {k: l[1] for k, (_, l) in seen.items()}, box); write('cthumbs_new.pkl', {k: l[2] for k, (_, l) in seen.items()}, box)
-        if only is None:
+        if not added:
             for f in ('h_lib.json', 'thumbs_lib.pkl', 'cthumbs_lib.pkl'): os.symlink(KEPT + f, box + f)
         else:
-            write('h_lib.json', [r for r, _ in only], box)
-            write('thumbs_lib.pkl', {(r[0], r[1]): l[1] for r, l in only}, box); write('cthumbs_lib.pkl', {(r[0], r[1]): l[2] for r, l in only}, box)
+            write('h_lib.json', read('h_lib.json') + [r for r, _ in added], box)
+            for name, i in (('thumbs_lib.pkl', 1), ('cthumbs_lib.pkl', 2)): write(name, {**read(name), **{(r[0], r[1]): l[i] for r, l in added}}, box)
         for step in (['verify.py', '40'], ['classify.py']):
             subprocess.run([sys.executable, os.path.join(TOOLS, step[0]), *step[1:]], env={**os.environ, 'HOME': home, 'Q': 'new'}, check=True, stdout=subprocess.DEVNULL)
         return json.load(open(box + 'classified_new.json'))
@@ -107,7 +121,8 @@ def library(added):
         prints = {(h[0], h[1]): h for h in read('h_ig.json')}
         loose = {(r[0], r[1]): (r[2], (prints[(r[0], r[1])][3], gray[(r[0], r[1])], color[(r[0], r[1])])) for r in cls
                  if not r[5] and gray.get((r[0], r[1])) is not None and 'err' not in prints.get((r[0], r[1]), [0, 0, 0, {'err': 1}])[3]}
-        found = {(r[0], r[1]): r for r in match(loose, ok) if r[5]}
+        ids = {(r[0], r[1]) for r, _ in ok}
+        found = {(r[0], r[1]): r for r in match(shortlisted(loose, lib, [r for r, _ in ok]), ok) if r[5] and (r[3], r[4]) in ids}
         if found: write('classified.json', [found.get((r[0], r[1]), r) for r in cls])
         print('Library:', len(new), 'photos added,', len(found), 'older Instagram slides turn out to be one of them')
         for name, i in (('thumbs_lib.pkl', 1), ('cthumbs_lib.pkl', 2)): d = read(name); d.update({('site', r[1]): l[i] for r, l in ok}); write(name, d)
