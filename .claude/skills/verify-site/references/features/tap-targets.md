@@ -22,6 +22,10 @@ node tools/verify-site/verify.mjs --route /shop --phone --fixtures tools/verify-
 node tools/verify-site/verify.mjs --route "/p?id=1899" --phone --fixtures tools/verify-site/fixtures/shop \
   --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --expect-tappable "#print-modal" \
   --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect-tappable "#cart-modal"
+# Cart on a phone held sideways, where the item list once shrank to nothing
+node tools/verify-site/verify.mjs --route "/p?id=1899" --sideways --fixtures tools/verify-site/fixtures/shop \
+  --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' \
+  --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect-tappable "#cart-modal"
 # Set picker, profiles, a pack and the Meta checkout page
 node tools/verify-site/verify.mjs --route /sets/downtown-relfections --phone --fixtures tools/verify-site/fixtures/shop --expect-tappable "#set-modal"
 node tools/verify-site/verify.mjs --route /shop/profiles --phone --fixtures tools/verify-site/fixtures/shop --expect-tappable "#photos-page"
@@ -37,6 +41,6 @@ node tools/verify-site/verify.mjs --route /conversations --phone --expect-tappab
 
 ## What fools a tester
 - `covered` in a failure means something else sits on the control's middle. An open window covers the page behind it, so point the check at the window, not `body`.
-- Only height is measured. It checks six of each kind of control, so a single odd card further down can slip through.
+- Only height is measured, not width. It checks six of each kind of control, so a single odd card further down can slip through.
 - Without `--phone` the touch rules are off and nearly everything fails. That is the desktop size, not a bug.
 - Not covered: footer links on articles, guides and `/print/<slug>` pages, the lab games, and the admin.

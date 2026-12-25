@@ -3,10 +3,10 @@
 // Stuart does, with Supabase answered from fixtures. Nothing reaches the live site or
 // the real database, and no real login is used: sign-in is answered by the mock.
 //
-//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone] [--slow]
+//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone | --sideways] [--slow]
 //        [--fixtures tools/verify-site/fixtures] [--out <dir>] [steps...]
 //
-// --phone is an iPhone 15 Pro screen with touch. --slow runs the page at a quarter speed, which
+// --phone is an iPhone 15 Pro screen with touch, --sideways the same phone turned. --slow runs the page at a quarter speed, which
 // shows races between timers and late data that a fast machine hides.
 //
 // Steps run in the order given, one screenshot each:
@@ -51,7 +51,7 @@ const stop = (why) => { console.error('verify-site: ' + why); process.exit(2); }
 // A mistyped option must stop the run: silently skipping an --expect would read as a pass.
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
-  if (args[i] === '--phone' || args[i] === '--slow') continue;
+  if (['--phone', '--sideways', '--slow'].includes(args[i])) continue;
   if (!args[i].startsWith('--') || !VALUED.includes(k)) stop('unknown option ' + args[i]);
   if (!args[i + 1]?.trim() || args[i + 1].startsWith('--')) stop(args[i] + ' needs a value');
   if (ONCE.includes(k) && args.indexOf(args[i]) !== i) stop(args[i] + ' is given twice');
@@ -59,7 +59,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 const steps = args.flatMap((a, i) => (a.startsWith('--') && STEPS.includes(a.slice(2)) ? [{ kind: a.slice(2), arg: args[i + 1] }] : []));
-const phone = args.includes('--phone'), slow = args.includes('--slow');
+const sideways = args.includes('--sideways'), phone = sideways || args.includes('--phone'), slow = args.includes('--slow');
 const route = opt('route', '/mr.manager');
 const tab = opt('tab', null);
 const fixtures = path.resolve(opt('fixtures', path.join(HERE, 'fixtures')));
@@ -193,7 +193,7 @@ function safeJson(s) { try { return JSON.parse(s); } catch { return null; } }
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const browser = await chromium.launch();
-const ctx = await browser.newContext(phone ? devices['iPhone 15 Pro'] : { viewport: { width: 1440, height: 900 } });
+const ctx = await browser.newContext(phone ? devices['iPhone 15 Pro' + (sideways ? ' landscape' : '')] : { viewport: { width: 1440, height: 900 } });
 const consoleErrors = [], failed = [];
 await ctx.route('**/*', async (r) => {
   const u = new URL(r.request().url());
@@ -332,7 +332,7 @@ let storage = {};
 try { storage = await page.evaluate(() => ({ ...localStorage })); } catch {}
 await browser.close(); server.close();
 
-const report = { route, tab, phone, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, rpcCalls, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
+const report = { route, tab, phone, sideways, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, rpcCalls, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`verify-site: ${harnessErrors.length ? 'FAIL' : 'ran'}, ${shots.length} screenshots, ${consoleErrors.length} console errors, ${writes.length} attempted writes -> ${out}`);
 for (const e of harnessErrors) console.log('  FAILED: ' + e.slice(0, 1200));

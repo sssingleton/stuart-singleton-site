@@ -2022,10 +2022,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     .print-copies-row input { height: 44px; }
     .cart-qty button { width: 40px; height: 40px; }
     .cart-line-right { gap: 2px; }
+    .cart-inner .cart-head, .print-modal-header { padding-top: 8px; padding-bottom: 8px; }
+    /* keeps the "37 countries" link's area below it off the button */
+    #cart-modal .print-checkout-btn, #print-modal .print-checkout-btn { position: relative; z-index: 1; }
     .cart-line-right .cart-remove { min-height: 40px; padding: 0 2px !important; }
     #contact-modal input { min-height: 44px; }
     /* the underline is drawn, not a border, so it stays by the words in the taller box */
-    .ship-status select.ship-pick { min-height: 40px; border-bottom: none; background: linear-gradient(#c9c4ba, #c9c4ba) no-repeat 0 calc(50% + 9px) / 100% 1px; }
+    .ship-status select.ship-pick { min-height: 40px; margin: -12px 0; border-bottom: none; background: linear-gradient(#c9c4ba, #c9c4ba) no-repeat 0 calc(50% + 9px) / 100% 1px; }
     #svc-form-wrap .bk-cell input, #svc-form-wrap .bk-full input { min-height: 40px; margin: -12px 0; }
     #svc-form-wrap .bk-flex { min-height: 44px; }
 
@@ -2044,6 +2047,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     .music-footer { row-gap: 28px; }
     .play-btn { position: relative; }
     .play-btn::after { content: ''; position: absolute; inset: -8px; }
+  }
+  /* Phone held sideways: the header and footer left the item list no room, so the whole cart scrolls. */
+  @media (hover: none) and (max-height: 480px), (pointer: coarse) and (max-height: 480px) {
+    .cart-inner { overflow-y: auto; }
+    .cart-inner .cart-lines { overflow: visible; flex: 0 0 auto; }
   }
 </style>
 
