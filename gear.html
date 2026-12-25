@@ -111,6 +111,14 @@
   .item.two:hover .cta { border-color:#2a2a2a; color:#777; }
   .item.two .cta:hover { border-color:#fff !important; color:#fff !important; }
   @media (max-width:600px) { .item.two .cta-wrap { flex-direction:row; flex-wrap:wrap; align-items:center; } }
+  /* TAP TARGETS on touch: small links get an invisible 44px area, the look stays. */
+  @media (hover:none), (pointer:coarse) {
+    .cta { min-height:40px; display:inline-flex; align-items:center; }
+    .nav a, footer a, .jump a { position:relative; }
+    .nav a::after, footer a::after, .jump a::after { content:''; position:absolute; left:-6px; right:-6px; top:50%; height:44px; transform:translateY(-50%); }
+    footer { row-gap:32px !important; }
+    .jump { row-gap:28px !important; }
+  }
 </style>
 </head>
 <body>

@@ -45,6 +45,12 @@
   #st { font-family:var(--mono); font-size:10px; letter-spacing:.1em; min-height:14px; }
   footer { margin-top:40px; font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; display:flex; gap:22px; flex-wrap:wrap; }
   footer a { text-decoration:none; color:#555; } footer a:hover { color:#fff; }
+  /* TAP TARGETS on touch: small links get an invisible 44px area, the look stays. */
+  @media (hover:none), (pointer:coarse) {
+    .nav a, footer a { position:relative; }
+    .nav a::after, footer a::after { content:''; position:absolute; left:-6px; right:-6px; top:50%; height:44px; transform:translateY(-50%); }
+    footer { row-gap:32px !important; }
+  }
 </style>
 </head>
 <body>
