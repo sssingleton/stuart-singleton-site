@@ -36,12 +36,17 @@ node tools/verify-site/verify.mjs --route "/p?id=1899" --fixtures tools/verify-s
   --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --click "#print-addcart-btn" \
   --expect-gone "#print-modal.open" --click "#cart-fab" --click "#cart-checkout-btn" \
   --expect-write "create-checkout-session=>items:[{photoId:1899,sku:GLOBAL-FAP-8X12,frameColor:null,variant:print-master,copies:1}],pricing:set=>successUrl:http"
+# Direct buy links while the database is stalled: they open from the saved copy, gallery.json
+node tools/verify-site/verify.mjs --route "/p?id=1899" --phone --stuck-db --fixtures tools/verify-site/fixtures/shop \
+  --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect ".cart-line"
+node tools/verify-site/verify.mjs --route "/shop?buy=1899" --phone --stuck-db --fixtures tools/verify-site/fixtures/shop --expect "#print-size-grid .print-size-btn"
 ```
 
 ## What fools a tester
 - Prices live in three places: `SET_PRICES` in `index.html`, the `print_products` table, and the `create-checkout-session` edge function, which charges the card. This tool proves only the first. A price or discount change needs the other two compared by hand.
 - The fixture quote is always $31 + $7 = $38. A total that ignores the size or quantity you picked is the fixture, not a bug. Check the write's body instead.
 - Shipping quotes and real checkouts both call `create-checkout-session`. Quotes carry `quoteOnly: true`; from the shop, only a real checkout has a `successUrl` starting with `http`. On `/checkout` both do, so the Meta command matches the real checkout's ending, `/shop,destination:US`.
+- With `--stuck-db` the shipping amount never appears: it needs the database, here and on the live site. Picking a size and adding to the cart still work.
 - The checkout click stays on the page here, because Stripe is never contacted.
 - Added to Cart closes the buy window after about a second. Expect it gone before clicking the cart.
 - `.shop-card-buy` is also the button on print sets, which sit first in the page and closed. Use `#shop-grid .shop-card-buy`.

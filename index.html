@@ -7824,11 +7824,29 @@ goBack = function() {
 };
 
 // ══ FAST SINGLE-PHOTO DEEP LINK ══
-// openProductFast(photoId) reveals the shop and opens the buy modal by fetching
-// ONLY that one photo — it never waits for or renders the full ~335-card catalog.
-// This is what makes /p?id= and /shop?buy= cold loads paint in <1s instead of ~1min.
-// The full catalog is warmed lazily in the background so closing the modal lands
-// on a populated shop.
+// openProductFast(photoId) reveals the shop and opens the buy modal for one photo.
+// It takes the photo from the saved copy (/gallery.json) or the database, whichever
+// answers first: when the database stalls, its smallest read takes 5 s or more, and
+// a failed one used to drop the visitor in the shop with no buy window (2026-12-25).
+// The database still has the last word: if it says the photo is hidden or gone, the
+// window closes.
+
+// One photo, live. { photo } | { gone: true } the database says no such public photo |
+// {} it could not say (error, timeout).
+async function fetchProductLive(photoId) {
+  try {
+    var res = await sb.from('photos').select('*').eq('id', photoId).eq('hidden', false).single();
+    if (res && res.data) return { photo: { ...res.data, tags: res.data.tags || '' } };
+    return res && res.error && res.error.code === 'PGRST116' ? { gone: true } : {};
+  } catch (e) { return {}; }
+}
+async function savedProduct(photoId) {
+  try {
+    var g = await window.__savedGallery;
+    var p = g && Array.isArray(g.photos) && g.photos.find(function (x) { return String(x.id) === String(photoId); });
+    return p ? { photo: { ...p, tags: p.tags || '' }, saved: true } : null;
+  } catch (e) { return null; }
+}
 async function openProductFast(photoId) {
   // Reveal the photos page immediately (same force-reveal the /shop router uses,
   // since a CSS transition can't start from a never-painted display:none element).
@@ -7843,23 +7861,23 @@ async function openProductFast(photoId) {
     page.style.pointerEvents = 'auto';
   }
   try {
-    // Single-row fetch — the whole point: never pull the full catalog to show one print.
-    var res = await sb.from('photos').select('*').eq('id', photoId).eq('hidden', false).single();
-    var photo = res && res.data;
+    var live = fetchProductLive(photoId), saved = savedProduct(photoId);
+    // First real answer wins. A source that has nothing leaves it to the other one.
+    var found = await Promise.race([
+      saved.then(function (r) { return r || live; }),
+      live.then(function (r) { return r.photo || r.gone ? r : saved.then(function (s) { return s || r; }); }),
+    ]);
+    var photo = found.photo;
     if (!photo) {
       // Missing/hidden photo — fall back to the normal shop so the link isn't a dead end.
+      dropProduct(photoId);
       try { navigate('shop'); } catch (e) {}
-      photosReady.then(function () { try { setShopMode(true); renderShop(); } catch (e) {} });
+      photosReady.then(function () { try { dropProduct(photoId); setShopMode(true); renderShop(); } catch (e) {} });
       return;
     }
-    photo.tags = photo.tags || '';
-    // Attach this photo's print-master dimensions BEFORE opening the modal, so the
-    // buy modal gates sizes by the master (full-res) not the small web src. The
-    // full loadPhotos()/attachMasterDims() runs in the background, but on a cold
-    // /p?id= or /shop?buy= deep link it hasn't populated yet — without this, a photo
-    // with a real master would still under-offer sizes (measured off its ~2048px
-    // web file). Best-effort: any failure just leaves the web-src fallback as before.
-    try {
+    // Print sizes come from the print master, not the small web file. The saved copy carries
+    // those dimensions. A photo newer than the copy needs them before the modal opens.
+    if (!found.saved) try {
       var ma = await sb.from('photo_assets')
         .select('width,height,is_print_default,created_at')
         .eq('photo_id', photo.id)
@@ -7869,15 +7887,13 @@ async function openProductFast(photoId) {
       var mrow = ma && ma.data && ma.data.find(function (a) { return a.width && a.height; });
       if (mrow) { photo.masterW = mrow.width; photo.masterH = mrow.height; }
     } catch (e) { /* non-fatal: falls back to measuring web src */ }
-    // Seed PHOTOS with just this one so openPrintModal (which does PHOTOS.find) works
-    // immediately. loadPhotos() below replaces it with the full set in the background.
-    if (!Array.isArray(PHOTOS) || !PHOTOS.length) { PHOTOS = [photo]; }
+    // openPrintModal reads PHOTOS, so make sure this photo is in it.
+    if (!Array.isArray(PHOTOS)) PHOTOS = [];
+    var row = PHOTOS.find(function (p) { return String(p.id) === String(photo.id); });
+    if (!row) PHOTOS.push(photo);
     else {
-      // loadPhotos() at boot may already have filled PHOTOS with rows that lack master
-      // dims; openPrintModal reads PHOTOS, so copy them onto that row (or add ours).
-      var existing = PHOTOS.find(function (p) { return String(p.id) === String(photo.id); });
-      if (existing) { if (photo.masterW) { existing.masterW = photo.masterW; existing.masterH = photo.masterH; } }
-      else { PHOTOS.push(photo); }
+      if (photo.masterW) { row.masterW = photo.masterW; row.masterH = photo.masterH; }
+      photo = row;
     }
     // Agent discoverability: enrich this /p?id= page's <head> for JS-capable
     // crawlers (title, description, OG, schema.org JSON-LD). Non-JS agents read
@@ -7886,11 +7902,22 @@ async function openProductFast(photoId) {
     try { setShopMode(true); } catch (e) {}
     try { renderShop(); } catch (e) {}
     openPrintModal(photo.id);
-    // Warm the full catalog off the critical path so closing the modal reveals the shop.
-    try { loadPhotos(); } catch (e) {}
+    // The page's own loadPhotos(true) fills the shop behind the modal. Don't ask again here:
+    // a second full load only adds work to a database that may already be struggling.
+    if (found.saved) live.then(function (r) {
+      if (!r.gone) return;
+      dropProduct(photoId);
+      if (String(_printPhotoId) === String(photoId)) closePrintModal();
+      var ld = document.getElementById('product-jsonld'); if (ld) ld.remove(); // no longer for sale
+      try { renderShop(); } catch (e) {}
+    });
   } catch (e) {
     try { navigate('shop'); } catch (e2) {}
   }
+}
+// Take a photo the database says is hidden back out of what the shop shows.
+function dropProduct(photoId) {
+  PHOTOS = PHOTOS.filter(function (p) { return String(p.id) !== String(photoId); });
 }
 
 // ══ AGENT DISCOVERABILITY — per-photo head SEO + schema.org on /p?id= ══
