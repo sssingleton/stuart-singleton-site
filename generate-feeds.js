@@ -27,18 +27,23 @@ const IMG_DIR = 'feed-img';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Meta/Pinterest fetch every image in one burst; Supabase Storage answers that with 429s.
 // So feed images are copied once into /feed-img/<id>.jpg and served by Vercel's CDN.
+// feed-img-sources.json remembers which web image each copy came from, so swapping a photo's
+// image refreshes its copy. A copy with no entry yet is taken as current.
+const SRC_FILE = 'feed-img-sources.json';
+const sources = fs.existsSync(SRC_FILE) ? JSON.parse(fs.readFileSync(SRC_FILE, 'utf8')) : {};
 async function ensureImage(it) {
   const file = path.join(IMG_DIR, `${it.id}.jpg`);
-  if (fs.existsSync(file) && fs.statSync(file).size > 10000) return true;
+  const have = fs.existsSync(file) && fs.statSync(file).size > 10000;
+  if (have && (!sources[it.id] || sources[it.id] === it.src)) { sources[it.id] = it.src; return true; }
   const url = it.src.replace('/object/public/', '/render/image/public/') + '?width=1200&quality=82&resize=contain';
   for (let a = 1; a <= 6; a++) {
     try {
       const r = await fetch(url);
-      if (r.ok) { fs.writeFileSync(file, Buffer.from(await r.arrayBuffer())); await sleep(300); return true; }
+      if (r.ok) { fs.writeFileSync(file, Buffer.from(await r.arrayBuffer())); sources[it.id] = it.src; await sleep(300); return true; }
       await sleep(a * 2000);
     } catch (e) { await sleep(a * 2000); }
   }
-  return false;
+  return have; // an old copy beats none; its entry still names the old image, so the next run retries
 }
 
 function parseCSV(text) {
@@ -77,6 +82,8 @@ async function main() {
   for (const it of items) if (await ensureImage(it)) local.add(it.id);
   const keep = new Set(items.map(i => `${i.id}.jpg`));
   for (const f of fs.readdirSync(IMG_DIR)) if (!keep.has(f)) { try { fs.unlinkSync(path.join(IMG_DIR, f)); } catch (e) {} }
+  const kept = Object.fromEntries(Object.entries(sources).filter(([id]) => local.has(Number(id)) || local.has(id)));
+  fs.writeFileSync(SRC_FILE, JSON.stringify(kept, null, 1) + '\n');
   const COPY = fs.existsSync('product-copy.json') ? JSON.parse(fs.readFileSync('product-copy.json', 'utf8')) : {};
   const noCopy = [];
   const sizeTxt = s => s.label.replace(/\s*Framed$/i, '').replace(/in\b/, '"').replace('x', '×');

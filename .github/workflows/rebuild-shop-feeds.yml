@@ -57,7 +57,7 @@ jobs:
 
       - name: Commit and push if anything real changed
         run: |
-          git add -A feed-img print prints.html collections meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json gallery.json sitemap.xml robots.txt
+          git add -A feed-img feed-img-sources.json print prints.html collections meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json gallery.json sitemap.xml robots.txt
           # the hub only exists while at least one collection is live; add (or remove) it either way
           git add -A -- collections.html 2>/dev/null || true
           real=$(git diff --cached -I'"dateModified"' -I'<lastmod>' -I'"generatedAt"' --stat)

@@ -94,3 +94,9 @@ missing values. New rows leave `phash` empty; the admin page's matching tool fil
 Adds a check on the shop's own prices: a US order must keep 50% of `set_price_cents` after Prodigi and Stripe
 (`shop_below_floor` in `price_sweep_log`, same digest email, at most once per size every 30 days). The older 30% check reads `price_cents`, which
 only client galleries sell at since 2026-12-19. v2 (paged reads, 2026-11-05) was live but never saved here.
+
+## photo-web-swap — v1 (2026-12-25, `verify_jwt` OFF; own token check, same `photo-drop` token)
+Replaces the web image of a photo already on the site, from the Mac, with no browser. Same result as "upload
+preview" in /mr.manager: new `photo_assets` preview row, `photos.src` moved to it, old file and row kept for undo.
+Never creates a photo or touches the print master. `generate-feeds.js` now refreshes `/feed-img/<id>.jpg` when
+`src` changes (`feed-img-sources.json`); before, a swapped photo kept its old picture in the shop feeds.
