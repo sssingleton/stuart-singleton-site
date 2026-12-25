@@ -11,7 +11,7 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-12-25T19:50:02.290Z",
+  "generatedAt": "2026-12-25T19:57:57.718Z",
   "count": 576,
   "products": [
     {
@@ -76679,7 +76679,7 @@
       "description": "Curved white apartment buildings on a sunny street in Cannes. French Riviera architecture photography",
       "url": "https://stuartsingleton.com/p?id=326",
       "printPage": "https://stuartsingleton.com/print/cannes-europe-france-326",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798789506.jpg?width=1200&quality=80&resize=contain",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1798228620185_f3fe6c.jpg?width=1200&quality=80&resize=contain",
       "tags": [
         "cannes",
         "city",
