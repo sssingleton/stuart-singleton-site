@@ -17,9 +17,9 @@ What this proves: the page loads with no JS errors, the change renders, buttons 
 5. Report.
 
 ## Launch
-`node tools/verify-site/verify.mjs [--route /mr.manager] [--tab <data-tab>] [--phone] [--slow] [--fixtures <dir>] [--out <dir>] [steps...]`
+`node tools/verify-site/verify.mjs [--route /mr.manager] [--tab <data-tab>] [--phone | --sideways] [--slow] [--fixtures <dir>] [--out <dir>] [steps...]`
 
-Steps run in order, one screenshot each: `--click`, `--fill "<css>=><value>"`, `--select "<css>=><value>"`, `--scroll`, `--go back|forward|reload`, `--expect "<css>"`, `--expect-text`, `--expect-gone`, `--expect-url`, `--expect-write "<table, function or host>=><text>=><text>..."` (every text in the same write). The top of `verify.mjs` explains each. A failed step exits 1, and a mistyped option or impossible setup exits 2. A misspelled `--expect-gone` always passes, so `--expect` the same thing first.
+Steps run in order, one screenshot each: `--click`, `--fill "<css>=><value>"`, `--select "<css>=><value>"`, `--scroll`, `--go back|forward|reload`, `--expect "<css>"`, `--expect-text`, `--expect-gone`, `--expect-tappable "<css>"` (40 px or more to tap, use with `--phone`), `--expect-url`, `--expect-write "<table, function or host>=><text>=><text>..."` (every text in the same write). The top of `verify.mjs` explains each. A failed step exits 1, and a mistyped option or impossible setup exits 2. A misspelled `--expect-gone` always passes, so `--expect` the same thing first.
 
 `node tools/verify-site/check-map.mjs [page...]` runs every command in the feature map. A green map means the main paths still work. It is not proof of amounts, order contents or wording your change touches: match those in the write's body yourself.
 

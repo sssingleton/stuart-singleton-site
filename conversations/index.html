@@ -102,6 +102,13 @@ footer{padding-block:28px 48px;border-top:1px solid var(--ink);display:flex;flex
   .topics{grid-template-columns:1fr;gap:12px}
   .topics li{grid-template-columns:1fr;gap:4px}
 }
+/* tap targets on touch: 40px or more, desktop untouched */
+@media (hover:none),(pointer:coarse){
+.filters button{min-height:40px;padding:3px 16px}
+nav.top{row-gap:28px}
+.top a,footer a{position:relative}
+.top a::after,footer a::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+}
 </style>
 </head><body>
 

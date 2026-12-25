@@ -2003,6 +2003,57 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     .shop-card-imgwrap img { transition: none; }
     .shop-card:hover .shop-card-imgwrap img { transform: none; }
     .shop-card:hover { box-shadow: none; transform: none; }
+
+    /* TAP TARGETS: everything a finger uses is at least 40px tall. Desktop is untouched.
+       Buttons grow. Small text links keep their look and get an invisible ::after around
+       the words. The `button` / `#id` in some selectors is there to beat inline styles'
+       and dgStyles' (injected later) rules. Checked by verify-site --expect-tappable. */
+    .shop-card-buy.shop-card-buy, .set-back, .cart-head button, .print-modal-header button,
+    .dg-inner .cart-head button, .pd-icon, button.dg-allbtn, #svc-form-wrap .bk-add, .tag-toggle, #contact-submit { min-height: 44px; }
+    .pm-btn, .cam-btn, .shop-tabs .shop-tab, .back-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .shop-tabs .shop-tab, .pm-btn, .print-mat-btn, .print-frame-btn, .cam-btn, button.dg-scene, .back-btn, .gx-back { min-height: 40px; }
+    .hx-switch a { padding-top: 14px; padding-bottom: 14px; }
+    /* 32px to look at, 40 to tap: the area reaches halfway across the 8px gap between rows */
+    .sf-pill { min-height: 32px; position: relative; }
+    .sf-pill::after { content: ''; position: absolute; left: -1px; right: -1px; top: 50%; height: 40px; transform: translateY(-50%); }
+
+    /* steppers and form fields */
+    .print-copies-row button { min-width: 44px; min-height: 44px; padding: 0 !important; }
+    .print-copies-row input { height: 44px; }
+    .cart-qty button { width: 40px; height: 40px; }
+    .cart-line-right { gap: 2px; }
+    .cart-inner .cart-head, .print-modal-header { padding-top: 8px; padding-bottom: 8px; }
+    /* keeps the "37 countries" link's area below it off the button */
+    #cart-modal .print-checkout-btn, #print-modal .print-checkout-btn { position: relative; z-index: 1; }
+    .cart-line-right .cart-remove { min-height: 40px; padding: 0 2px !important; }
+    #contact-modal input { min-height: 44px; }
+    /* the underline is drawn, not a border, so it stays by the words in the taller box */
+    .ship-status select.ship-pick { min-height: 40px; position: relative; z-index: 1; border-bottom: none; background: linear-gradient(#c9c4ba, #c9c4ba) no-repeat 0 calc(50% + 9px) / 100% 1px; }
+    #svc-form-wrap .bk-cell input, #svc-form-wrap .bk-full input { min-height: 40px; margin: -12px 0; }
+    #svc-form-wrap .bk-flex { min-height: 44px; }
+
+    /* text links: the words stay put, the area around them answers */
+    .bottom-links a, .bottom-links button, #contact-modal button[onclick="closeContact()"], .shop-ship-link, .sf-clear,
+    .shop-card-titlelink, .photo-link, .photos-ig, .tag-groups .photo-tag, .print-note button, .ship-limit-note button,
+    .ship-status button, .ship-status a, .cart-dnudge button, .music-cta, #iab-bar a, #iab-bar button { position: relative; }
+    .bottom-links a::after, .bottom-links button::after, #contact-modal button[onclick="closeContact()"]::after, .shop-ship-link::after, .sf-clear::after,
+    .shop-card-titlelink::after, .photo-link::after, .photos-ig::after, .tag-groups .photo-tag::after, .print-note button::after, .ship-limit-note button::after,
+    .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, .music-cta::after, #iab-bar a::after, #iab-bar button::after {
+      content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
+    }
+    /* these can wrap under the country menu, so their area runs down from the words, not up into it */
+    .ship-status button::after, .ship-status a::after { top: 0; transform: none; }
+    .photo-links { row-gap: 28px; }
+    .tag-groups .tag-group { row-gap: 22px; }
+    .music-tab-btn { min-height: 44px; }
+    .music-footer { row-gap: 28px; }
+    .play-btn { position: relative; }
+    .play-btn::after { content: ''; position: absolute; inset: -8px; }
+  }
+  /* Phone held sideways: the header and footer left the item list no room, so the whole cart scrolls. */
+  @media (hover: none) and (max-height: 480px), (pointer: coarse) and (max-height: 480px) {
+    .cart-inner { overflow-y: auto; }
+    .cart-inner .cart-lines { overflow: visible; flex: 0 0 auto; }
   }
 </style>
 

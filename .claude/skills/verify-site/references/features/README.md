@@ -13,11 +13,12 @@ What the site does, how a visitor reaches each part, how to drive it, and what f
 | [admin](admin.md) | `/mr.manager` tabs, `/mr.manager/catalog` | `index.html`, `catalog-admin.html` |
 | [conversations](conversations.md) | posts, hub, `/conversations/drafts` | `conversations/`, `middleware.js`, `conversations-admin.html` |
 | [pages-and-labs](pages-and-labs.md) | home, guides, gear, deals, 3D, tools, redirects | `vercel.json`, the page's own file |
+| [tap-targets](tap-targets.md) | button and link height on phones | any page with buttons |
 | [journeys](journeys.md) | paths that cross features | anything in `index.html` |
 
 ## Before you drive
 1. The doctor command in `../../SKILL.md` ends with 0 console errors.
-2. `node tools/verify-site/check-map.mjs <page>` runs that page's commands. With no page it runs them all, in about a minute and a half. All pass on `main`, so a failure is your change or a stale map. Find out which before editing either.
+2. `node tools/verify-site/check-map.mjs <page>` runs that page's commands. With no page it runs them all, in about two and a half minutes. All pass on `main`, so a failure is your change or a stale map. Find out which before editing either.
 
 ## Reporting proof
 - Name each way in that you drove and each one you skipped, with the reason. The page lists them. Driving only the easy one is not a pass for the feature.

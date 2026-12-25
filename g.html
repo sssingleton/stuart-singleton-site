@@ -149,6 +149,15 @@
   .pv a { color:#000; }
   footer { margin-top:56px; font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:#444; display:flex; gap:22px; flex-wrap:wrap; }
   footer a { text-decoration:none; color:#555; }
+
+  /* TAP TARGETS on touch: at least 40px tall, desktop untouched. Links get an invisible area. */
+  @media (hover:none), (pointer:coarse) {
+    .tab, .btn, .pill { min-height:44px; }
+    .tile .pick { width:44px; height:44px; top:2px; right:2px; }
+    .x { min-width:44px; min-height:44px; }
+    .nav a, footer a { position:relative; }
+    .nav a::after, footer a::after { content:''; position:absolute; left:-6px; right:-6px; top:50%; height:44px; transform:translateY(-50%); }
+  }
 </style>
 </head>
 <body>

@@ -3,10 +3,10 @@
 // Stuart does, with Supabase answered from fixtures. Nothing reaches the live site or
 // the real database, and no real login is used: sign-in is answered by the mock.
 //
-//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone] [--slow]
+//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone | --sideways] [--slow]
 //        [--fixtures tools/verify-site/fixtures] [--out <dir>] [steps...]
 //
-// --phone is an iPhone 15 Pro screen with touch. --slow runs the page at a quarter speed, which
+// --phone is an iPhone 15 Pro screen with touch, --sideways the same phone turned. --slow runs the page at a quarter speed, which
 // shows races between timers and late data that a fast machine hides.
 //
 // Steps run in the order given, one screenshot each:
@@ -16,6 +16,9 @@
 //   --expect-text "<words>"    fails unless the words are visible on the page within 10 s
 //   --expect-gone "<css>"      fails unless nothing visible matches within 10 s. A misspelled
 //                              selector always passes, so --expect the same thing first
+//   --expect-tappable "<css>"  fails if a button, link, menu or field inside has less than 40 px of
+//                              height to tap. It measures what a finger hits, padding and overlaps
+//                              included. Links inside a sentence are skipped. Use with --phone
 //   --expect-url "<path>"      fails unless the address (path and query) is exactly this
 //   --expect-write "<name>" or "<name>=><text>=><text>..."
 //                              fails unless the page tried to send one write to that table, edge
@@ -41,14 +44,14 @@ const SUPA = 'zbcdeglxwrappriwpxwt.supabase.co';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const STEPS = ['go', 'click', 'fill', 'select', 'scroll', 'expect', 'expect-text', 'expect-gone', 'expect-url', 'expect-write'];
+const STEPS = ['go', 'click', 'fill', 'select', 'scroll', 'expect', 'expect-text', 'expect-gone', 'expect-tappable', 'expect-url', 'expect-write'];
 const ONCE = ['route', 'tab', 'fixtures', 'out'];
 const VALUED = [...ONCE, ...STEPS];
 const stop = (why) => { console.error('verify-site: ' + why); process.exit(2); };
 // A mistyped option must stop the run: silently skipping an --expect would read as a pass.
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
-  if (args[i] === '--phone' || args[i] === '--slow') continue;
+  if (['--phone', '--sideways', '--slow'].includes(args[i])) continue;
   if (!args[i].startsWith('--') || !VALUED.includes(k)) stop('unknown option ' + args[i]);
   if (!args[i + 1]?.trim() || args[i + 1].startsWith('--')) stop(args[i] + ' needs a value');
   if (ONCE.includes(k) && args.indexOf(args[i]) !== i) stop(args[i] + ' is given twice');
@@ -56,7 +59,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 const steps = args.flatMap((a, i) => (a.startsWith('--') && STEPS.includes(a.slice(2)) ? [{ kind: a.slice(2), arg: args[i + 1] }] : []));
-const phone = args.includes('--phone'), slow = args.includes('--slow');
+const sideways = args.includes('--sideways'), phone = sideways || args.includes('--phone'), slow = args.includes('--slow');
 const route = opt('route', '/mr.manager');
 const tab = opt('tab', null);
 const fixtures = path.resolve(opt('fixtures', path.join(HERE, 'fixtures')));
@@ -190,7 +193,7 @@ function safeJson(s) { try { return JSON.parse(s); } catch { return null; } }
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const browser = await chromium.launch();
-const ctx = await browser.newContext(phone ? devices['iPhone 15 Pro'] : { viewport: { width: 1440, height: 900 } });
+const ctx = await browser.newContext(phone ? devices['iPhone 15 Pro' + (sideways ? ' landscape' : '')] : { viewport: { width: 1440, height: 900 } });
 const consoleErrors = [], failed = [];
 await ctx.route('**/*', async (r) => {
   const u = new URL(r.request().url());
@@ -262,6 +265,34 @@ async function untilShown(locator, wanted) {
     await page.waitForTimeout(100);
   }
 }
+// Runs in the page. Walks up and down from the middle of each control, asking the browser what a tap
+// there would land on. Repeated controls (every shop card) are measured six times, not hundreds.
+function smallTaps(sel) {
+  const scope = document.querySelector(sel);
+  if (!scope) return null;
+  const MIN = 40, seen = {}, small = {};
+  const y0 = scrollY;
+  for (const el of scope.querySelectorAll('a[href], button, select, summary, textarea, input:not([type=hidden]), [role=button]')) {
+    if (el.disabled || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const style = getComputedStyle(el), words = (el.parentElement.textContent || '').trim().length - (el.textContent || '').trim().length;
+    if (style.pointerEvents === 'none' || (el.tabIndex < 0 && el.getAttribute('aria-hidden') === 'true')) continue; // bot traps
+    if (style.display === 'inline' && el.tagName === 'A' && words > 5) continue;
+    const name = el.tagName.toLowerCase() + (el.id && !el.closest('.shop-grid, .photo-masonry') ? '#' + el.id : [...el.classList].map((c) => '.' + c).join(''));
+    if ((seen[name] = (seen[name] || 0) + 1) > 6) continue;
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const b = el.getClientRects()[0];
+    if (!b || !b.width || !b.height) continue;
+    const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const mine = (py) => { const hit = document.elementFromPoint(x, py); return !!hit && (el.contains(hit) || (el.labels && [...el.labels].some((l) => l.contains(hit)))); };
+    if (!mine(y)) { (small[name] ??= []).push('covered'); continue; }
+    let up = 0, down = 0;
+    while (up < MIN && mine(y - up - 1)) up++;
+    while (down < MIN && mine(y + down + 1)) down++;
+    if (up + down + 1 < MIN) (small[name] ??= []).push(up + down + 1);
+  }
+  scrollTo({ top: y0, behavior: 'instant' });
+  return Object.entries(small).map(([n, h]) => `${n} ${[...new Set(h)].join('/')}`);
+}
 for (const { kind, arg } of steps) {
   try {
     if (kind === 'go') { await (arg === 'back' ? page.goBack() : arg === 'forward' ? page.goForward() : page.reload()); if (!page.url().startsWith(base)) throw new Error('left the site'); await page.waitForTimeout(1500); }
@@ -277,6 +308,11 @@ for (const { kind, arg } of steps) {
     if (kind === 'expect') await untilShown(page.locator(arg), true);
     if (kind === 'expect-text') await untilShown(page.getByText(arg), true);
     if (kind === 'expect-gone') await untilShown(page.locator(arg), false);
+    if (kind === 'expect-tappable') {
+      const small = await page.evaluate(smallTaps, arg);
+      if (!small) throw new Error('nothing matches');
+      if (small.length) throw new Error('under 40 px to tap: ' + small.join(', '));
+    }
     if (kind === 'expect-write') {
       const [name, ...texts] = arg.split('=>');
       const plain = (b) => String(b || '').replace(/\\?"/g, '');
@@ -296,10 +332,10 @@ let storage = {};
 try { storage = await page.evaluate(() => ({ ...localStorage })); } catch {}
 await browser.close(); server.close();
 
-const report = { route, tab, phone, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, rpcCalls, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
+const report = { route, tab, phone, sideways, slow, finalUrl, harnessErrors, consoleErrors, failedLocalRequests: failed, supabaseWrites: writes, rpcCalls, outsidePosts, apiCalls, trackEvents, localStorage: storage, screenshots: shots };
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`verify-site: ${harnessErrors.length ? 'FAIL' : 'ran'}, ${shots.length} screenshots, ${consoleErrors.length} console errors, ${writes.length} attempted writes -> ${out}`);
-for (const e of harnessErrors) console.log('  FAILED: ' + e.slice(0, 200));
+for (const e of harnessErrors) console.log('  FAILED: ' + e.slice(0, 1200));
 for (const e of consoleErrors) console.log('  console: ' + e.slice(0, 200));
 for (const w of writes) console.log(`  write: ${w.method} ${w.table || w.function} ${(w.body || '').slice(0, 120)}`);
 process.exit(consoleErrors.length || harnessErrors.length ? 1 : 0);
