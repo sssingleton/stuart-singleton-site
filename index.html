@@ -2028,7 +2028,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     .cart-line-right .cart-remove { min-height: 40px; padding: 0 2px !important; }
     #contact-modal input { min-height: 44px; }
     /* the underline is drawn, not a border, so it stays by the words in the taller box */
-    .ship-status select.ship-pick { min-height: 40px; margin: -12px 0; border-bottom: none; background: linear-gradient(#c9c4ba, #c9c4ba) no-repeat 0 calc(50% + 9px) / 100% 1px; }
+    .ship-status select.ship-pick { min-height: 40px; position: relative; z-index: 1; border-bottom: none; background: linear-gradient(#c9c4ba, #c9c4ba) no-repeat 0 calc(50% + 9px) / 100% 1px; }
     #svc-form-wrap .bk-cell input, #svc-form-wrap .bk-full input { min-height: 40px; margin: -12px 0; }
     #svc-form-wrap .bk-flex { min-height: 44px; }
 
@@ -2041,6 +2041,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, .music-cta::after, #iab-bar a::after, #iab-bar button::after {
       content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
     }
+    /* these can wrap under the country menu, so their area runs down from the words, not up into it */
+    .ship-status button::after, .ship-status a::after { top: 0; transform: none; }
     .photo-links { row-gap: 28px; }
     .tag-groups .tag-group { row-gap: 22px; }
     .music-tab-btn { min-height: 44px; }
