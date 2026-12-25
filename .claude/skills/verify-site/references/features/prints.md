@@ -36,6 +36,10 @@ node tools/verify-site/verify.mjs --route "/p?id=1899" --fixtures tools/verify-s
   --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --click "#print-addcart-btn" \
   --expect-gone "#print-modal.open" --click "#cart-fab" --click "#cart-checkout-btn" \
   --expect-write "create-checkout-session=>items:[{photoId:1899,sku:GLOBAL-FAP-8X12,frameColor:null,variant:print-master,copies:1}],pricing:set=>successUrl:http"
+# Direct buy links while the database is stalled: they open from the saved copy, gallery.json
+node tools/verify-site/verify.mjs --route "/p?id=1899" --phone --stuck-db --fixtures tools/verify-site/fixtures/shop \
+  --click '.print-mat-btn[data-material="paper"]' --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --expect-text "shipping to United States"
+node tools/verify-site/verify.mjs --route "/shop?buy=1899" --phone --stuck-db --fixtures tools/verify-site/fixtures/shop --expect "#print-size-grid .print-size-btn"
 ```
 
 ## What fools a tester

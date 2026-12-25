@@ -3,11 +3,12 @@
 // Stuart does, with Supabase answered from fixtures. Nothing reaches the live site or
 // the real database, and no real login is used: sign-in is answered by the mock.
 //
-//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone | --sideways] [--slow]
+//   node tools/verify-site/verify.mjs [--route /mr.manager] [--tab review] [--phone | --sideways] [--slow] [--stuck-db]
 //        [--fixtures tools/verify-site/fixtures] [--out <dir>] [steps...]
 //
 // --phone is an iPhone 15 Pro screen with touch, --sideways the same phone turned. --slow runs the page at a quarter speed, which
-// shows races between timers and late data that a fast machine hides.
+// shows races between timers and late data that a fast machine hides. --stuck-db leaves every
+// database read unanswered, the way a stalled database does.
 //
 // Steps run in the order given, one screenshot each:
 //   --click "<css>"            --fill "<css>=><value>"     --scroll "<css>"
@@ -51,7 +52,7 @@ const stop = (why) => { console.error('verify-site: ' + why); process.exit(2); }
 // A mistyped option must stop the run: silently skipping an --expect would read as a pass.
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
-  if (['--phone', '--sideways', '--slow'].includes(args[i])) continue;
+  if (['--phone', '--sideways', '--slow', '--stuck-db'].includes(args[i])) continue;
   if (!args[i].startsWith('--') || !VALUED.includes(k)) stop('unknown option ' + args[i]);
   if (!args[i + 1]?.trim() || args[i + 1].startsWith('--')) stop(args[i] + ' needs a value');
   if (ONCE.includes(k) && args.indexOf(args[i]) !== i) stop(args[i] + ' is given twice');
@@ -59,7 +60,7 @@ for (let i = 0; i < args.length; i++) {
   i++;
 }
 const steps = args.flatMap((a, i) => (a.startsWith('--') && STEPS.includes(a.slice(2)) ? [{ kind: a.slice(2), arg: args[i + 1] }] : []));
-const sideways = args.includes('--sideways'), phone = sideways || args.includes('--phone'), slow = args.includes('--slow');
+const sideways = args.includes('--sideways'), phone = sideways || args.includes('--phone'), slow = args.includes('--slow'), stuckDb = args.includes('--stuck-db');
 const route = opt('route', '/mr.manager');
 const tab = opt('tab', null);
 const fixtures = path.resolve(opt('fixtures', path.join(HERE, 'fixtures')));
@@ -209,6 +210,7 @@ await ctx.route('**/*', async (r) => {
     return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#3a3a3a"/><text x="50%" y="50%" fill="#ccc" font-family="monospace" font-size="20" text-anchor="middle">${label}</text></svg>` });
   }
   if (u.host === SUPA) {
+    if (stuckDb && u.pathname.startsWith('/rest/v1/')) return; // never answered
     const body = supabaseAnswer(r.request());
     return r.fulfill({ status: body === NO_ROW ? 406 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
   }
