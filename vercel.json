@@ -5,6 +5,7 @@
     "api/conversations-mcp.mjs": { "includeFiles": "{conversations,guides}/**/*.html" }
   },
   "redirects": [
+    { "source": "/r/:code([A-Za-z0-9-]{3,24})", "destination": "/shop?ref=:code", "permanent": false },
     { "source": "/camera-gear", "destination": "/gear#camera", "permanent": false },
     { "source": "/camera-gear.html", "destination": "/gear#camera", "permanent": false },
     { "source": "/S137devhub", "destination": "/S137devhub/", "permanent": false },
@@ -82,6 +83,8 @@
     { "source": "/p", "destination": "/index.html" },
     { "source": "/mr.manager/galleries", "destination": "/gallery-admin.html" },
     { "source": "/mr.manager/catalog", "destination": "/catalog-admin.html" },
+    { "source": "/mr.manager/payouts", "destination": "/payouts-admin.html" },
+    { "source": "/get-paid", "destination": "/get-paid.html" },
     { "source": "/conversations/drafts", "destination": "/conversations-admin.html" },
     { "source": "/mr.manager", "destination": "/index.html" },
 
@@ -98,6 +101,9 @@
     { "source": "/gallery-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" } ] },
     { "source": "/mr.manager/catalog", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/catalog-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/mr.manager/payouts", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/payouts-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/get-paid(.html)?", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Referrer-Policy", "value": "no-referrer" } ] },
     { "source": "/conversations/drafts", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations/fonts/:path*", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] },

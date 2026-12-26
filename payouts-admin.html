@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payouts | mr.manager</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- Served at /mr.manager/payouts. This file is public, so it holds no names or rates: everything comes from the
+     payouts edge function, which answers only a signed-in admin. Rules: _sql/2026-12-26-payouts.sql. -->
+<style>
+  :root { --mono:'Share Tech Mono',monospace; --display:'Bebas Neue',sans-serif; --sans:'DM Sans',sans-serif; --line:#1e1e1e; --dim:#8f8f8f; --mid:#b9b9b9; --ok:#7fc29b; --warn:#e0b25a; --bad:#e8796a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#050505; color:#eee; }
+  body { font-family:var(--sans); -webkit-font-smoothing:antialiased; font-size:15px; }
+  :focus-visible { outline:2px solid #ddd; outline-offset:2px; }
+  h1 { font-family:var(--display); font-weight:normal; font-size:clamp(44px,7vw,72px); line-height:.9; margin:0 0 10px; letter-spacing:.02em; }
+  .sub, .note { color:var(--mid); font-weight:300; line-height:1.6; margin:0 0 16px; max-width:70ch; }
+  .btn { background:none; border:1px solid #4a4a4a; color:#ddd; font:inherit; font-size:14px; padding:10px 14px; cursor:pointer; min-height:44px; }
+  .btn:hover { border-color:#fff; color:#fff; } .btn.solid { background:#eee; color:#000; border-color:#eee; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .bad { color:var(--bad); } .ok { color:var(--ok); } .warn { color:var(--warn); }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px clamp(16px,4vw,40px) 100px; }
+  .nav { display:flex; flex-wrap:wrap; justify-content:space-between; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--dim); margin-bottom:34px; gap:12px; }
+  .nav a { color:inherit; text-decoration:none; } .nav a:hover { color:#fff; }
+  h2 { font-family:var(--display); font-weight:normal; font-size:30px; letter-spacing:.02em; margin:48px 0 6px; }
+  .note { font-size:14px; color:var(--dim); }
+  label { display:block; color:var(--mid); font-size:14px; } label.tick { display:flex; gap:10px; align-items:center; min-height:44px; }
+  input:not([type=checkbox]) { display:block; background:#101010; border:1px solid #3a3a3a; color:#fff; color-scheme:dark; font:inherit; font-size:16px; padding:11px; width:100%; min-width:0; margin-top:6px; min-height:46px; }
+  input[type=checkbox] { flex:none; width:20px; height:20px; accent-color:#eee; }
+  .form { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; align-items:end; }
+  .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center; }
+  .card { border:1px solid #2a2a2a; padding:16px; margin-top:12px; } .card.off { opacity:.6; }
+  .card h3 { font-weight:500; font-size:20px; margin:0 0 8px; overflow-wrap:anywhere; }
+  .card ul { list-style:none; margin:0; padding:0; line-height:1.7; font-weight:300; color:var(--mid); overflow-wrap:anywhere; }
+  .card b { font-weight:500; color:#eee; }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:14px; } th { text-align:left; font-weight:400; color:var(--dim); } th, td { padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; } td.n { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  td .btn { min-height:40px; padding:6px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><span><a href="/mr.manager">← mr.manager</a></span><span id="who"></span></nav>
+  <main id="app"><p class="sub">Loading.</p></main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://zbcdeglxwrappriwpxwt.supabase.co', ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiY2RlZ2x4d3JhcHByaXdweHd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MzcyODUsImV4cCI6MjA4OTUxMzI4NX0.IMGxd2IIRvVWgA441aLFtH2VujrZgVRehv2Hb2qNEus';
+  var sb = supabase.createClient(URL_, ANON), app = document.getElementById('app'), who = document.getElementById('who'), data = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+  var $ = function (q, el) { return (el || document).querySelector(q); }, all = function (q, el) { return [].slice.call((el || document).querySelectorAll(q)); };
+  var money = function (c) { return (c < 0 ? '−' : '') + '$' + (Math.abs(c || 0) / 100).toFixed(2); };
+  function day(d) { if (!d) return ''; var plain = /^\d{4}-\d\d-\d\d$/.test(d); return new Date(d).toLocaleDateString('en-US', { timeZone: plain ? 'UTC' : 'America/Chicago', month:'short', day:'numeric', year:'numeric' }); }
+  function call(action, args) {
+    return sb.auth.getSession().then(function (r) {
+      return fetch(URL_ + '/functions/v1/payouts', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON, Authorization:'Bearer ' + (r.data.session ? r.data.session.access_token : '') }, body:JSON.stringify({ action:action, args:args || {} }) });
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok || d.error) throw new Error(d.error || 'Error ' + r.status); return d; }); });
+  }
+
+  // Same Supabase session as /mr.manager
+  function boot() {
+    sb.auth.getSession().then(function (r) {
+      if (!r.data.session) return login();
+      return sb.rpc('is_site_admin').then(function (a) {
+        who.innerHTML = '<a href="#" id="lo">Sign out</a>';
+        $('#lo').onclick = function (e) { e.preventDefault(); sb.auth.signOut().then(function () { location.reload(); }); };
+        if (!a.data) { app.innerHTML = '<p class="note">This account can’t open this page.</p>'; return; }
+        try { localStorage.setItem('ss_admin', '1'); } catch (e) {} // Stuart's browser: leave it out of the counts
+        return load();
+      });
+    }).catch(function (e) { app.innerHTML = '<p class="bad" role="alert">This didn’t load: ' + esc(e.message || e) + '</p><button class="btn" id="again">Try again</button>'; $('#again').onclick = boot; });
+  }
+  function login() {
+    app.innerHTML = '<h1>Payouts</h1><p class="sub">Sign in with your mr.manager login.</p><form id="lf" class="form"><label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><div><button class="btn solid">Sign in</button></div></form><p class="bad" id="lerr" role="alert"></p>';
+    $('#lf').onsubmit = function (e) { e.preventDefault(); sb.auth.signInWithPassword({ email:$('#le').value, password:$('#lp').value }).then(function (r) { if (r.error) $('#lerr').textContent = r.error.message; else boot(); }); };
+  }
+  function load() { return call('page').then(function (d) { data = d; draw(); }); }
+
+  function field(name, label, value, type, extra) { return '<label>' + label + '<input name="' + name + '" type="' + (type || 'text') + '" value="' + esc(value) + '" ' + (extra || '') + '></label>'; }
+  function tick(name, label, on) { return '<label class="tick"><input name="' + name + '" type="checkbox"' + (on ? ' checked' : '') + '>' + label + '</label>'; }
+  function values(form) { var o = {}; all('input', form).forEach(function (i) { o[i.name] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return o; }
+  var PCT = 'min="0" max="50" step="0.5" inputmode="decimal"';
+
+  function draw() {
+    var s = data.settings, on = s.is_on, p = data.people;
+    app.innerHTML = '<h1>Payouts</h1><p class="sub">' + (on ? '<b class="ok">On.</b> Codes and photo tags are counted, and you can send money.' : s.started_at ? '<b class="warn">Paused.</b> Sales are still counted, and no money can be sent.' : '<b>Off.</b> No code works, nothing is counted and no money can be sent.') + '</p><div class="acts"><button class="btn" id="sync"' + (s.started_at ? '' : ' disabled') + '>Check for new sales and refunds</button><span id="msg" role="status"></span></div>' +
+      (data.problems.length ? '<h2>Needs a look</h2><ul class="note">' + data.problems.map(function (x) { return '<li>' + esc(day(x.paid_at) + ': ' + x.problem) + '</li>'; }).join('') + '</ul>' : '') +
+      '<h2>Rates</h2><p class="note">Percent of the price after any discount, before shipping. A person’s own rate, if you set one, wins. If two signed people are in one photo, they split its royalty. New rates apply to sales from now on.</p><form id="sf"><div class="form">' +
+        field('referral_print_pct', 'Referral, prints %', s.referral_print_pct, 'number', PCT) + field('referral_digital_pct', 'Referral, presets and profiles %', s.referral_digital_pct, 'number', PCT) + field('royalty_print_pct', 'Model royalty, prints %', s.royalty_print_pct, 'number', PCT) +
+        field('hold_days', 'Days to hold for refunds', s.hold_days, 'number', 'min="0" max="180" required') + field('min', 'Smallest payout $', (s.min_cents / 100).toFixed(2), 'number', 'min="1" step="0.01" required') + '</div>' +
+        tick('is_on', 'Payouts on', on) + tick('auto_pay', 'Pay people automatically once a month, after I’ve paid them once by hand', s.auto_pay) + '<div class="acts"><button class="btn solid">Save rates</button></div></form>' +
+      '<h2>People</h2><p class="note">One row per person. The same person can have a referral code, a photo tag, or both.</p>' + p.map(person).join('') + '<div class="acts"><button class="btn" id="add">Add a person</button></div><div id="new"></div>' +
+      '<h2>What’s owed and paid</h2>' + earnings() + '<h2>Money sent</h2>' + transfers();
+    $('#sync').onclick = function () { run(this, 'sync', {}, function (d) { return d.recorded + ' new, ' + d.checked + ' rechecked.' + (d.errors.length ? ' Problems: ' + d.errors.join('; ') : ''); }); };
+    $('#sf').onsubmit = function (e) {
+      e.preventDefault(); var v = values(e.target); v.min_cents = Math.round(parseFloat(v.min) * 100); delete v.min;
+      ['referral_print_pct', 'referral_digital_pct', 'royalty_print_pct'].forEach(function (k) { if (v[k] === '') v[k] = null; });
+      run($('button', e.target), 'save_settings', v, function () { return 'Saved.'; });
+    };
+    $('#add').onclick = function () { $('#new').innerHTML = '<div class="card">' + editForm({ active:true }) + '</div>'; wireForm($('#new form')); $('#new input[name=name]').focus(); };
+    all('[data-act]').forEach(function (b) { b.onclick = function () { act(b, b.dataset.act, b.dataset.id); }; });
+  }
+  function person(x) {
+    var li = [], link = x.code ? 'stuartsingleton.com/r/' + x.code : '';
+    li.push(x.code ? 'Referral link <b>' + esc(link) + '</b>' : 'No referral code');
+    if (x.photo_tag) li.push('Photo tag <b>' + esc(x.photo_tag) + '</b>: ' + x.photos + ' photos, ' + x.photos_for_sale + ' for sale. ' + (x.release_signed_on ? 'Release signed ' + day(x.release_signed_on) : '<span class="' + (x.photos_for_sale ? 'bad' : 'warn') + '">No signed release, so no royalty' + (x.photos_for_sale ? '. Take these photos off sale until it’s signed' : '') + '</span>'));
+    li.push('Payout terms ' + (x.agreement_signed_on ? 'signed ' + day(x.agreement_signed_on) : '<span class="warn">not signed</span>') + '. Stripe ' + (x.stripe_ready ? '<span class="ok">ready</span>' : x.stripe_account ? '<span class="warn">started, not finished</span>' : '<span class="warn">not started</span>'));
+    li.push('Owed <b>' + money(x.owed_cents) + '</b>, ready to send <b>' + money(x.ready_cents) + '</b>, paid this year <b>' + money(x.paid_year_cents) + '</b>');
+    return '<div class="card' + (x.active ? '' : ' off') + '" id="p-' + x.id + '"><h3>' + esc(x.name) + (x.active ? '' : ' (off)') + '</h3><ul><li>' + li.join('</li><li>') + '</li></ul><div class="acts">' +
+      '<button class="btn" data-act="edit" data-id="' + x.id + '">Edit</button><button class="btn" data-act="link" data-id="' + x.id + '">Copy Stripe signup link</button>' + (x.stripe_account ? '<button class="btn" data-act="check" data-id="' + x.id + '">Check Stripe</button>' : '') +
+      '<button class="btn" data-act="manual" data-id="' + x.id + '">Add an amount</button><button class="btn solid" data-act="pay" data-id="' + x.id + '"' + (data.settings.is_on && (x.sending || (x.active && x.ready_cents >= data.settings.min_cents)) ? '' : ' disabled') + '>' + (x.sending ? 'Finish payout' : 'Pay ' + money(Math.max(0, x.ready_cents))) + '</button></div><div class="slot"></div></div>';
+  }
+  function editForm(x) {
+    return '<form data-id="' + esc(x.id || '') + '"><div class="form">' + field('name', 'Name', x.name, 'text', 'required maxlength="120"') + field('email', 'Email', x.email, 'email') +
+      field('code', 'Referral code', x.code, 'text', 'pattern="[A-Za-z0-9][A-Za-z0-9\\-]{2,23}" title="3 to 24 letters, numbers or dashes" autocapitalize="characters"') + field('photo_tag', 'Photo tag', x.photo_tag, 'text', 'placeholder="as written on the photos"') +
+      field('release_signed_on', 'Model release signed', x.release_signed_on, 'date') + field('agreement_signed_on', 'Payout terms signed', x.agreement_signed_on, 'date') +
+      field('referral_pct', 'Own referral % on prints', x.referral_pct, 'number', PCT) + field('royalty_pct', 'Own royalty %', x.royalty_pct, 'number', PCT) + field('note', 'Note', x.note) + '</div>' + tick('active', 'Active', x.active) + '<div class="acts"><button class="btn solid">Save</button></div></form>';
+  }
+  function wireForm(f) { f.onsubmit = function (e) { e.preventDefault(); var v = values(f); v.id = f.dataset.id; run($('button', f), 'save_person', v, function () { return 'Saved.'; }); }; }
+  var KIND = { referral:'Referral, prints', digital:'Referral, downloads', royalty:'Model royalty', manual:'Added by hand', refund:'Refund after payment' };
+  function earnings() {
+    if (!data.earnings.length) return '<p class="note">Nothing yet.</p>';
+    return '<div class="scroll"><table><tr><th>Date</th><th>Person</th><th>What</th><th>Amount</th><th>State</th><th></th></tr>' + data.earnings.map(function (e) {
+      var state = e.status === 'held' ? (e.blocked ? 'Disputed, on hold' : new Date(e.available_on) > new Date() ? 'Held until ' + day(e.available_on) : 'Ready') : e.status === 'sending' ? 'Sending' : e.status === 'paid' ? 'Paid' : 'Cancelled';
+      return '<tr><td class="n">' + day(e.created_at) + '</td><td>' + esc(e.name) + '</td><td>' + KIND[e.kind] + (e.pct != null ? ', ' + Number(e.pct) + '% of ' + money(e.base_cents) : '') + (e.note ? '<br><span class="note">' + esc(e.note) + '</span>' : '') + (e.refunded > 0 ? '<br><span class="warn">' + Math.round(e.refunded * 100) + '% refunded</span>' : '') + '</td><td class="n">' + money(e.amount_cents) + '</td><td>' + state + '</td><td>' + (e.status === 'held' ? '<button class="btn" data-act="cancel" data-id="' + e.id + '">Cancel</button>' : '') + '</td></tr>';
+    }).join('') + '</table></div>';
+  }
+  function transfers() {
+    if (!data.transfers.length) return '<p class="note">Nothing yet.</p>';
+    return '<div class="scroll"><table><tr><th>Date</th><th>Person</th><th>Amount</th><th>State</th></tr>' + data.transfers.map(function (t) {
+      return '<tr><td class="n">' + day(t.sent_at || t.created_at) + '</td><td>' + esc(t.name) + '</td><td class="n">' + money(t.amount_cents) + '</td><td>' + (t.status === 'sent' ? 'Sent' : t.status === 'failed' ? '<span class="bad">Not sent: ' + esc(t.error) + '</span>' : '<span class="warn">Not confirmed. Press Finish payout</span>') + '</td></tr>';
+    }).join('') + '</table></div>';
+  }
+
+  function say(text, bad) { var m = $('#msg'); m.className = bad ? 'bad' : 'ok'; m.textContent = text; m.scrollIntoView({ block:'nearest' }); }
+  function run(btn, action, args, done) {
+    btn.disabled = true;
+    return call(action, args).then(function (d) { return load().then(function () { say(done(d)); }); })
+      .catch(function (e) { btn.disabled = false; if (action === 'pay') load().then(function () { say(e.message, true); }, function () {}); else say(e.message, true); });
+  }
+  // Risky buttons ask on the page itself: the first tap turns into the question, the second does it.
+  function sure(btn, text, go) {
+    if (btn.dataset.sure) return go();
+    var was = btn.textContent; btn.dataset.sure = '1'; btn.textContent = text;
+    setTimeout(function () { if (btn.isConnected && !btn.disabled) { delete btn.dataset.sure; btn.textContent = was; } }, 6000);
+  }
+  function act(btn, what, id) {
+    var x = data.people.filter(function (p) { return p.id === id; })[0], slot = x && $('.slot', $('#p-' + id));
+    if (what === 'edit') { slot.innerHTML = editForm(x); wireForm($('form', slot)); $('input', slot).focus(); }
+    if (what === 'link') {
+      btn.disabled = true;
+      call('signup_link', { id:id }).then(function (d) {
+        btn.disabled = false;
+        slot.innerHTML = '<label>Private link. Send it only to ' + esc(x.name) + '<input readonly value="' + esc(d.url) + '"></label>'; $('input', slot).select();
+        navigator.clipboard.writeText(d.url).then(function () { btn.textContent = 'Copied'; }, function () {});
+      }).catch(function (e) { btn.disabled = false; say(e.message, true); });
+    }
+    if (what === 'check') run(btn, 'check_stripe', { id:id }, function (d) { return d.ready ? x.name + ' can be paid.' : 'Stripe still needs something from ' + x.name + '.'; });
+    if (what === 'manual') {
+      slot.innerHTML = '<form><div class="form">' + field('amount', 'Amount $ (minus takes it off)', '', 'number', 'step="0.01" required') + field('note', 'What it’s for', '', 'text', 'required maxlength="300" placeholder="Referred a portrait shoot"') + '</div><div class="acts"><button class="btn solid">Add</button></div></form>';
+      $('form', slot).onsubmit = function (e) { e.preventDefault(); var v = values(e.target); run($('button', e.target), 'manual', { id:id, cents:Math.round(parseFloat(v.amount) * 100), note:v.note }, function () { return 'Added.'; }); };
+      $('input', slot).focus();
+    }
+    if (what === 'pay') sure(btn, x.sending ? 'Tap again to finish' : 'Tap again to send ' + money(x.ready_cents), function () { run(btn, 'pay', { id:id }, function (d) { return 'Sent ' + money(d.cents) + ' to ' + d.name + '.'; }); });
+    if (what === 'cancel') sure(btn, 'Tap again', function () { run(btn, 'cancel', { id:id }, function () { return 'Cancelled.'; }); });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

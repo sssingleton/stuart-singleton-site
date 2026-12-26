@@ -11,6 +11,7 @@ What the site does, how a visitor reaches each part, how to drive it, and what f
 | [booking](booking.md) | `/book`, contact form | `index.html` |
 | [client-gallery](client-gallery.md) | `/g/<slug>`, `/mr.manager/galleries` | `g.html`, `gallery-admin.html` |
 | [admin](admin.md) | `/mr.manager` tabs, `/mr.manager/catalog` | `index.html`, `catalog-admin.html` |
+| [payouts](payouts.md) | `/r/CODE`, code line in the cart, `/mr.manager/payouts`, `/get-paid` | `index.html`, `payouts-admin.html`, `get-paid.html`, `payouts.v1/`, `_sql/2026-12-26-payouts.sql` |
 | [conversations](conversations.md) | posts, hub, `/conversations/drafts` | `conversations/`, `middleware.js`, `conversations-admin.html` |
 | [pages-and-labs](pages-and-labs.md) | home, guides, gear, deals, 3D, tools, redirects | `vercel.json`, the page's own file |
 | [tap-targets](tap-targets.md) | button and link height on phones | any page with buttons |

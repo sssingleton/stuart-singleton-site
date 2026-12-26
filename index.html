@@ -1960,6 +1960,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   .ship-status.no { color: #a33; }
   .ship-status button, .ship-status a { font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; background: none; border: none; padding: 0; cursor: none; color: #1a1a1a; border-bottom: 1px solid #c9c4ba; text-decoration: none; }
   .ship-status button:hover, .ship-status a:hover { border-color: #1a1a1a; }
+  #cart-ref { margin: 0; }
+  #cart-ref button { cursor: pointer; }
+  #cart-ref input { font-family: var(--mono); font-size: 16px; width: 150px; min-height: 40px; padding: 6px 4px; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; border-radius: 0; text-transform: uppercase; }
   body.ship-v2 .ship-limit-note { display: none !important; }
   .ship-status select.ship-pick { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; padding: 0 2px; max-width: 150px; cursor: pointer; }
   /* WHERE WE SHIP modal */
@@ -2101,6 +2104,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         and I'll work it out with you.
       </p>
       <div class="ship-status" id="cart-ship-status"></div>
+      <div class="ship-status" id="cart-ref" aria-live="polite" style="display:none;"></div>
       <div class="print-error" id="cart-error"></div>
       <button class="print-checkout-btn" id="cart-checkout-btn" onclick="checkoutCart()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Proceed to Checkout →</button>
       <p class="print-note" style="margin:0;">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
@@ -9190,6 +9194,7 @@ async function submitPrintOrder() {
         frameColor: materialTakesColor(skuMaterial(_printSku)) ? _printFrameColor : null,
         variant: skuMaterial(_printSku) === 'paper' ? _printVariant : 'print-master', // 'print-master' (full bleed) or 'bordered'
         copies,
+        ref: refGet() || undefined,
         ...(SET_PRICING ? { pricing: 'set', destination: shipDest() } : { destination: shipDestForCheckout([{ sku: _printSku, copies }]) }),
         successUrl: `${window.location.origin}/print-success`,
         cancelUrl: `${window.location.origin}/shop`
@@ -9303,6 +9308,50 @@ function addToCart(btn) {
   }, 850);
 }
 
+// ── Referral codes ── stuartsingleton.com/r/CODE (or ?ref=CODE) is remembered for 30 days on this device,
+// newest link wins, and goes along with every checkout. It never changes a price: the checkout functions
+// look it up and ignore anything that isn't a live code. The cart line stays hidden until codes exist.
+var REF_KEY = 'ss_ref_v1', REF_OPEN = null;
+function refClean(v) { v = String(v || '').trim().toUpperCase(); return /^[A-Z0-9][A-Z0-9-]{2,23}$/.test(v) ? v : ''; }
+function refSet(code) { try { if (code) localStorage.setItem(REF_KEY, JSON.stringify({ code: code, at: Date.now() })); else localStorage.removeItem(REF_KEY); } catch (e) {} }
+function refGet() {
+  try { var r = JSON.parse(localStorage.getItem(REF_KEY) || 'null'); return r && Date.now() - r.at < 30 * 864e5 ? refClean(r.code) : ''; } catch (e) { return ''; }
+}
+try { var _ref = refClean(new URLSearchParams(window.location.search).get('ref')); if (_ref) refSet(_ref); } catch (e) {}
+function refAsk(body) {
+  return fetch(SUPA_EDGE + '/payouts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
+}
+function renderCartRef() {
+  var el = document.getElementById('cart-ref');
+  if (!el) return;
+  if (REF_OPEN === null) {
+    REF_OPEN = false;
+    refAsk({ action: 'open' }).then(function (d) { REF_OPEN = d.open === true; if (REF_OPEN) renderCartRef(); }).catch(function () {});
+  }
+  if (!REF_OPEN) { el.style.display = 'none'; return; }
+  var code = refGet();
+  el.style.display = '';
+  if (document.getElementById('cart-ref-input')) return; // someone is typing
+  el.innerHTML = code ? 'Referral code ' + code + ' · <button type="button" onclick="refSet(\'\');renderCartRef()">remove</button>'
+    : '<button type="button" onclick="refOpenField()">Did someone send you? Add their code</button>';
+}
+function refOpenField() {
+  var el = document.getElementById('cart-ref');
+  el.innerHTML = '<form onsubmit="refApply(event)"><label>Referral code <input id="cart-ref-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"></label> <button>Add</button> <span id="cart-ref-msg" role="status"></span></form>';
+  document.getElementById('cart-ref-input').focus();
+}
+function refApply(e) {
+  e.preventDefault();
+  var msg = document.getElementById('cart-ref-msg'), code = refClean(document.getElementById('cart-ref-input').value);
+  if (!code) { msg.textContent = 'That isn\'t a code'; return; }
+  msg.textContent = 'Checking';
+  refAsk({ action: 'check', code: code }).then(function (d) {
+    if (!d.ok) { msg.textContent = 'No one has that code'; return; }
+    refSet(code); document.getElementById('cart-ref').innerHTML = ''; renderCartRef();
+  }).catch(function () { msg.textContent = 'Couldn\'t check that. Try again.'; });
+}
+
 function removeCartItem(idx) { CART.splice(idx, 1); cartSave(); updateCartFab(); renderCart(); }
 function changeCartQty(idx, delta) {
   if (!CART[idx]) return;
@@ -9333,6 +9382,7 @@ function renderCart() {
   }).join('') + dcartLinesHTML();
   document.getElementById('cart-subtotal-amt').textContent = cartMoney(cartTotalCents() + dcartTotalCents());
   renderCartBulk();
+  renderCartRef();
   if (!CART.length) { dcartDigitalOnlyFoot(); if (foot) foot.style.display = 'flex'; try { addHover('.cart-remove, #cart-checkout-btn'); } catch (e) {} return; }
   dcartPrintFoot();
   if (SHIP_V2 || SET_PRICING) shipCartTotals();
@@ -9391,6 +9441,7 @@ async function checkoutCart() {
         items: CART.map(function (it) { return { photoId: it.photoId, sku: it.sku, frameColor: it.frameColor, variant: it.variant, copies: it.copies }; }),
         pricing: SET_PRICING ? 'set' : undefined,
         destination: SET_PRICING ? shipDest() : shipDestForCheckout(shipCartItems()),
+        ref: refGet() || undefined,
         successUrl: window.location.origin + '/print-success',
         cancelUrl: window.location.origin + '/shop'
       })
@@ -9621,6 +9672,7 @@ async function checkoutShopCart() {
     var body = {
       packIds: DCART.map(function (d) { return d.id; }),
       src: src,
+      ref: refGet() || undefined,
       memberCode: MEMBER_CODE || undefined,
       successUrl: window.location.origin + '/shop/downloads',
       cancelUrl: window.location.origin + '/shop/' + (shopTab === 'prints' ? 'profiles' : shopTab)
