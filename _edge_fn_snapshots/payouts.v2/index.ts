@@ -78,7 +78,7 @@ async function recheck(sb: any, person: string | null, errors?: string[]): Promi
 // Sales so far keep the rates they were made under, so rates can't change while one of them can't be worked out yet.
 async function syncForRates(sb: any, changing: boolean) {
   const w = (await sync(sb)).waiting;
-  if (w && changing) throw new Refused(`The new rate wasn't saved. ${w === 1 ? "A paid order hasn't" : `${w} paid orders haven't`} finished going through yet, and earlier sales keep the old rate. Try again in a day or two.`, 409);
+  if (w && changing) throw new Refused(`The new rate wasn't saved. ${w === 1 ? "1 order hasn't" : `${w} orders haven't`} been worked out yet, and earlier sales keep the old rate. Check for new sales to see why, or try again in a day or two.`, 409);
 }
 
 async function sync(sb: any) {
@@ -102,7 +102,7 @@ async function sync(sb: any) {
       });
       if (r === "recorded") out.recorded++;
       if (r === "waiting") out.waiting++;
-    } catch (e) { out.errors.push(`${sid}: ${(e as Error).message}`); }
+    } catch (e) { out.waiting++; out.errors.push(`${sid}: ${(e as Error).message}`); }
   }
   try { out.checked = await recheck(sb, null, out.errors); } catch (e) { out.errors.push((e as Error).message); }
   if (out.errors.length) console.error("payouts sync:", JSON.stringify(out.errors));

@@ -16,7 +16,8 @@ begin
   select * into po from public.print_orders where stripe_session_id = p_sid and gallery_id is null;
   select * into pr from public.preset_orders where stripe_session_id = p_sid;
   if po.id is null and pr.id is null then return 'no order'; end if;
-  if po.status = 'pending' then return 'waiting'; end if; -- downloads arrive first in a mixed cart, before the prints have an address
+  -- Downloads arrive first in a mixed cart, before the prints have an address. After 3 days something is wrong with the prints.
+  if po.status = 'pending' and p_paid_at > now() - interval '3 days' then return 'waiting'; end if;
   v_when := coalesce(po.created_at, pr.created_at);
   if v_when < s.started_at then return 'before start'; end if;
   insert into public.payout_orders (session_id, charge_id, paid_at) values (p_sid, p_charge, p_paid_at) on conflict do nothing;
@@ -24,6 +25,9 @@ begin
   v_free := p_paid_at + make_interval(days => s.hold_days);
   v_items := case when jsonb_typeof(po.items) = 'array' then po.items else '[]'::jsonb end;
   if po.status = 'cancelled' then v_items := '[]'::jsonb;
+  elsif po.status = 'pending' then
+    v_problem := 'This order was paid, but its prints never went through, so no print share was worked out';
+    v_items := '[]'::jsonb;
   elsif po.id is not null and (v_items = '[]'::jsonb or exists (select 1 from jsonb_array_elements(v_items) i where i->>'unit_cents' is null)) then
     v_problem := 'Print prices are missing on this order, so no print share was worked out';
     v_items := '[]'::jsonb;

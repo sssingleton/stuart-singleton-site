@@ -346,6 +346,11 @@ eq("net: then both halves count", (await rows(N7)).map((r) => [r.name, r.kind, r
 await pg.exec("update prodigi_quotes set items_cents = 0 where country = 'GB'");
 const N8 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await q("update print_orders set shipping_address='{\"country\":\"GB\"}' where stripe_session_id=$1", [N8]); await sync();
 eq("net: a lab cost of zero is unknown, not free", [await rows(N8), !!(await q("select problem p from payout_orders where session_id=$1", [N8]))[0].p], [[], true]);
+const N9 = await buy("create-digital-checkout", { packIds: PACK, items: [items[1]], pricing: "set", destination: "US", ref: "ONE", ...U }, undefined, { charge: { ...fee.charge, created: NOW - 4 * 86400 } }); await q("update print_orders set status='pending', shipping_address=null where stripe_session_id=$1", [N9]);
+eq("net: prints that never go through stop waiting after 3 days", [(await sync()).waiting, (await rows(N9)).map((r) => [r.kind, r.b]), (await q("select problem p from payout_orders where session_id=$1", [N9]))[0].p.slice(0, 23)], [0, [["digital", 950]], "This order was paid, bu"]);
+const N10 = await buy("create-digital-checkout", { packIds: PACK, ref: "ONE", ...U }, undefined, fee), gone = st.sessions[N10]; delete st.sessions[N10];
+eq("net: rates can't change while an order can't be read", (await adm("save_settings", { ...RATES, referral_print_pct: 5, is_on: true })).s, 409);
+st.sessions[N10] = gone; await sync(); eq("net: then it counts at the old rate", (await rows(N10)).map((r) => [r.b, r.a]), [[950, 285]]);
 await adm("save_settings", { ...RATES, is_on: false });
 
 // Every cent Stripe was asked to send is on the record, and no other.
