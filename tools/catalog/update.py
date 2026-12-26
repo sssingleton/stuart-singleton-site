@@ -196,13 +196,12 @@ def main():
         try: return f(*a)
         except (Exception, SystemExit) as e: bad = 1; print(f'{f.__name__} failed: {type(e).__name__}: {str(e).split("access_token")[0][:200]}')
     import learn
-    t = step(learn.taste)
     # every photo up to `after` is fingerprinted; ones still failing are asked for again
     def last():
         have = sorted(r[1] for r in read('h_lib.json') if r[0] == 'site'); waiting = [json.loads(k)[1] for k in read('tries.json', {}) if json.loads(k)[0] == 'site']
         return min([have[-1]] + [i - 1 for i in waiting if i not in set(have)])
     after = step(last); want = {'after': after} if after else {}
-    if t: want.update(model=learn.method(t), taught=t['taught'])
+    since = step(learn.seen); want.update({'model': learn.METHOD}, **({'taught': since} if since else {}))
     todo = step(ask, want) or {}
     if todo.get('no_fingerprint') and step(fill, todo['no_fingerprint']): todo = step(ask, want) or todo
     added = step(library, todo['added']) if todo.get('added') else 0
@@ -212,10 +211,8 @@ def main():
     if os.path.exists(DUE) and step(report): os.remove(DUE)
     if step(catalog.sync, bool(added)): bad = 1
     step(bookmarks)
-    if t and todo.get('rated_since', 0) >= learn.ENOUGH:
-        def again(): n = learn.teach(t['version'] + 1); learn.keep(n); return n
-        t = step(again) or t; todo = step(ask, {'model': learn.method(t)}) or {}
-    print('Predicted ratings:', step(learn.new, todo['guess'], t) if t and todo.get('guess') else 'nothing new')
+    new = todo.get('guess') or not since or todo.get('rated_since')  # a photo without a guess, or a new rating, Good or Cut
+    print('Predicted ratings:', step(learn.refresh, todo.get('guess') or ()) if new else 'nothing new')
     return bad
 
 
