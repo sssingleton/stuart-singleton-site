@@ -2,7 +2,7 @@
 
 ## Sub-features
 - A referral code at checkout, from a link (`/r/CODE`) or typed in the cart. It never changes the price.
-- A cut for a signed person tagged in a photo that sells as a print.
+- A cut for a signed person tagged in a photo that sells as a print. Every cut is a percent of net: price less lab cost and card fee.
 - Stuart's page: rates, people, what's owed, sending money. The person's own page: Stripe sign-up.
 
 ## How a visitor gets there

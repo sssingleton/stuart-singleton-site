@@ -121,3 +121,9 @@ Referral codes and model royalties, paid through Stripe Connect. Database half: 
 - **create-digital-checkout v7**: v6 plus the same.
 - Test: `npx deno@2 run -A tools/payouts-test/run.ts`.
 - Undo: untick "Payouts on" at /mr.manager/payouts. To go back further, redeploy v39 and v6; the new tables and columns can stay.
+
+## 2026-12-26: payouts v2 (`verify_jwt: false`)
+Shares come out of net instead of the price. Net = price after discounts, less the lab's cost to make the print (with its tax, from
+`prodigi_quotes`), less that item's part of Stripe's real fee. Shipping isn't counted. Database half: `_sql/2026-12-26-payouts-net.sql`,
+applied first. It replaces `payout_record()`, and v1 can't call the new one.
+- Undo: rerun the `payout_record` part of `_sql/2026-12-26-payouts.sql` and redeploy v1.
