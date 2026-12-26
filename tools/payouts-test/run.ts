@@ -25,24 +25,26 @@ create table photos (id bigint primary key, src text, tags text, for_sale boolea
 create table photo_assets (photo_id bigint, variant text, width int, height int, is_print_default boolean, created_at timestamptz default now());
 create table client_galleries (id uuid primary key);
 create table print_orders (id uuid primary key default gen_random_uuid(), photo_id bigint, sku text, frame_color text, copies int, stripe_session_id text unique,
-  status text default 'pending', customer_email text, amount_total int, currency text, created_at timestamptz default now(), items jsonb, gallery_id uuid);
+  status text default 'pending', customer_email text, amount_total int, currency text, created_at timestamptz default now(), items jsonb, gallery_id uuid, shipping_address jsonb);
 create table preset_orders (id uuid primary key default gen_random_uuid(), kind text, pack_id uuid, pack_ids uuid[], stripe_session_id text unique, status text default 'pending',
   amount_total int, currency text, created_at timestamptz default now(), src text);
 create table print_products (sku text, label text, price_cents int, set_price_cents int, attributes jsonb, option_attributes jsonb, short_in numeric, long_in numeric, ratio numeric, min_dpi int, countries text[], active boolean, channel text);
-create table prodigi_quotes (sku text, country text, ok boolean, items_cents int, shipping_cents int, tax_cents int);
+create table prodigi_quotes (sku text, country text, ok boolean, items_cents int, shipping_cents int, tax_cents int, total_cents int, cost_cents int);
 create table shipping_surcharges (sku text, country text, fee_cents int);
 create table packs (id uuid primary key, name text, kind text, is_active boolean, cover_image_url text, sort_order int, price_cents int, member_price_cents int);
 create table codes (code text, source text, expires_at timestamptz);
 insert into photos values (1,'https://x/1.jpg','portrait, Model One , blue'),(2,'https://x/2.jpg','model one, Model Two'),(3,'https://x/3.jpg','landscape'),(4,'https://x/4.jpg','model onerous');
 insert into photo_assets select id,'print-master',7200,4800,true from photos;
 insert into print_products values ('GLOBAL-FAP-8X12','Paper 8x12',4500,3200,'{}','{}',8,12,1.5,200,'{US}',true,'shop'),('GLOBAL-CFPM-MOTH-8X12','Framed 8x12',11900,11900,'{}','{"color":["black"]}',8,12,1.5,200,'{US}',true,'shop');
-insert into prodigi_quotes values ('GLOBAL-FAP-8X12','US',true,800,700,100),('GLOBAL-CFPM-MOTH-8X12','US',true,4000,1200,400);
+-- cost_cents 0 makes prints free to make, so most sums below are of the plain price. "net" near the end uses real costs.
+insert into prodigi_quotes values ('GLOBAL-FAP-8X12','US',true,800,700,100,1600,0),('GLOBAL-CFPM-MOTH-8X12','US',true,4000,1200,400,5600,0);
 insert into packs values ('00000000-0000-4000-8000-000000000001','Pack A','preset',true,null,1,1000,null);
 `);
 const limits = await Deno.readTextFile(SNAP + "attempt-limits-and-guards.v1.sql");
 await pg.exec(limits.slice(0, limits.indexOf("-- Run limits.sql first")));
 const SQL = await Deno.readTextFile(ROOT + "_sql/2026-12-26-payouts.sql");
-await pg.exec(SQL); await pg.exec(SQL); // running it twice must be harmless
+const NET = await Deno.readTextFile(ROOT + "_sql/2026-12-26-payouts-net.sql");
+await pg.exec(SQL); await pg.exec(SQL); await pg.exec(NET); await pg.exec(NET); // running it twice must be harmless
 
 // ── a stand-in for supabase-js, over that database ──
 let isAdmin = false;
@@ -126,7 +128,7 @@ async function load(name: string, folder: string) {
   (globalThis as any).__serve = (h: any) => handlers[name] = h;
   await import(`file://${dir}/index.ts`);
 }
-await load("payouts", "payouts.v1");
+await load("payouts", "payouts.v2");
 await load("old", "create-checkout-session.v39"); await load("old-digital", "create-digital-checkout.v6");
 await load("create-checkout-session", "create-checkout-session.v40"); await load("create-digital-checkout", "create-digital-checkout.v7");
 const post = async (fn: string, body: any, headers: any = {}) => { const r = await handlers[fn](new Request("https://x", { method: "POST", body: JSON.stringify(body), headers: { "cf-connecting-ip": "1.2.3.4", ...headers } })); return { s: r.status, b: await r.json() }; };
@@ -189,8 +191,8 @@ await pg.exec("delete from rate_hits");
 // ── sums ──
 const NOW = Math.floor(Date.now() / 1000);
 async function paid(sid: string, email = "buyer@example.com", o: any = {}) {
-  await q("update print_orders set status='submitted' where stripe_session_id=$1", [sid]); await q("update preset_orders set status='delivered' where stripe_session_id=$1", [sid]);
-  st.charges["ch_" + sid] = { id: "ch_" + sid, amount: 20000, amount_refunded: 0, disputed: false, created: NOW, ...o.charge };
+  await q("update print_orders set status='submitted', shipping_address='{\"country\":\"US\"}' where stripe_session_id=$1", [sid]); await q("update preset_orders set status='delivered' where stripe_session_id=$1", [sid]);
+  st.charges["ch_" + sid] = { id: "ch_" + sid, amount: 20000, amount_refunded: 0, disputed: false, created: NOW, balance_transaction: { amount: 20000, fee: 0 }, ...o.charge };
   st.sessions[sid] = { id: sid, payment_status: "paid", amount_subtotal: 1000, total_details: { amount_discount: o.discount ?? 0 }, customer_details: { email }, payment_intent: { latest_charge: st.charges["ch_" + sid] } };
 }
 const buy = async (fn: string, b: any, email?: string, o?: any) => { const r = await sent(fn, b); await paid(r.sid, email, o); return r.sid as string; };
@@ -315,6 +317,25 @@ eq("paused sends nothing", [(await daily()).b.paid, await pay()], [0, "Payouts a
 eq("paused still knows codes", (await post("payouts", { action: "check", code: "ONE" })).b, { ok: true });
 eq("cancel", (await adm("cancel", { id: (await q("select id from payout_earnings where status='held' and kind='manual' limit 1"))[0].id })).s, 200);
 eq("can't cancel paid money", (await adm("cancel", { id: (await q("select id from payout_earnings where status='paid' limit 1"))[0].id })).b.error, "Only money that hasn't been sent can be cancelled");
+// ── net: price less the lab's cost with its tax, less the card fee ──
+await pg.exec("update prodigi_quotes set cost_cents = 1760 where sku like '%FAP%'; update prodigi_quotes set cost_cents = 6160 where sku like '%CFPM%'"); // paper costs $8.80 to make, the frame $44.00
+await adm("save_settings", { ...RATES, royalty_print_pct: 25, is_on: true });
+const fee = { charge: { balance_transaction: { amount: 20000, fee: 1000 } } }; // 5%
+const N1 = await buy("create-checkout-session", { ...bodies[0], ref: "ONE" }, undefined, fee); await sync();
+// paper 3 x ($27.20 x 0.95 - $8.80) = $51.12, frame $119.00 x 0.95 - $44.00 = $69.05, and Two shares the frame
+eq("net: prints", await rows(N1), [{ name: "One", kind: "referral", b: 12017, a: 1201, s: "held" }, { name: "One", kind: "royalty", b: 12017, a: 2141, s: "held" }, { name: "Two", kind: "royalty", b: 6905, a: 863, s: "held" }]);
+st.charges["ch_" + N1].amount_refunded = 10000; await stale(); await sync(); eq("net: half refunded", (await rows(N1)).map((r) => r.a), [600, 1070, 431]);
+const N2 = await buy("create-digital-checkout", { packIds: PACK, ref: "ONE", ...U }, undefined, { ...fee, discount: 250 }); await sync();
+eq("net: downloads", await rows(N2), [{ name: "One", kind: "digital", b: 713, a: 213, s: "held" }]);
+const N3 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, { charge: { balance_transaction: null } });
+eq("net: no fee yet, so it waits", [(await sync()).errors.length, await rows(N3)], [1, []]);
+st.charges["ch_" + N3].balance_transaction = { amount: 20000, fee: 1000 }; await sync(); eq("net: then it counts", (await rows(N3)).map((r) => r.b), [4320]);
+await pg.exec("update prodigi_quotes set cost_cents = 99999 where sku like '%FAP%'");
+const N4 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await sync(); eq("net: a sale at a loss pays nobody", await rows(N4), []);
+const N5 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await q("update print_orders set shipping_address='{\"country\":\"ZZ\"}' where stripe_session_id=$1", [N5]); await sync();
+eq("net: unknown lab cost is flagged, not guessed", [await rows(N5), (await q("select problem p from payout_orders where session_id=$1", [N5]))[0].p], [[], "The lab's cost for a print on this order isn't known, so no print share was worked out"]);
+await adm("save_settings", { ...RATES, is_on: false });
+
 // Every cent Stripe was asked to send is on the record, and no other.
 eq("books balance", (await q("select (select sum(amount_cents) from payout_transfers where status='sent')::int a, (select sum(amount_cents) from payout_earnings where status='paid')::int b"))[0], (() => { const t = st.transfers.reduce((x, y) => x + +y.amount, 0); return { a: t, b: t }; })());
 
