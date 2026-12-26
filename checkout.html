@@ -46,9 +46,14 @@ async function loadTitles(){
   try{ var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},2500);
     var r=await fetch('/catalog-titles.json',{signal:ctl.signal}); clearTimeout(t); if(r.ok) TITLES=await r.json(); }catch(e){}
 }
+// Referral code: kept by index.html (refGet) or on this link. The checkout ignores anything that isn't live.
+function refCode(){
+  try{ var q=new URLSearchParams(location.search).get('ref'); if(q) return q; var r=JSON.parse(localStorage.getItem('ss_ref_v1')||'null');
+    return r&&Date.now()-r.at<30*864e5?r.code:undefined; }catch(e){ return undefined; }
+}
 async function call(items,extra){
   var res=await fetch(EDGE,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},
-    body:JSON.stringify(Object.assign({items:items,pricing:'set',successUrl:location.origin+'/print-success',cancelUrl:location.origin+'/shop'},extra||{}))});
+    body:JSON.stringify(Object.assign({items:items,pricing:'set',ref:refCode(),successUrl:location.origin+'/print-success',cancelUrl:location.origin+'/shop'},extra||{}))});
   var data={}; try{data=await res.json();}catch(e){}
   if(!res.ok) { var err=new Error(data.error||('checkout unavailable ('+res.status+')')); err.country=!!data.allowedCountries; throw err; }
   return data;

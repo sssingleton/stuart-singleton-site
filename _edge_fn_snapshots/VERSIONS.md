@@ -110,3 +110,14 @@ SQL: `attempt-limits-and-guards.v1.sql` (run before the functions; `redeem-code`
 - Database: visitors no longer list bucket files or read `photo_assets` rows of hidden photos (public image addresses still work; admin unchanged). `site_events` keeps 300 a minute and 50,000 a day from visitors, the rest is dropped quietly. `messages` takes 100 a day.
 - Rollback: redeploy the previous snapshot of a function with verify_jwt:false. `redeem-code.v10.ts` and `create-preset-checkout.v5.ts` were copied from the live versions first.
 - `redeem-code` **v11 → v12** (same day): every redeem on the presets storefront was failing ("Failed to look up code") because `code_packs` gave codes a second link to packs. v12 names the right one. v10 and v11 both have the fault.
+
+## 2026-12-26: payouts v1, create-checkout-session v40, create-digital-checkout v7 (all `verify_jwt: false`)
+Referral codes and model royalties, paid through Stripe Connect. Database half: `_sql/2026-12-26-payouts.sql`, applied first
+(both checkouts read `payout_code()`, and an error there means no code, never a failed checkout). Ships switched off.
+- **payouts v1** (`payouts.v1/`): public `open`, `check`, `signup`; `daily` needs the `payouts` token in `app_job_tokens`; the rest
+  need `is_site_admin()` with the caller's own login. Only `pay()` sends money.
+- **create-checkout-session v40**: v39 plus `_ref.ts`. An optional `ref` is saved as `print_orders.ref_person`, items keep `unit_cents`.
+  What Stripe is asked to charge is the same as v39.
+- **create-digital-checkout v7**: v6 plus the same.
+- Test: `npx deno@2 run -A tools/payouts-test/run.ts`.
+- Undo: untick "Payouts on" at /mr.manager/payouts. To go back further, redeploy v39 and v6; the new tables and columns can stay.
