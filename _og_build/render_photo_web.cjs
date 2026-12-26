@@ -1,6 +1,6 @@
 // Records the /photos/web share card (1200x630) from a local copy of the page: a still and a silent looping MP4 of the
-// photos arriving. The live site answers repeat headless visits with a bot check, so serve this repo and pass its address.
-// Run: node _og_build/render_photo_web.cjs http://localhost:8123/labs/photo-web/index.html og-photo-web-v2
+// columns rolling in. The live site answers repeat headless visits with a bot check, so serve this repo and pass its address.
+// Run: node _og_build/render_photo_web.cjs http://localhost:8123/labs/photo-web/index.html og-photo-web-v3
 // Use a new version name for new art: chat apps keep the old picture by address.
 // Optional 4th and 5th arguments shift which photo sits in the middle, in columns and rows; "still" as 6th skips the video.
 const { chromium } = require('playwright');

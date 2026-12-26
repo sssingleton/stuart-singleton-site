@@ -10,21 +10,21 @@
 <meta property="og:url" content="https://stuartsingleton.com/photos/web">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stuart Singleton">
-<meta property="og:image" content="https://stuartsingleton.com/og-photo-web-v2.jpg">
+<meta property="og:image" content="https://stuartsingleton.com/og-photo-web-v3.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A wall of Stuart Singleton's photographs in white borders on pale glass">
 <!-- Messages plays og:video by itself; most other apps show og:image. Both come from _og_build/render_photo_web.cjs. -->
-<meta property="og:video" content="https://stuartsingleton.com/og-photo-web-v2.mp4">
-<meta property="og:video:secure_url" content="https://stuartsingleton.com/og-photo-web-v2.mp4">
+<meta property="og:video" content="https://stuartsingleton.com/og-photo-web-v3.mp4">
+<meta property="og:video:secure_url" content="https://stuartsingleton.com/og-photo-web-v3.mp4">
 <meta property="og:video:type" content="video/mp4">
 <meta property="og:video:width" content="1200">
 <meta property="og:video:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Photo Web | Stuart Singleton">
 <meta name="twitter:description" content="Wander the photographs in any direction. Every photo leads to more like it.">
-<meta name="twitter:image" content="https://stuartsingleton.com/og-photo-web-v2.jpg">
+<meta name="twitter:image" content="https://stuartsingleton.com/og-photo-web-v3.jpg">
 <meta name="description" content="Wander Stuart Singleton's photographs in any direction. Every photo leads to more like it.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://zbcdeglxwrappriwpxwt.supabase.co">
@@ -324,19 +324,18 @@ function relay(next, x, y, from) {
   }
 }
 
-// First visit: the photos start as a curved wall, spread past the edges and tilted toward the middle. They wait a moment
-// for their pictures, then the wall flattens into place from the centre outwards. Any touch or key skips to the end.
+// First visit: the columns roll in, one from above and the next from below, starting in the middle. They wait a moment
+// for their pictures first. Any touch or key skips to the end.
 let arriving = null;
 function arrive() {
-  const across = W / 2 / cam.z, down = H / 2 / cam.z, near = Math.min(across, 620), moves = [], shown = [];
+  const across = W / 2 / cam.z, down = H / 2 / cam.z, moves = [], shown = [];
   for (const t of tiles.values()) {
-    const dx = t.x + t.w / 2 - cam.x, dy = t.y + t.h / 2 - cam.y, far = Math.hypot(dx / near, dy / near);
+    const dx = t.x + t.w / 2 - cam.x, dy = t.y + t.h / 2 - cam.y;
     if (Math.abs(dx) < across && Math.abs(dy) < down) shown.push(t);
-    const start = `translate(${dx * .85}px,${dy * .85}px) perspective(520px) rotateY(${clamp(-dx / near * 58, -72, 72)}deg) rotateX(${clamp(dy / near * 40, -52, 52)}deg) scale(${1 + Math.min(far, 2) * .3})`;
-    const delay = Math.min(far, 2) * 240;
-    const end = 'translate(0px,0px) perspective(520px) rotateY(0deg) rotateX(0deg) scale(1)';
-    moves.push(t.e.animate([{ transform: start, easing: 'cubic-bezier(.25,.7,.2,1)' }, { transform: end }], { duration: 2300, delay, fill: 'backwards' }),
-      t.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay, fill: 'backwards' }));
+    const col = Math.round(dx / CELL), side = col & 1 ? 1 : -1, delay = Math.min(Math.abs(col), 8) * 90;
+    const start = `translateY(${side * down * 2.1}px) perspective(900px) rotateX(${side * -38}deg)`, end = 'translateY(0px) perspective(900px) rotateX(0deg)';
+    moves.push(t.e.animate([{ transform: start, easing: 'cubic-bezier(.16,.84,.24,1)' }, { transform: end }], { duration: 1700, delay, fill: 'backwards' }),
+      t.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay, fill: 'backwards' }));
   }
   moves.forEach(m => m.pause());
   arriving = { moves, done() { arriving = null; moves.forEach(m => m.finish()); } };
