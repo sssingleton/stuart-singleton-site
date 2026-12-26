@@ -11,7 +11,7 @@ const INSTRUCTIONS =
   'Conversations is Stuart Singleton\'s series of researched answers about the music business, photography and making things. This server also covers his free step-by-step guides. ' +
   'Use search_conversations to find the passages that answer a question, get_conversation for a full post with its sources or a full guide, and list_conversations to see what is open and what is coming. ' +
   'Posts open on a release date; locked ones show only a title and date, so do not guess at what they say. ' +
-  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest of a Conversation is sourced or labeled as an estimate. Guides are how-tos; most have a plain-text playbook that get_conversation links, and the gear links on their pages may be affiliate links. Music posts are US-based general information, not legal advice.';
+  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest of a Conversation is sourced or labeled as an estimate. Guides are how-tos; most have a plain-text playbook that get_conversation links, and the gear links on their pages may be affiliate links. Music posts are US-based general information, not legal advice. The home emergency guide is general information too, not professional advice: tell people to follow local officials.';
 // Every guide listed on /guides, with its topic. Add a new guide here when it goes on that page.
 const GUIDES = [
   ['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music'],
@@ -70,8 +70,13 @@ export function parsePage(page, meta) {
 }
 
 const parsed = new Map(); // slug|release -> doc, for this warm instance
-// Guide pages carry a contents list, step labels and buttons that read as noise in plain text.
-const guideBody = (page) => page.replace(/<nav class="toc"[\s\S]*?<\/nav>/g, '').replace(/<div class="(?:step-h|btns)"[^>]*>[\s\S]*?<\/div>/g, '');
+// Guide pages carry a contents list, step labels and buttons that read as noise in plain text. The step number
+// moves into the heading, because the guides refer to each other's steps ("see step 13").
+// gear.js draws the product list in the browser, so the text points to the page for it.
+const guideBody = (page, url) => page.replace(/<nav class="toc"[\s\S]*?<\/nav>/g, '')
+  .replace(/<div class="step-h"[^>]*><span>0*([1-9]\d*)<\/span>[\s\S]*?<\/div>\s*<h2([^>]*)>/g, '<h2$2>$1. ')
+  .replace(/(<h2[^>]*>Gear[\s\S]*?)(?=<\/section>)/, (m) => (page.includes('/gear.js') ? `${m}<p>The product list, with budget, pick and upgrade options, is on the page: ${url}#tools</p>` : m))
+  .replace(/<div class="(?:step-h|btns)"[^>]*>[\s\S]*?<\/div>/g, '');
 const playbookOf = (page) => { const m = /href="(\/guides\/[a-z0-9-]+-playbook\.txt)"/.exec(page); return m ? SITE + m[1] : null; };
 
 async function library() {
@@ -90,7 +95,7 @@ async function library() {
     if (s.posts.some((p) => p.slug === slug)) continue;
     const guide = await repoFile('guides', `${slug}.html`);
     const page = guide || await repoFile('conversations', slug, 'index.html');
-    if (page) docs.push(parsePage(guide ? guideBody(page) : page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}`, playbook: guide ? playbookOf(guide) : null }));
+    if (page) docs.push(parsePage(guide ? guideBody(page, `${SITE}/guides/${slug}`) : page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}`, playbook: guide ? playbookOf(guide) : null }));
   }
   const gl = await repoFile('conversations', 'glossary', 'index.html');
   const terms = gl ? [...gl.matchAll(/<div class="gt" id="([^"]+)"><dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => ({ id: m[1], term: toText(m[2]), text: toText(m[3]).replace(/ ?Official site$/, '') })) : [];
@@ -124,7 +129,7 @@ async function search(a) {
   if (!query.trim()) throw new InputError('Give a query.');
   const limit = Math.min(15, Math.max(1, Math.trunc(Number(a.limit)) || 5));
   const lib = await library();
-  const units = lib.docs.filter((d) => !a.topic || d.topic === a.topic).flatMap((d) => d.sections.map((s) => ({ head: `${d.title} ${s.heading}`, text: s.text, d, s })));
+  const units = lib.docs.filter((d) => !a.topic || d.topic === a.topic).flatMap((d) => d.sections.map((s) => ({ head: `${d.title} ${s.heading.replace(/^\d+\. /, '')}`, text: s.text, d, s })));
   if (!a.topic) units.push(...lib.terms.map((t) => ({ head: t.term, text: t.text, t })));
   const hits = rank(query, units).slice(0, limit).map(({ u, score }) => (u.t
     ? { type: 'glossary', title: u.t.term, heading: 'Glossary', text: u.t.text, url: `${HOME}/glossary#${u.t.id}`, score: +score.toFixed(2) }
