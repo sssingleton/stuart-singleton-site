@@ -1,6 +1,6 @@
 # Rebuilds everything that is generated from the photos table and publishes it:
 #   meta-catalog.csv / pinterest-catalog.csv / tiktok-catalog.csv (+ feed-img/)
-#   print/<slug>.html + prints.html, collections/<slug>.html + collections.html (live smart collections), catalog.json, catalog-titles.json, gallery.json (what the gallery draws first), sitemap.xml, robots.txt
+#   print/<slug>.html + prints.html, collections/<slug>.html + collections.html (live smart collections), catalog.json, catalog-titles.json, gallery.json (what the gallery draws first), labs/photo-web/web.json (the map at /photos/web), sitemap.xml, robots.txt
 # Meta, Pinterest and TikTok pull the CSVs from stuartsingleton.com on their own
 # schedule, so once this commits, Vercel deploys and the next fetch picks it up.
 #
@@ -43,6 +43,7 @@ jobs:
           node generate-print-pages.js
           node generate-catalog.js
           node generate-gallery.js
+          timeout 240 node generate-photo-web.js || echo "::warning::The photo web kept its last map; the feeds go on without it."
           node generate-collection-pages.js
           node generate-sitemap.js
           after_rows=$(wc -l < meta-catalog.csv)
@@ -57,7 +58,7 @@ jobs:
 
       - name: Commit and push if anything real changed
         run: |
-          git add -A feed-img feed-img-sources.json print prints.html collections meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json gallery.json sitemap.xml robots.txt
+          git add -A feed-img feed-img-sources.json print prints.html collections meta-catalog.csv pinterest-catalog.csv tiktok-catalog.csv catalog.json catalog-titles.json gallery.json labs/photo-web/web.json sitemap.xml robots.txt
           # the hub only exists while at least one collection is live; add (or remove) it either way
           git add -A -- collections.html 2>/dev/null || true
           real=$(git diff --cached -I'"dateModified"' -I'<lastmod>' -I'"generatedAt"' --stat)

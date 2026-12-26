@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photo Web | Stuart Singleton</title>
+<link rel="canonical" href="https://stuartsingleton.com/photos/web">
+<meta property="og:title" content="Photo Web | Stuart Singleton">
+<meta property="og:description" content="Wander the photographs in any direction. Every photo leads to more like it.">
+<meta property="og:url" content="https://stuartsingleton.com/photos/web">
+<meta property="og:image" content="https://stuartsingleton.com/og-home-v2.gif">
+<meta name="description" content="Wander Stuart Singleton's photographs in any direction. Every photo leads to more like it.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://zbcdeglxwrappriwpxwt.supabase.co">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--mono:'Share Tech Mono',ui-monospace,monospace;--sans:'DM Sans',system-ui,sans-serif;--ink:#111;--mute:#666;--line:#0001;--bg:#fff;--paper:none;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{transition:background-color .7s}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #1b4dff;outline-offset:3px}
+#glass{position:fixed;inset:0;width:100%;height:100%}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+.t{position:absolute;display:block;-webkit-touch-callout:none;cursor:inherit}
+.t i{position:absolute;inset:0;border-radius:1.5px;background:#f3f0ea var(--paper) 0 0/230px;box-shadow:0 0 0 .5px #0000001f,0 1px 2px #0003,0 7px 16px #0000003d;transition:transform .35s cubic-bezier(.2,.9,.25,1),box-shadow .35s}
+.t s{position:absolute;overflow:hidden;box-shadow:0 0 0 .6px #0000002e}
+.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none;-webkit-user-drag:none}
+.t img.on{opacity:1}
+.t b{position:absolute;right:5px;bottom:5px;min-width:18px;padding:2px 5px;border-radius:9px;background:#fffd;color:#111;font:400 10px/14px var(--mono);text-align:center;pointer-events:none}
+.t.f i{box-shadow:0 0 0 .5px #0000001f,0 2px 5px #0003,0 22px 50px #00000059}
+@media(hover:hover){.t{cursor:pointer}#stage.drag .t{cursor:grabbing}#stage:not(.drag) .t:not(.f):hover i{transform:scale(1.05);box-shadow:0 0 0 .5px #0000001f,0 3px 6px #0003,0 16px 30px #0000004d}}
+header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + var(--st)) 12px 0;pointer-events:none;z-index:3}
+header a,.bar button,.dir,.zoom button{pointer-events:auto;font:400 12px/1 var(--mono);letter-spacing:.06em;text-decoration:none;background:#fffffff0;border-radius:20px;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 1px 8px #0000001a;white-space:nowrap}
+footer{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}
+.bar{display:flex;gap:6px;max-width:100%}
+.bar button[aria-expanded=true],.bar button.set{background:#111;color:#fff}
+.panel{pointer-events:auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px;max-height:38vh;overflow:auto;padding:10px;background:#fffffff5;border-radius:16px;box-shadow:0 4px 24px #0002}
+.panel button{height:40px;padding:0 13px;border-radius:20px;background:#f1f0ed;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.panel button[aria-pressed=true]{background:#111;color:#fff}
+.panel small{color:#666;font:400 11px var(--mono)}.panel [aria-pressed=true] small{color:#bbb}
+.dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0002}
+.card{pointer-events:auto;width:min(480px,100%);background:#fffffff7;border-radius:16px;padding:12px;box-shadow:0 4px 24px #0002}
+.card h1{margin:0;font-size:15px;font-weight:500;line-height:1.3;text-wrap:balance}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.row a,.row button{height:40px;padding:0 15px;border-radius:20px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;background:#f1f0ed}
+.row a.buy{background:#111;color:#fff}.row button{margin-left:auto}
+.strip{display:flex;gap:5px;overflow-x:auto;margin-top:10px;padding:2px;touch-action:pan-x;scrollbar-width:none}
+.strip button{flex:none;width:46px;height:46px;border-radius:4px;overflow:hidden;opacity:.6}
+.strip button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px #111}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.dir{position:fixed;z-index:2;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.dirs .dir{opacity:1;visibility:visible}
+.dir.u{top:calc(58px + var(--st));left:50%;transform:translateX(-50%)}
+.dir.d{left:50%;transform:translateX(-50%)}
+.dir.l{left:12px;top:45%}.dir.r{right:12px;top:45%}
+.zoom{position:fixed;right:12px;bottom:calc(12px + var(--sb));display:flex;gap:6px;z-index:3}
+.zoom button{width:40px;padding:0;justify-content:center;font-size:18px}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#111e;color:#fff;border-radius:24px;padding:14px 20px;font-size:15px;text-align:center;pointer-events:none;transition:opacity .5s;z-index:4;width:max-content;max-width:84vw}
+#hint.off{opacity:0}
+[hidden]{display:none!important}
+@media(max-width:700px){.zoom{display:none}.dir{height:32px;padding:0 10px;font-size:11px}
+ .dir.l,.dir.r{writing-mode:vertical-rl;height:auto;width:30px;padding:12px 0;justify-content:center}.dir.l{left:6px;transform:rotate(180deg)}.dir.r{right:6px}}
+@media(max-height:500px){.dir{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="glass" aria-hidden="true"></canvas>
+<main id="stage" aria-label="Photo web. Drag or use the arrow keys to move in any direction."><div id="world"></div></main>
+<header><a href="/">stuart singleton</a><a href="/photos">Grid view</a></header>
+<div id="dirs">
+ <button class="dir u" data-d="0,-1"></button><button class="dir r" data-d="1,0"></button>
+ <button class="dir d" data-d="0,1"></button><button class="dir l" data-d="-1,0"></button>
+</div>
+<footer>
+ <section class="card" id="card" hidden aria-live="polite"></section>
+ <div class="panel" id="panel" hidden></div>
+ <nav class="bar" id="bar" aria-label="Filter photos"></nav>
+</footer>
+<div class="zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+<div id="hint" class="off"></div>
+<script type="module">
+// Photos come from /gallery.json and closeness from web.json: the page never queries the database.
+const $ = s => document.querySelector(s), el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+const CELL = 180, BIG = 3, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mod = (a, n) => ((a % n) + n) % n, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EASE = 'cubic-bezier(.2,.9,.25,1)';
+const stage = $('#stage'), world = $('#world'), card = $('#card'), panel = $('#panel'), bar = $('#bar'), hint = $('#hint');
+
+const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+const [gal, web] = await Promise.all([get('/gallery.json'), get('/labs/photo-web/web.json')]).catch(e => {
+  hint.textContent = 'The photos did not load. Refresh to try again.'; hint.classList.remove('off'); throw e;
+});
+
+// ── data ──
+const byId = new Map(gal.photos.map(p => [p.id, p]));
+const P = web.ids.map(id => byId.get(id) || null);           // null = taken down since the map was built
+const idx = new Map(web.ids.map((id, i) => [id, i]));
+const rank = new Map(gal.order.map((id, k) => [id, k]));
+const rankOf = i => rank.get(web.ids[i]) ?? 1e9;
+const bw = new Uint8Array(P.length); web.bw.forEach(i => bw[i] = 1);
+const tint = i => '#' + web.tint.substr(i * 6, 6);
+const VEC = {};
+for (const k in web.vec) {
+  const [dim, b64] = web.vec[k], raw = Int8Array.from(atob(b64), c => c.charCodeAt(0));
+  VEC[k] = { dim, v: Float32Array.from(raw, x => x / 127) };
+}
+const KEYS = ['place', 'color', 'mood', 'subject'];          // up, right, down, left
+function sims(k, i) {                                        // closeness of photo i to every photo, one aspect
+  const { dim, v } = VEC[k], out = new Float32Array(P.length);
+  for (let j = 0; j < out.length; j++) { let s = 0; for (let d = 0; d < dim; d++) s += v[i * dim + d] * v[j * dim + d]; out[j] = s; }
+  if (k === 'color') for (let j = 0; j < out.length; j++) if (bw[i] !== bw[j]) out[j] -= .5;
+  return out;
+}
+const MIX = { place: .5, color: .62, mood: .35, subject: .5 }; // blended vector, for photo-to-photo drift
+const DIM = KEYS.reduce((s, k) => s + VEC[k].dim, 0), ALL = new Float32Array(P.length * DIM);
+for (let i = 0; i < P.length; i++) { let o = i * DIM; for (const k of KEYS) { const { dim, v } = VEC[k]; for (let d = 0; d < dim; d++) ALL[o++] = v[i * dim + d] * MIX[k]; } }
+
+const stackOf = new Map();                                   // photo -> near-repeats that share its tile
+web.stacks.forEach(s => { const live = s.filter(i => P[i]); live.forEach(i => stackOf.set(i, live)); });
+const LEADS = []; { const seen = new Set(); web.grid.forEach(g => { if (g < 0) return; const i = (stackOf.get(g) || [g]).find(x => P[x]); if (i != null && !seen.has(i)) { seen.add(i); LEADS.push(i); } }); }
+
+// ── weaving: decide which photo goes in which cell ──
+// Rings grow out from the centre. Close in, each side favours one kind of likeness; further out each
+// photo follows the ones already beside it, so the web keeps drifting instead of running out of sense.
+function weave(centre, pool, big) {
+  const n = pool.length, need = n + (big ? BIG * BIG - 1 : 0);
+  const cols = Math.max(9, Math.round(Math.sqrt(need))), rows = Math.max(9, Math.ceil(need / cols));
+  const grid = new Int32Array(cols * rows).fill(-1), mx = cols >> 1, my = rows >> 1, R = big ? 1 : 0;
+  const S = KEYS.map(k => sims(k, centre)), order = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const dx = x - mx, dy = y - my, r = Math.max(Math.abs(dx), Math.abs(dy));
+    if (r > R) order.push([Math.hypot(dx, dy), x, y, dx, dy]);
+  }
+  order.sort((a, b) => a[0] - b[0]);
+  grid[my * cols + mx] = centre;
+  const mates = new Set(stackOf.get(centre) || [centre]), base = pool.filter(i => !mates.has(i));
+  let left = base.slice();
+  const near = new Float32Array(DIM), put = new Map();       // put = where each photo already sits
+  const gap = (a, b, n) => Math.min(mod(a - b, n), mod(b - a, n));
+  for (const [dist, x, y, dx, dy] of order) {
+    if (!left.length) { left = base.slice(); if (!left.length) left = [centre]; }
+    const a = Math.atan2(dy, dx), c = Math.cos(a), s = Math.sin(a);
+    const w = [Math.max(0, -s) ** 2, Math.max(0, c) ** 2, Math.max(0, s) ** 2, Math.max(0, -c) ** 2].map(v => .14 + v);
+    const pull = Math.exp(-(dist - R) / 5), beside = new Set();
+    near.fill(0); let m = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const g = grid[mod(y + j, rows) * cols + mod(x + i, cols)];
+      if (g < 0 || (g === centre && big)) continue;
+      beside.add(g); m++; for (let d = 0; d < DIM; d++) near[d] += ALL[g * DIM + d];
+    }
+    let best = -1, bestV = -1e9;
+    for (let q = 0; q < left.length; q++) {
+      const i = left[q]; let v = pull * (w[0] * S[0][i] + w[1] * S[1][i] + w[2] * S[2][i] + w[3] * S[3][i]);
+      if (m) { let t = 0; for (let d = 0; d < DIM; d++) t += near[d] * ALL[i * DIM + d]; v += (1.15 - pull) * t / m; }
+      if (beside.has(i)) v -= 5;
+      const at = put.get(i); if (at) v -= 4 / Math.max(1, Math.min(...at.map(([X, Y]) => Math.max(gap(X, x, cols), gap(Y, y, rows)))) - 1);
+      if (v > bestV) { bestV = v; best = q; }
+    }
+    grid[y * cols + x] = left[best]; put.set(left[best], [...(put.get(left[best]) || []), [x, y]]); left[best] = left[left.length - 1]; left.pop();
+  }
+  return { grid, cols, rows, mx, my };
+}
+
+// ── state ──
+let layout, ox = 0, oy = 0;                                  // world cell that holds layout cell 0,0
+let focus = null, shown = null, filter = null, focusCell = null;
+const cam = { x: 0, y: 0, z: 1 }, vel = { x: 0, y: 0 };
+let W = innerWidth, H = innerHeight, tiles = new Map(), glide = null;
+const homeZoom = () => W < 700 ? .74 : 1;
+const focusZoom = () => clamp(Math.min(W * .8, (H - 260) * .86) / (CELL * BIG), .45, 1.15);
+const midY = () => focus == null ? H / 2 : 52 + (H - 52 - footH()) / 2;
+const footH = () => $('footer').offsetHeight;
+
+function rnd(a, b, s) { let h = (a * 374761393 + b * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+const mat = big => big ? 24 : 11;                             // paper showing around each photo
+const ratio = p => p.img_w && p.img_h ? clamp(p.img_w / p.img_h, .5, 2.2) : 1;
+function box(i, cx, cy, big) {
+  const r = ratio(P[i]); let w, h;
+  const m = 2 * mat(big);
+  if (big) { const s = CELL * BIG * .95 - m; w = r >= 1 ? s : s * r; h = w / r; w += m; h += m; return { x: (cx + .5) * CELL - w / 2, y: (cy + .5) * CELL - h / 2, w, h }; }
+  const u = mod(cx - ox, layout.cols), v = mod(cy - oy, layout.rows);
+  const area = 120 + 36 * rnd(u, v, 1); w = area * Math.sqrt(r); h = area / Math.sqrt(r);
+  const k = Math.min(1, (CELL - 10 - m) / Math.max(w, h)); w = w * k + m; h = h * k + m;
+  return { x: cx * CELL + 5 + (CELL - 10 - w) * (.15 + .7 * rnd(u, v, 2)), y: cy * CELL + 5 + (CELL - 10 - h) * (.15 + .7 * rnd(u, v, 3)), w, h };
+}
+
+// ── drawing: only the cells on screen exist ──
+const SIZES = [300, 480, 760, 1100, 1600];
+const url = (p, w) => p.src.replace('/object/public/', '/render/image/public/') + `?width=${w}&quality=62&resize=contain`;
+function paint(t) {
+  const want = t.w * cam.z * Math.min(2, devicePixelRatio || 1), size = SIZES.find(s => s >= want * .85) || 1600;
+  if (t.size >= size) return;
+  const first = !t.size; t.size = size;
+  // the photo in front shows its small copy at once, then sharpens
+  if (first && size > 480) { t.size = 300; load(t, 300, () => paint(t)); } else load(t, size);
+}
+function load(t, size, then, again) {
+  const p = P[t.i], im = new Image();
+  im.crossOrigin = 'anonymous'; im.alt = ''; im.decoding = 'async'; im.draggable = false;
+  im.onload = () => { if (t.dead) return; swatch(t.i, im); t.face.append(im); im.offsetWidth; im.className = 'on'; [...t.face.children].slice(0, -1).forEach(o => setTimeout(() => o.remove(), 400)); then && then(); };
+  im.onerror = () => { if (t.dead) return; if (!again) setTimeout(() => t.dead || load(t, size, then, 1), 1500 + Math.random() * 1000); else then && then(); };
+  im.src = url(p, size) + (again ? '&r=1' : '');
+}
+function make(key, i, cx, cy, big) {
+  const b = box(i, cx, cy, big), e = el('button', big ? 't f' : 't'), board = el('i'), face = el('s'), st = stackOf.get(i);
+  e.type = 'button'; e.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+  face.style.cssText = `inset:${mat(big)}px;background:${tint(i)}`; board.style.backgroundPosition = `${-230 * rnd(cx, cy, 4) | 0}px ${-230 * rnd(cx, cy, 5) | 0}px`;
+  board.append(face); e.append(board);
+  e.setAttribute('aria-label', P[i].title || 'Photo'); e.dataset.k = key;
+  if (st && st.length > 1 && !big && !flat) { const c = el('b'); c.textContent = st.length; e.append(c); }
+  world.append(e);
+  const t = { e, face, i, cx, cy, big, ...b, size: 0 }; tiles.set(key, t); return t;
+}
+function cellAt(cx, cy) { return layout.grid[mod(cy - oy, layout.rows) * layout.cols + mod(cx - ox, layout.cols)]; }
+function draw() {
+  world.style.transform = `translate(${W / 2 - cam.x * cam.z}px,${midNow - cam.y * cam.z}px) scale(${cam.z})`;
+  const pad = 1 + (focus != null ? 1 : 0), hw = W / 2 / cam.z, up = midNow / cam.z, dn = (H - midNow) / cam.z;
+  const x0 = Math.floor((cam.x - hw) / CELL) - pad, x1 = Math.floor((cam.x + hw) / CELL) + pad;
+  const y0 = Math.floor((cam.y - up) / CELL) - pad, y1 = Math.floor((cam.y + dn) / CELL) + pad;
+  const keep = new Set(), fast = Math.hypot(vel.x, vel.y) > 2.2, L = layout;
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+    let big = false;
+    if (focus != null) {
+      const dx = mod(cx - ox - L.mx + 1, L.cols) - 1, dy = mod(cy - oy - L.my + 1, L.rows) - 1;
+      if (dx <= 1 && dy <= 1) { if (dx || dy) continue; big = true; }
+    }
+    const i = big ? shown : cellAt(cx, cy); if (i < 0 || !P[i]) continue;
+    const key = cx + ',' + cy; keep.add(key);
+    const t = tiles.get(key) || make(key, i, cx, cy, big);
+    if (!fast && !t.wait) paint(t);
+  }
+  for (const [k, t] of tiles) if (!keep.has(k)) { t.dead = true; t.e.remove(); tiles.delete(k); }
+  if (focus != null) document.body.classList.toggle('dirs', !panelKey && Math.abs(cam.x - (focusCell.x + .5) * CELL) * cam.z < W * .6 && Math.abs(cam.y - (focusCell.y + .5) * CELL) * cam.z < H * .5);
+  else document.body.classList.remove('dirs');
+}
+let midNow = H / 2, dirty = true, last = 0, settle = 0;   // settle = frames left for the glass colors to catch up
+function frame(now) {
+  const dt = Math.min(40, now - last || 16); last = now;
+  if (glide) {
+    const k = CALM ? 1 : clamp((now - glide.t0) / glide.ms, 0, 1), e = 1 - (1 - k) ** 4;
+    for (const a of ['x', 'y', 'z']) cam[a] = glide.a[a] + (glide.b[a] - glide.a[a]) * e;
+    midNow = glide.m0 + (glide.m1 - glide.m0) * e; dirty = true; if (k >= 1) glide = null;
+  } else if (!ptr.size && (vel.x || vel.y)) {
+    cam.x -= vel.x * dt / cam.z; cam.y -= vel.y * dt / cam.z;
+    const f = CALM ? 0 : Math.pow(.9955, dt); vel.x *= f; vel.y *= f;
+    if (Math.hypot(vel.x, vel.y) < .012) vel.x = vel.y = 0;
+    dirty = true;
+  }
+  if (dirty) { dirty = false; draw(); settle = 45; }
+  if (settle) { settle--; glass(); }
+  requestAnimationFrame(frame);
+}
+function glideTo(x, y, z, ms = 700) { vel.x = vel.y = 0; glide = { a: { ...cam }, b: { x, y, z }, m0: midNow, m1: midY(), t0: performance.now(), ms }; }
+
+// Swap in a new layout: the old photos drop back, the new ones arrive from the centre outwards.
+function relay(next, atX, atY, cell) {
+  const old = tiles; tiles = new Map();
+  const from = cell && [...old.values()].find(t => t.cx === atX && t.cy === atY);
+  layout = next; ox = atX - next.mx; oy = atY - next.my;
+  for (const t of old.values()) {
+    t.dead = true;
+    if (CALM || t === from) { t.e.remove(); continue; }
+    t.e.style.pointerEvents = 'none'; t.e.tabIndex = -1;
+    t.e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.8)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => t.e.remove();
+  }
+  draw();
+  if (CALM) return;
+  for (const t of tiles.values()) {
+    if (from && t.cx === atX && t.cy === atY) {
+      const im = from.face.querySelector('img.on'); if (im) t.face.prepend(im);
+      t.e.style.zIndex = 2;
+      t.e.animate([{ transformOrigin: '0 0', transform: `translate(${from.x - t.x}px,${from.y - t.y}px) scale(${from.w / t.w},${from.h / t.h})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 650, easing: EASE });
+      continue;
+    }
+    const d = Math.hypot(t.cx - atX, t.cy - atY);
+    t.e.animate([{ opacity: 0, transform: `translate(${(atX - t.cx) * 26}px,${(atY - t.cy) * 26}px) scale(.7)` }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 120 + d * 38, easing: EASE, fill: 'backwards' });
+  }
+}
+
+// ── materials: both are lit from the top left and made here, so there is no texture to download ──
+function relief(n, fine, broad, mix) {                       // a bumpy surface that repeats without a seam
+  const noise = r => {
+    let a = Float32Array.from({ length: n * n }, (_, k) => rnd(k % n, k / n | 0, r + 7)), b = new Float32Array(n * n);
+    for (let pass = 0; pass < 3; pass++) for (const [s, l] of [[1, n], [n, 1]]) {
+      for (let line = 0; line < n; line++) {
+        let sum = 0; for (let k = -r; k <= r; k++) sum += a[mod(k, n) * s + line * l];
+        for (let k = 0; k < n; k++) { b[k * s + line * l] = sum / (2 * r + 1); sum += a[mod(k + r + 1, n) * s + line * l] - a[mod(k - r, n) * s + line * l]; }
+      }
+      [a, b] = [b, a];
+    }
+    let m = 0, d = 0; for (const v of a) m += v; m /= a.length; for (const v of a) d += (v - m) ** 2; d = Math.sqrt(d / a.length);
+    return a.map(v => (v - m) / d);
+  };
+  const f = noise(fine), c = noise(broad), h = f.map((v, k) => v * mix + c[k] * (1 - mix)), out = new Float32Array(n * n * 2);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const k = y * n + x; out[k * 2] = h[y * n + (x + 1) % n] - h[y * n + mod(x - 1, n)]; out[k * 2 + 1] = h[(y + 1) % n * n + x] - h[mod(y - 1, n) * n + x];
+  }
+  let e = 0; for (const v of out) e += v * v; e = Math.sqrt(e / out.length);
+  return out.map(v => v / e);                                // slope across and down at every point, 1 = typical
+}
+{ // cold-press paper board
+  const n = 512, g = relief(n, 2, 4, .45), c = el('canvas'), x = c.getContext('2d'), im = x.createImageData(n, n); c.width = c.height = n;
+  for (let k = 0; k < n * n; k++) { const v = clamp((g[k * 2] + g[k * 2 + 1]) * 7.5 + (rnd(k % n, k / n | 0, 3) - .5) * 5, -34, 11); im.data.set([243 + v, 240 + v, 234 + v * 1.05, 255], k * 4); }
+  x.putImageData(im, 0, 0); c.toBlob(b => b && document.documentElement.style.setProperty('--paper', `url(${URL.createObjectURL(b)})`), 'image/png');
+}
+const swatches = new Map();                                  // photo -> a 5x5 copy, its colors for the glass
+function swatch(i, im) {
+  if (swatches.has(i)) return;
+  const c = el('canvas'); c.width = c.height = 5; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 5, 5);
+  x.globalAlpha = .35; x.fillStyle = tint(i); x.fillRect(0, 0, 5, 5); // lean to the photo's strongest color, or many photos together turn grey
+  swatches.set(i, c); settle = 45;
+}
+const field = el('canvas'), fx = field.getContext('2d');     // what sits behind the glass: the photos on screen, very small
+function paintField() {
+  const k = 30 / Math.max(W, H), w = Math.ceil(W * k), h = Math.ceil(H * k), fresh = field.width !== w || field.height !== h;
+  if (fresh) { field.width = w; field.height = h; }
+  fx.globalAlpha = fresh || CALM ? 1 : .14;
+  const put = (t, x, y, w, h) => { const s = swatches.get(t.i); if (s) fx.drawImage(s, x, y, w, h); else { fx.fillStyle = tint(t.i); fx.fillRect(x, y, w, h); } };
+  const front = [...tiles.values()].find(t => t.big);
+  if (front) fx.globalAlpha *= .4;
+  for (const t of tiles.values()) {
+    if (t.big) continue;
+    const x = (W / 2 + (t.cx * CELL - cam.x) * cam.z) * k, y = (midNow + (t.cy * CELL - cam.y) * cam.z) * k, s = CELL * cam.z * k;
+    put(t, x - s * .1, y - s * .1, s * 1.2, s * 1.2);
+  }
+  if (front) { fx.globalAlpha *= 2.2; put(front, 0, 0, w, h); }   // an open photo colors the whole pane
+}
+const FRAG = `precision highp float;
+uniform sampler2D field, bumps; uniform vec2 size; uniform float px;
+vec3 smoothField(vec2 uv, vec2 n) {                          // cubic sampling, so the small field reads as one soft blur
+  vec2 p = uv * n - .5, f = fract(p); p -= f;
+  vec2 a = (1. - f) * (1. - f) * (1. - f) / 6., b = (4. - 6. * f * f + 3. * f * f * f) / 6., d = f * f * f / 6., c = 1. - a - b - d;
+  vec2 g0 = a + b, g1 = c + d, h0 = (p - .5 + b / g0) / n, h1 = (p + 1.5 + d / g1) / n;
+  return (texture2D(field, h0).rgb * g0.x + texture2D(field, vec2(h1.x, h0.y)).rgb * g1.x) * g0.y
+       + (texture2D(field, vec2(h0.x, h1.y)).rgb * g0.x + texture2D(field, h1).rgb * g1.x) * g1.y;
+}
+uniform vec2 fieldSize;
+void main() {
+  vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / px;  // CSS pixels from the top left
+  vec2 n = (texture2D(bumps, at / 512.).rg - .5) * 2.;
+  vec3 c = smoothField((at + n * 80.) * px / size, fieldSize);
+  float grey = dot(c, vec3(.3, .59, .11));
+  c = mix(vec3(grey), c, 1.5); c = c * .8 + .22;
+  float lit = dot(n, vec2(-.7071));
+  c *= 1. + lit * .2;
+  c += smoothstep(.45, 1., lit) * .16;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const pane = $('#glass'), gl = pane.getContext('webgl', { alpha: false, antialias: false });
+let U = null;
+function setGlass() {
+  const prog = gl.createProgram();
+  for (const [kind, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
+  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return false; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  const tex = (unit, wrap) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [['WRAP_S', wrap], ['WRAP_T', wrap], ['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); };
+  const n = 512, g = relief(n, 1, 3, .5), px = new Uint8Array(n * n * 4);
+  for (let k = 0; k < n * n; k++) { px[k * 4] = clamp(128 + g[k * 2] * 44, 0, 255); px[k * 4 + 1] = clamp(128 + g[k * 2 + 1] * 44, 0, 255); px[k * 4 + 3] = 255; }
+  tex(1, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  tex(0, gl.CLAMP_TO_EDGE);
+  U = k => gl.getUniformLocation(prog, k); gl.uniform1i(U('field'), 0); gl.uniform1i(U('bumps'), 1);
+  return true;
+}
+let clear = !!gl && setGlass(); pane.hidden = !clear;        // without WebGL the page keeps a plain tinted background
+pane.addEventListener('webglcontextlost', e => { e.preventDefault(); clear = false; pane.hidden = true; });
+pane.addEventListener('webglcontextrestored', () => { clear = setGlass(); pane.hidden = !clear; settle = 45; });
+function glass() {
+  if (!clear) return; paintField();
+  const px = Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * px), h = Math.round(H * px);
+  if (pane.width !== w || pane.height !== h) { pane.width = w; pane.height = h; gl.viewport(0, 0, w, h); }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, field);
+  gl.uniform2f(U('size'), w, h); gl.uniform1f(U('px'), px); gl.uniform2f(U('fieldSize'), field.width, field.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ── visits: the same events, session and opt-out as ssTrack() in /index.html ──
+function track(e, id) {
+  let s; const now = Date.now();
+  try {
+    if (localStorage.getItem('ss_admin') === '1') return;
+    s = localStorage.getItem('ss_sid');
+    if (!s || now - (+localStorage.getItem('ss_sid_t') || 0) > 18e5) { s = crypto.randomUUID().replace(/-/g, '').slice(0, 24); localStorage.setItem('ss_sid', s); }
+    localStorage.setItem('ss_sid_t', String(now));
+  } catch { s = track.s ||= crypto.randomUUID().replace(/-/g, '').slice(0, 24); }
+  const d = matchMedia('(pointer: coarse)').matches ? (Math.min(innerWidth, innerHeight) < 600 ? 'mobile' : 'tablet') : 'desktop';
+  const body = { s, e, p: location.pathname, d, r: document.referrer.slice(0, 200) || null };
+  if (navigator.webdriver) body.w = 1;
+  if (id != null) { body.id = id; body.m = { from: 'web' }; }
+  navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+}
+
+// ── what is on show ──
+let flat = false;
+function poolFor(f) {
+  if (!f) { flat = false; return LEADS; }
+  const all = ((web.groups[f.k] || {})[f.v] || []).filter(i => P[i]), out = [], seen = new Set();
+  [...all].sort((a, b) => rankOf(a) - rankOf(b)).forEach(i => { const s = stackOf.get(i); if (s) { if (seen.has(s)) return; seen.add(s); } out.push(i); });
+  flat = out.length < 90;                                    // small groups show every photo instead of stacks
+  return flat ? all : out;
+}
+const here = () => [Math.floor(cam.x / CELL), Math.floor(cam.y / CELL)];
+let homeLayout = null;
+function homeMap(at) {                                       // the ready-made map, seen from photo `at`
+  if (!homeLayout) homeLayout = web.grid.map(g => g < 0 ? -1 : (stackOf.get(g) || [g]).find(x => P[x]) ?? -1);
+  let k = at == null ? -1 : homeLayout.indexOf((stackOf.get(at) || [at])[0]); if (k < 0) k = web.start;
+  return { grid: homeLayout, cols: web.cols, rows: web.rows, mx: k % web.cols, my: k / web.cols | 0 };
+}
+function showMap(at) {
+  const [cx, cy] = focus != null ? [focusCell.x, focusCell.y] : here(), pool = poolFor(filter);
+  const lead = at != null && pool.includes(at) ? at : pool.reduce((a, b) => rankOf(b) < rankOf(a) ? b : a);
+  focus = shown = focusCell = null; ui();
+  const next = filter ? weave(lead, pool, false) : homeMap(at);
+  relay(next, cx, cy, at != null); glideTo((cx + .5) * CELL, (cy + .5) * CELL, homeZoom());
+}
+function showPhoto(i, cell) {
+  const [cx, cy] = cell || here();
+  const pool = poolFor(filter);
+  track('photo_view', web.ids[i]);
+  focus = (stackOf.get(i) || [i])[0]; shown = i; focusCell = { x: cx, y: cy }; ui();
+  relay(weave(i, pool, true), cx, cy, !!cell);
+  glideTo((cx + .5) * CELL, (cy + .5) * CELL, focusZoom());
+}
+function go(state, push, cell) {
+  filter = state.f || null;
+  if (state.photo != null && idx.has(state.photo) && P[idx.get(state.photo)]) showPhoto(idx.get(state.photo), cell);
+  else showMap(state.at != null ? idx.get(state.at) : null);
+  if (!push) return;
+  const q = new URLSearchParams(); if (state.photo != null) q.set('photo', state.photo); if (filter) q.set(filter.k, filter.v);
+  history.pushState(state, '', location.pathname + (q.size ? '?' + q : ''));
+}
+addEventListener('popstate', e => { panelKey = null; go(e.state || fromURL()); });
+function fromURL() {
+  const q = new URLSearchParams(location.search), s = {};
+  if (q.get('photo')) s.photo = +q.get('photo');
+  for (const k of ['place', 'subject', 'color']) if (Object.hasOwn(web.groups[k], q.get(k)) && web.groups[k][q.get(k)].some(i => P[i])) s.f = { k, v: q.get(k) };
+  return s;
+}
+
+// ── controls ──
+const SMALL = new Set(['sur', 'mer', 'de']);
+const nice = t => t === '30a' ? '30A' : t === 'jfk' ? 'JFK' : t.split(' ').map((w, k) => w === 'dc' ? 'DC' : k && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
+const DOT = { red: '#c8392f', orange: '#e2803a', yellow: '#e3b93c', green: '#4f8a4b', teal: '#2f8f92', blue: '#2f62b5', purple: '#7a4fa3', pink: '#e58fb0', 'black & white': 'linear-gradient(90deg,#111 50%,#fff 50%)' };
+const placeOf = i => Object.entries(web.groups.place).filter(([, m]) => m.includes(i)).sort((a, b) => a[1].length - b[1].length)[0]?.[0];
+let panelKey = null;
+function ui() {
+  bar.replaceChildren(...[['place', 'Place'], ['subject', 'Subject'], ['color', 'Color']].map(([k, name]) => {
+    const b = el('button'), on = filter && filter.k === k; b.type = 'button'; b.textContent = on ? nice(filter.v) : name;
+    b.className = on ? 'set' : ''; b.setAttribute('aria-expanded', panelKey === k); b.onclick = () => { panelKey = panelKey === k ? null : k; ui(); dirty = true; }; return b;
+  }));
+  if (filter) { const b = el('button'); b.type = 'button'; b.textContent = '✕ All'; b.setAttribute('aria-label', 'Clear filter, show all photos'); b.onclick = () => { panelKey = null; go({ at: shown != null ? web.ids[shown] : null }, true); }; bar.append(b); }
+  panel.hidden = !panelKey;
+  if (panelKey) panel.replaceChildren(...Object.entries(web.groups[panelKey]).filter(([, m]) => m.length >= 5).sort((a, b) => b[1].length - a[1].length).map(([v, m]) => {
+    const b = el('button'), on = filter && filter.k === panelKey && filter.v === v, c = el('small'), k = panelKey; b.type = 'button';
+    if (DOT[v]) { const d = el('span', 'dot'); d.style.background = DOT[v]; b.append(d); }
+    c.textContent = m.filter(i => P[i]).length; b.append(nice(v), c); b.setAttribute('aria-pressed', !!on);
+    b.onclick = () => { panelKey = null; go(on ? {} : { f: { k, v } }, true); }; return b;
+  }));
+  card.hidden = focus == null || !!panelKey;
+  if (focus != null) {
+    const p = P[shown], h = el('h1'), row = el('div', 'row'), st = stackOf.get(shown) || [];
+    h.textContent = p.title || 'Untitled'; card.replaceChildren(h);
+    if (st.length > 1) {
+      const s = el('div', 'strip'); s.setAttribute('aria-label', st.length + ' photos from this moment');
+      st.forEach(i => { const b = el('button'), im = el('img'); b.type = 'button'; im.src = url(P[i], 300); im.loading = 'lazy'; im.alt = P[i].title || ''; b.append(im); b.setAttribute('aria-pressed', i === shown);
+        b.onclick = () => { const left = s.scrollLeft; shown = i; for (const [k, t] of tiles) if (t.big) { t.dead = true; t.e.remove(); tiles.delete(k); }
+          history.replaceState({ ...history.state, photo: web.ids[i] }, '', location.search.replace(/photo=\d+/, 'photo=' + web.ids[i])); ui(); card.querySelector('.strip').scrollLeft = left; dirty = true; };
+        s.append(b); });
+      card.append(s);
+    }
+    if (p.for_sale) { const a = el('a', 'buy'); a.href = '/shop?buy=' + p.id; a.textContent = 'Buy a print'; row.append(a); }
+    const a = el('a'); a.href = '/photos?photo=' + p.id; a.textContent = 'Photo page'; row.append(a);
+    const x = el('button'); x.type = 'button'; x.textContent = 'Close'; x.onclick = close; row.append(x); card.append(row);
+    const [u, r, d, l] = document.querySelectorAll('.dir'), pl = placeOf(shown);
+    u.textContent = pl ? '↑ ' + nice(pl) : '↑ Nearby looks'; r.textContent = innerWidth < 700 ? '↑ Same colors' : 'Same colors →';
+    d.textContent = '↓ Same mood'; l.textContent = innerWidth < 700 ? '↑ Same subject' : '← Same subject';
+    const c = [0, 2, 4].map(o => parseInt(tint(shown).slice(1 + o, 3 + o), 16)), mx = Math.max(...c, 1);
+    document.body.style.backgroundColor = `rgb(${c.map(v => Math.round(255 - (255 - v / mx * 255) * .2 - 6)).join()})`; // the page takes on the photo's color
+  } else document.body.style.backgroundColor = '';
+  document.querySelector('.dir.d').style.bottom = footH() + 8 + 'px';
+}
+function close() { go({ f: filter, at: web.ids[shown] }, true); }
+document.querySelectorAll('.dir').forEach(b => b.onclick = () => { const [x, y] = b.dataset.d.split(','); glideTo(cam.x + x * W * .7 / cam.z, cam.y + y * H * .55 / cam.z, cam.z); });
+
+stage.addEventListener('click', e => {
+  if (moved && e.detail) return; const b = e.target.closest('.t'); if (panelKey) { panelKey = null; ui(); dirty = true; }
+  if (!b) return; const t = tiles.get(b.dataset.k); if (!t) return;
+  if (t.big) { location.href = '/photos?photo=' + web.ids[t.i]; return; }
+  go({ photo: web.ids[t.i], f: filter }, true, [t.cx, t.cy]);
+  world.querySelector('.f')?.focus({ preventScroll: true });
+});
+stage.addEventListener('scroll', () => { stage.scrollLeft = stage.scrollTop = 0; });
+stage.addEventListener('focusin', e => { const t = e.target.matches(':focus-visible') && tiles.get(e.target.dataset.k); if (t) glideTo(t.x + t.w / 2, t.y + t.h / 2, cam.z, 300); });
+
+// ── moving around ──
+const ptr = new Map(); let moved = false, start = null, pinch = null, lastMove = 0;
+function zoomAt(z, px, py) { z = clamp(z, .3, 2.4); const wx = (px - W / 2) / cam.z + cam.x, wy = (py - midNow) / cam.z + cam.y; cam.z = z; cam.x = wx - (px - W / 2) / z; cam.y = wy - (py - midNow) / z; dirty = true; }
+const two = () => { const [a, b] = [...ptr.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+stage.addEventListener('pointerdown', e => {
+  if (e.button) return; hint.classList.add('off');
+  if (!ptr.size) { moved = Math.hypot(vel.x, vel.y) > .25; start = { x: e.clientX, y: e.clientY }; }   // a tap that stops a glide opens nothing
+  ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); vel.x = vel.y = 0; glide = null; lastMove = e.timeStamp;
+  if (ptr.size === 2) { pinch = two(); moved = true; }
+});
+addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptr.size === 2) { const n = two(); zoomAt(cam.z * n.d / pinch.d, n.x, n.y); cam.x -= (n.x - pinch.x) / cam.z; cam.y -= (n.y - pinch.y) / cam.z; pinch = n; return; }
+  if (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 7) return;
+  moved = true; stage.classList.add('drag');
+  cam.x -= dx / cam.z; cam.y -= dy / cam.z; dirty = true;
+  const dt = Math.max(1, e.timeStamp - lastMove), k = Math.min(1, dt / 40); lastMove = e.timeStamp;
+  vel.x += (dx / dt - vel.x) * k; vel.y += (dy / dt - vel.y) * k;
+});
+function up(e) {
+  if (!ptr.delete(e.pointerId)) return; pinch = null;
+  if (e.timeStamp - lastMove > 80) vel.x = vel.y = 0;
+  if (!ptr.size) { stage.classList.remove('drag'); dirty = true; }
+}
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+stage.addEventListener('wheel', e => {
+  e.preventDefault(); glide = null; vel.x = vel.y = 0; hint.classList.add('off');
+  const u = e.deltaMode === 1 ? 18 : 1;
+  if (e.ctrlKey || e.metaKey) zoomAt(cam.z * Math.exp(-e.deltaY * u * .008), e.clientX, e.clientY);
+  else { cam.x += (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * u / cam.z; cam.y += (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * u / cam.z; dirty = true; }
+}, { passive: false });
+addEventListener('gesturestart', e => e.preventDefault());
+$('#zi').onclick = () => glideTo(cam.x, cam.y, clamp(cam.z * 1.4, .3, 2.4), 350);
+$('#zo').onclick = () => glideTo(cam.x, cam.y, clamp(cam.z / 1.4, .3, 2.4), 350);
+addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d) { e.preventDefault(); const b = glide ? glide.b : cam; glideTo(b.x + d[0] * CELL * 1.5, b.y + d[1] * CELL * 1.5, b.z, 380); }
+  else if (e.key === 'Escape') { if (panelKey) { panelKey = null; ui(); dirty = true; } else if (focus != null) close(); }
+  else if (e.key === '+' || e.key === '=') $('#zi').click(); else if (e.key === '-') $('#zo').click();
+});
+addEventListener('resize', () => { W = innerWidth; H = innerHeight; if (focus != null) { ui(); glideTo((focusCell.x + .5) * CELL, (focusCell.y + .5) * CELL, focusZoom(), 200); } else midNow = midY(); dirty = true; });
+
+// ── begin ──
+cam.x = cam.y = CELL / 2; cam.z = homeZoom();
+layout = { grid: [-1], cols: 1, rows: 1, mx: 0, my: 0 };
+go(fromURL()); if (history.state == null) history.replaceState(fromURL(), '');
+requestAnimationFrame(frame); track('page_view');
+if (focus == null) { hint.textContent = 'Drag in any direction. Tap a photo to follow it.'; hint.classList.remove('off'); setTimeout(() => hint.classList.add('off'), 4500); }
+</script>
+</body>
+</html>

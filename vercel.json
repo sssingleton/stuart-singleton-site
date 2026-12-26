@@ -42,6 +42,7 @@
     { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
     { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
+    { "source": "/photos/web", "destination": "/labs/photo-web/index.html" },
     { "source": "/fonts", "destination": "/labs/type-library/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
     { "source": "/print-success", "destination": "/index.html" },
