@@ -44,22 +44,24 @@ ok(r.result.structuredContent.presets[0].name==='Golden Hour' && r.result.conten
 
 // ---- Sunbalance Night ----
 const nwb = async args => (await call({jsonrpc:'2.0', id:20, method:'tools/call', params:{name:'night_white_balance', arguments:args}}))[1].result;
-let n = await nwb({source:'tungsten', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===3650 && n.structuredContent.nearest_night_preset.id==='02', 'tungsten → 3650, preset 02');
+let n = await nwb({source:'tungsten', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2850 && n.structuredContent.lightroom.tint===10 && n.structuredContent.nearest_night_preset.id==='02', 'tungsten → 2850, preset 02');
 n = await nwb({source:'fluorescent'}); ok(n.structuredContent.lightroom.tint===18 && /Sunbalance Night/.test(n.structuredContent.xmp) && /crs:Tint="\+18"/.test(n.structuredContent.xmp), 'fluorescent tint +18, xmp group Sunbalance Night');
 n = await nwb({source:'candle', neutral:1, include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2000, 'candle fully neutral clamps to 2000');
 n = await nwb({source:'sodium', include_xmp:false}); ok(/one colour/.test(n.content[0].text), 'sodium warns it cannot go neutral');
 n = await nwb({source:'mixed', include_xmp:false}); ok(n.structuredContent.mix.sky_k===9000 && n.structuredContent.light_k===4329, 'mixed default = 9000K sky + tungsten');
-n = await nwb({source:'mixed', lamp:'warm_led', time:'2026-11-24T16:50', latitude:36.16, longitude:-86.78, altitude_m:150, include_xmp:false}); ok(n.structuredContent.mix.sky_k>7000 && n.structuredContent.lightroom.tint===3, `mixed at blue hour w/ warm LED → sky ${n.structuredContent.mix.sky_k}K`);
+n = await nwb({source:'mixed', lamp:'warm_led', time:'2026-11-24T16:50', latitude:36.16, longitude:-86.78, altitude_m:150, include_xmp:false}); ok(n.structuredContent.mix.sky_k>7000 && n.structuredContent.lightroom.tint===14, `mixed at blue hour w/ warm LED → sky ${n.structuredContent.mix.sky_k}K`);
 // full moon 24 Dec 2026, Nashville midnight: moon high
 n = await nwb({source:'moon', time:'2026-12-24T23:30', latitude:36.16, longitude:-86.78, altitude_m:150, include_xmp:false});
 console.log(n.content[0].text);
 ok(n.structuredContent.moon.illumination>0.95 && n.structuredContent.light_k>4000 && n.structuredContent.light_k<4700, `full moon high → ${n.structuredContent.light_k}K`);
 // new moon 8 Dec → no moonlight
 n = await nwb({source:'moon', time:'2026-12-08T23:00', latitude:36.16, longitude:-86.78, altitude_m:150}); ok(n.structuredContent.kelvin===null && /No moonlight/.test(n.content[0].text), 'new moon → no moonlight');
+n = await nwb({source:'sodium', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===3100, 'sodium stays 3100');
+n = await nwb({source:'tungsten', neutral:0.7, include_xmp:false}); ok(n.structuredContent.lightroom.temperature===3650, 'neutral 0.7 still honoured');
 n = await nwb({source:'moon'}); ok(n.isError && /time and a place/.test(n.content[0].text), 'moon without time → isError');
 n = await nwb({source:'neon'}); ok(n.isError, 'bad source → isError');
 [s, r] = await call({jsonrpc:'2.0', id:21, method:'tools/call', params:{name:'night_pack', arguments:{}}}); ok(r.result.structuredContent.count===10 && r.result.content.length===1, 'night_pack list (10)');
-[s, r] = await call({jsonrpc:'2.0', id:22, method:'tools/call', params:{name:'night_pack', arguments:{preset:'moonlit'}}}); ok(r.result.structuredContent.presets[0].id==='09' && r.result.content[1].resource.text.includes('crs:Temperature="3400"'), 'night_pack by name → Moonlit Blue xmp');
+[s, r] = await call({jsonrpc:'2.0', id:22, method:'tools/call', params:{name:'night_pack', arguments:{preset:'moonlit'}}}); ok(r.result.structuredContent.presets[0].id==='09' && r.result.content[1].resource.text.includes('crs:Temperature="3100"'), 'night_pack by name → Moonlit Blue xmp');
 [s, r] = await call({jsonrpc:'2.0', id:23, method:'tools/call', params:{name:'night_pack', arguments:{include_xmp:true}}}); ok(r.result.content.length===11, 'all 10 night xmp');
 // protocol edges
 [s, r] = await call({jsonrpc:'2.0', id:13, method:'nope'}); ok(r.error.code===-32601, 'unknown method');
