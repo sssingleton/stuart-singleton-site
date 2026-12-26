@@ -22,7 +22,7 @@ export const DEALS = [
       agents:{ enter:'Enter the code when you sign up, or open the link.', who:'New Sticker Mule customers.',
         offer:'$10 store credit for a new customer, with the code at signup or after signing up and ordering through the link', offer_source:'https://www.stickermule.com/write/stickermule/how-to-earn-commissions-on-sticker-mule',
         terms:'https://www.stickermule.com/legal/commissions', checked:'2026-12-26',
-        match:/^(?!.*\b(remov\w*|residue)\b).*\b(stickers?|decals?|sticker ?mule|(custom|printed) (labels?|magnets?|buttons?|packaging|t-?shirts?|merch))\b/is } },
+        match:/^(?!.*\b(remov(ing|al|er)|remove (the |a |old )?(stickers?|decals?)|residue)\b).*\b(stickers?|decals?|sticker ?mule|(custom|printed) (labels?|magnets?|buttons?|packaging|t-?shirts?|merch))\b/is } },
   ]},
   { group:'Tools', items:[
     { slug:'airtable', title:'Airtable', link:'https://airtable.com/invite/r/kDOGw2Ms', cta:'Sign up ↗', where:'Runs my song catalog and to-dos. My invite link; Airtable shows any new member offer when you sign up.' },
