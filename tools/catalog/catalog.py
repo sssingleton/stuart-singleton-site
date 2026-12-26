@@ -20,8 +20,9 @@ KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpi
 def call(action, args):
     """One request. The website shares this database, so stop for now if it is slow to answer a question this small."""
     if action in ('sync', 'predictions', 'products') and not call.checked:
-        t = time.time(); ask('ping', {}); call.checked = True
+        t = time.time(); ask('ping', {})
         if time.time() - t > 2: sys.exit('database slow, stopping; the next run picks this up')
+        call.checked = True
     return ask(action, args)
 
 

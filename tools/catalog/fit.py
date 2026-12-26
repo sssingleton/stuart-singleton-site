@@ -19,10 +19,13 @@ def blur(a, k=4):
 
 def bookmark(gray, color):
     """(score 0 to 1, [left, top, width, height] as shares of the photo), or None when no strip fits in it."""
-    H, W = gray.shape; color = np.asarray(Image.fromarray(color.astype(np.uint8)).resize((W, H)), np.float32)
+    H, W = gray.shape
+    if min(H, W) < 8: return None
+    color = np.asarray(Image.fromarray(color.astype(np.uint8)).resize((W, H)), np.float32)
     dy, dx = np.gradient(gray.astype(np.float32)); edges = np.hypot(dx, dy)
     odd = np.linalg.norm(color - np.median(color.reshape(-1, 3), 0), axis=2)  # how far from the photo's usual color
     busy = blur(odd / (odd.mean() + 8) + edges / (edges.mean() + 2)); quiet = max(3, .45 * edges.mean() + 1.2); best = None
+    if not busy.any(): return None  # one flat color
     for zoom in (1, .85, .7):
         h = int(H * zoom); w = int(h * SHAPE)
         if w >= W: continue
