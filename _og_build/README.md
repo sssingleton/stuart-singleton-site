@@ -48,3 +48,13 @@ Keep `labs/type-library/index.html` under 1 MB: Apple's Messages preview stops
 at 1 MB for the page itself, which is why the font data lives in
 `library-data.js`. Extra fonts vendored here: DM Sans and SSS Display Cut (TTF
 of `/type/sss-display/SSSDisplay-Cut.woff2`), both used on the page.
+
+## /photos/web share card (`/og-photo-web-v1.jpg`)
+
+A picture of the page itself with Stuart's name in the middle. `python3 -m http.server` works as the local
+server if you open `/labs/photo-web/index.html`.
+
+```
+node _og_build/render_photo_web.cjs http://localhost:8123/labs/photo-web/index.html card.png 260 -150
+python3 -c "from PIL import Image; Image.open('card.png').convert('RGB').resize((1200,630),Image.LANCZOS).save('og-photo-web-v1.jpg',quality=88)"
+```
