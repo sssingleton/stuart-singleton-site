@@ -193,9 +193,16 @@ Deno.serve(async (req) => {
 
     switch (b.action) {
       case "save_settings":
+        if (b.args?.is_on !== true) await db(sb, "payout_admin", { p_action: "stop" }); // switching off never waits for Stripe
         await sync(sb); // sales so far keep the rates they were made under
         return json(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} }));
-      case "page": case "save_person": case "manual": case "cancel":
+      case "save_person": {
+        const a = b.args ?? {}, old = (await db(sb, "payout_admin", { p_action: "page" })).people.find((x: any) => x.id === a.id);
+        const rate = (v: unknown) => v === "" || v == null ? null : Number(v);
+        if (old && (rate(a.referral_pct) !== old.referral_pct || rate(a.royalty_pct) !== old.royalty_pct)) await sync(sb);
+        return json(await db(sb, "payout_admin", { p_action: b.action, p_args: a }));
+      }
+      case "page": case "manual": case "cancel":
         return json(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} }));
       case "signup_link":
         return json({ url: `${SITE}/get-paid#${(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} })).key}` });

@@ -143,20 +143,22 @@ $$;
 -- What Stripe says has been given back or is disputed → what is still owed. Safe to run any number of times.
 create or replace function public.payout_adjust(p_sid text, p_refunded numeric, p_blocked boolean) returns void
 language plpgsql security definer set search_path = '' as $$
-declare e record; v_target integer; v_back integer; v_name text;
+declare e record; v_target integer; v_back integer; v_owed integer; v_more integer;
 begin
   perform 1 from public.payout_orders where session_id = p_sid for update;
   if not found then return; end if;
   update public.payout_orders set refunded = least(1, greatest(0, p_refunded)), blocked = p_blocked, checked_at = now() where session_id = p_sid;
   for e in select * from public.payout_earnings where session_id = p_sid and kind in ('referral','digital','royalty') and status <> 'cancelled' order by id for update loop
     v_target := floor(e.full_cents * (1 - least(1, greatest(0, p_refunded))));
-    select coalesce(sum(amount_cents), 0) into v_back from public.payout_earnings where refund_of = e.id; -- a cancelled one was forgiven, so it isn't asked for again
+    -- A cancelled one was forgiven: it isn't asked for again, and it isn't given back if the refund is reversed.
+    select coalesce(sum(amount_cents), 0), -coalesce(sum(amount_cents) filter (where status <> 'cancelled'), 0) into v_back, v_owed from public.payout_earnings where refund_of = e.id;
+    v_more := least(v_target - e.amount_cents - v_back, v_owed);
     if e.status = 'held' then
       update public.payout_earnings set amount_cents = v_target - v_back where id = e.id and amount_cents <> v_target - v_back;
-    elsif v_target <> e.amount_cents + v_back then
+    elsif v_more <> 0 then
       -- Already sent: comes off (or goes back on) this person's next payout.
       insert into public.payout_earnings (person_id, session_id, kind, full_cents, amount_cents, available_on, refund_of, note)
-      values (e.person_id, p_sid, 'refund', v_target - e.amount_cents - v_back, v_target - e.amount_cents - v_back, now(), e.id, 'Buyer was refunded after this was paid');
+      values (e.person_id, p_sid, 'refund', v_more, v_more, now(), e.id, 'Buyer was refunded after this was paid');
     end if;
   end loop;
 end $$;
@@ -361,6 +363,10 @@ begin
     if (s.is_on or s.started_at is not null) and (s.referral_print_pct is null or s.referral_digital_pct is null or s.royalty_print_pct is null) then
       raise exception 'Fill in all three rates first'; end if;
     if s.is_on and s.started_at is null then update public.payout_settings set started_at = now() where id = 1; end if;
+    return '{"ok":true}';
+
+  elsif p_action = 'stop' then
+    update public.payout_settings set is_on = false, updated_at = now() where id = 1;
     return '{"ok":true}';
 
   elsif p_action = 'save_person' then

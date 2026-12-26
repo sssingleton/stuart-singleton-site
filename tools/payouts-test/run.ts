@@ -82,7 +82,7 @@ class Q implements PromiseLike<any> {
 });
 
 // ── a pretend Stripe ──
-const st = { sessions: {} as any, charges: {} as any, disputes: {} as any, transfers: [] as any[], idem: {} as any, accounts: {} as any, balance: 100000, posts: [] as any[], mode: "", hold: false, waiting: null as any };
+const st = { sessions: {} as any, charges: {} as any, disputes: {} as any, transfers: [] as any[], idem: {} as any, accounts: {} as any, balance: 100000, posts: [] as any[], mode: "", hold: false, waiting: null as any, waiting2: null as any };
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (u: any, o: any = {}) => {
   const url = new URL(String(u)), R = (b: any, s = 200) => new Response(JSON.stringify(b), { status: s });
@@ -93,6 +93,7 @@ globalThis.fetch = (async (u: any, o: any = {}) => {
   if (o.method === "POST") st.posts.push({ path, body, idem });
   if (path === "balance") return R({ available: [{ currency: "usd", amount: st.balance }] });
   if (path === "checkout/sessions") { const id = `cs_${st.posts.length}`; return R({ id, url: "https://pay/" + id }); }
+  if (path.startsWith("checkout/sessions/") && st.hold) await new Promise<void>((r) => st.waiting2 = r);
   if (path.startsWith("checkout/sessions/")) return R(st.sessions[path.split("/")[2]] ?? {}, st.sessions[path.split("/")[2]] ? 200 : 404);
   if (path.startsWith("charges/")) { const c = st.charges[path.split("/")[1]]; return c ? R(c) : R({ error: { message: "No such charge" } }, 404); }
   if (path === "disputes") return R({ data: st.disputes[url.searchParams.get("charge")!] ?? [] });
@@ -291,8 +292,14 @@ st.charges["ch_" + J] = chJ; eq("then it pays", await pay(), 2006 + 1411);
 chJ.amount_refunded = 20000; await stale(); await sync(); eq("refund to take back", await ready(), -(2006 + 1411));
 for (const r of await q("select id from payout_earnings where status='held' and kind='refund'")) await adm("cancel", { id: r.id });
 await stale(); await sync(); eq("letting it go sticks", await ready(), 0);
+chJ.amount_refunded = 0; await stale(); await sync(); eq("and isn't paid again if the refund is reversed", await ready(), 0); chJ.amount_refunded = 20000;
 const L = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }); await adm("save_settings", { ...RATES, referral_print_pct: 5, is_on: true });
 eq("a sale keeps the rate it was made under", (await rows(L)).map((r) => r.a), [640]); await adm("save_settings", { ...RATES, is_on: true });
+const M = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }), me1 = { id: one, name: "One", email: "one@example.com", code: "one", photo_tag: "model one", release_signed_on: "2020-01-01", agreement_signed_on: "2020-01-01", active: true };
+await adm("save_person", { ...me1, referral_pct: "2" }); eq("their own rate too", (await rows(M)).map((r) => r.a), [640]); await adm("save_person", me1);
+const Z = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }); st.hold = true; // Stripe hangs
+const off = adm("save_settings", { ...RATES, is_on: false }); while (!st.waiting2) await new Promise((r) => setTimeout(r, 1));
+eq("off doesn't wait for Stripe", (await q("select is_on from payout_settings"))[0].is_on, false); st.hold = false; st.waiting2(); await off; eq("and the sale still counts", (await rows(Z)).length, 1); await adm("save_settings", { ...RATES, is_on: true });
 
 // ── automatic ──
 await adm("manual", { id: one, cents: 9000, note: "Shoot" });
