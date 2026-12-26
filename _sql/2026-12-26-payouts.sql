@@ -3,6 +3,9 @@
 -- Only the service role (the `payouts` and checkout edge functions) can touch any of it.
 -- Money rule: a row in payout_earnings is a promise, a row in payout_transfers is money sent.
 
+-- Two order tables get a column below. Give up after 3 seconds rather than make checkouts wait; just run it again.
+set local lock_timeout = '3s';
+
 create table if not exists public.payout_settings (
   id integer primary key default 1 check (id = 1),
   is_on boolean not null default false,          -- may money be sent
@@ -55,7 +58,8 @@ create table if not exists public.payout_transfers (
   stripe_transfer text,
   error text,
   created_at timestamptz not null default now(),
-  sent_at timestamptz
+  sent_at timestamptz,
+  tried_at timestamptz not null default now()    -- whoever is sending it has it to themselves until 8 minutes after this
 );
 create unique index if not exists payout_transfers_one_at_a_time on public.payout_transfers (person_id) where status = 'sending';
 
@@ -146,7 +150,7 @@ begin
   update public.payout_orders set refunded = least(1, greatest(0, p_refunded)), blocked = p_blocked, checked_at = now() where session_id = p_sid;
   for e in select * from public.payout_earnings where session_id = p_sid and kind in ('referral','digital','royalty') and status <> 'cancelled' order by id for update loop
     v_target := floor(e.full_cents * (1 - least(1, greatest(0, p_refunded))));
-    select coalesce(sum(amount_cents), 0) into v_back from public.payout_earnings where refund_of = e.id and status <> 'cancelled';
+    select coalesce(sum(amount_cents), 0) into v_back from public.payout_earnings where refund_of = e.id; -- a cancelled one was forgiven, so it isn't asked for again
     if e.status = 'held' then
       update public.payout_earnings set amount_cents = v_target - v_back where id = e.id and amount_cents <> v_target - v_back;
     elsif v_target <> e.amount_cents + v_back then
@@ -228,6 +232,12 @@ language sql stable security definer set search_path = '' as $$
     order by o.checked_at limit case when p_person is null then p_limit else 1000 end) q;
 $$;
 
+-- Stripe couldn't be asked about this order. It goes to the back of the line so it can't hold up the others.
+create or replace function public.payout_recheck_later(p_sid text) returns void
+language sql security definer set search_path = '' as $$
+  update public.payout_orders set checked_at = now() where session_id = p_sid;
+$$;
+
 -- ── sending money ──
 create or replace function public.payout_ready_cents(p_person uuid) returns integer
 language sql stable security definer set search_path = '' as $$
@@ -236,7 +246,8 @@ language sql stable security definer set search_path = '' as $$
   where e.person_id = p_person and e.status = 'held' and e.available_on <= now() and (e.kind = 'refund' or not coalesce(o.blocked, false));
 $$;
 
--- Opens one payout and locks its earnings to it. A payout left half-sent is handed back instead of a new one.
+-- Opens one payout and locks its earnings to it. A payout left half-sent is handed back instead of a new one, but only
+-- after 8 minutes: an edge function can't live that long, so whoever started it is gone and no request is still on its way.
 create or replace function public.payout_begin(p_person uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare p public.payout_people; s public.payout_settings; t public.payout_transfers; v_sum integer; v_id uuid := gen_random_uuid();
@@ -246,7 +257,11 @@ begin
   if p.id is null then raise exception 'That person isn''t on the list'; end if;
   if not s.is_on then raise exception 'Payouts are switched off'; end if;
   select * into t from public.payout_transfers where person_id = p_person and status = 'sending';
-  if t.id is not null then return jsonb_build_object('id', t.id, 'cents', t.amount_cents, 'account', p.stripe_account, 'name', p.name, 'retry', true); end if;
+  if t.id is not null then
+    if t.tried_at > now() - interval '8 minutes' then raise exception 'A payout to % is already on its way. If it still says Sending in 10 minutes, press Finish payout', p.name; end if;
+    update public.payout_transfers set tried_at = now() where id = t.id;
+    return jsonb_build_object('id', t.id, 'cents', t.amount_cents, 'account', p.stripe_account, 'name', p.name, 'retry', true);
+  end if;
   if not p.active then raise exception '% is switched off', p.name; end if;
   if p.agreement_signed_on is null then raise exception '% hasn''t signed the payout terms yet', p.name; end if;
   if p.stripe_account is null or not p.stripe_ready then raise exception '% hasn''t finished Stripe signup yet', p.name; end if;
@@ -266,9 +281,18 @@ end $$;
 
 create or replace function public.payout_finish(p_id uuid, p_stripe text, p_error text) returns void
 language plpgsql security definer set search_path = '' as $$
+declare t public.payout_transfers;
 begin
-  perform 1 from public.payout_transfers where id = p_id and status = 'sending' for update;
-  if not found then return; end if;
+  select * into t from public.payout_transfers where id = p_id for update;
+  if t.id is null or t.status = 'sent' or (t.status = 'failed' and p_stripe is null) then return; end if;
+  if t.status = 'failed' then
+    -- Should never happen: we gave up on this one, yet Stripe sent it. Its earnings are owed again, so take the money off the next payout.
+    update public.payout_transfers set status = 'sent', stripe_transfer = p_stripe, sent_at = now() where id = p_id;
+    insert into public.payout_earnings (person_id, kind, full_cents, amount_cents, available_on, status, transfer_id, note) values
+      (t.person_id, 'manual', t.amount_cents, t.amount_cents, now(), 'paid', p_id, 'Stripe sent this after it was given up on'),
+      (t.person_id, 'manual', -t.amount_cents, -t.amount_cents, now(), 'held', null, 'Takes back a payout that was sent after it was given up on');
+    return;
+  end if;
   if p_stripe is not null then
     update public.payout_transfers set status = 'sent', stripe_transfer = p_stripe, sent_at = now(), error = null where id = p_id;
     update public.payout_earnings set status = 'paid' where transfer_id = p_id;

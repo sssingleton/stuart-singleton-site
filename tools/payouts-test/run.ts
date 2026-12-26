@@ -82,7 +82,7 @@ class Q implements PromiseLike<any> {
 });
 
 // ── a pretend Stripe ──
-const st = { sessions: {} as any, charges: {} as any, disputes: {} as any, transfers: [] as any[], idem: {} as any, accounts: {} as any, balance: 100000, posts: [] as any[], mode: "" };
+const st = { sessions: {} as any, charges: {} as any, disputes: {} as any, transfers: [] as any[], idem: {} as any, accounts: {} as any, balance: 100000, posts: [] as any[], mode: "", hold: false, waiting: null as any };
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (u: any, o: any = {}) => {
   const url = new URL(String(u)), R = (b: any, s = 200) => new Response(JSON.stringify(b), { status: s });
@@ -94,7 +94,7 @@ globalThis.fetch = (async (u: any, o: any = {}) => {
   if (path === "balance") return R({ available: [{ currency: "usd", amount: st.balance }] });
   if (path === "checkout/sessions") { const id = `cs_${st.posts.length}`; return R({ id, url: "https://pay/" + id }); }
   if (path.startsWith("checkout/sessions/")) return R(st.sessions[path.split("/")[2]] ?? {}, st.sessions[path.split("/")[2]] ? 200 : 404);
-  if (path.startsWith("charges/")) return R(st.charges[path.split("/")[1]]);
+  if (path.startsWith("charges/")) { const c = st.charges[path.split("/")[1]]; return c ? R(c) : R({ error: { message: "No such charge" } }, 404); }
   if (path === "disputes") return R({ data: st.disputes[url.searchParams.get("charge")!] ?? [] });
   if (path === "transfers" && o.method === "GET") { if (st.mode === "list-401") return R({ error: { message: "bad key" } }, 401); return R({ data: st.transfers.filter((t) => t.transfer_group === url.searchParams.get("transfer_group")) }); }
   if (path === "transfers") {
@@ -105,6 +105,7 @@ globalThis.fetch = (async (u: any, o: any = {}) => {
     return R(st.idem[idem]);
   }
   if (path === "accounts") { const a = st.idem[idem] ??= { id: `acct_${Object.keys(st.accounts).length + 1}`, capabilities: { transfers: "inactive" }, payouts_enabled: false }; st.accounts[a.id] = a; return R(a); }
+  if (path.startsWith("accounts/") && st.hold) await new Promise<void>((r) => st.waiting = r);
   if (path.startsWith("accounts/")) return R(st.accounts[path.split("/")[1]]);
   if (path === "account_links") return R({ url: "https://connect.stripe.com/setup/" + body.account });
   return R({ error: { message: "unhandled " + path } }, 500);
@@ -234,6 +235,7 @@ eq("key stays off the page data", JSON.stringify((await adm("page")).b).includes
 
 // ── paying ──
 const pay = async (id = one) => { const r = await adm("pay", { id }); return r.b.error ?? r.b.cents; };
+const later = () => pg.exec("update payout_transfers set tried_at = tried_at - interval '10 minutes'");
 const ready = async (id = one) => (await q("select payout_ready_cents($1) c", [id]))[0].c;
 eq("held money can't be paid", await ready(), 0);
 eq("no Stripe yet", await pay(), "One hasn't finished Stripe signup yet");
@@ -251,12 +253,13 @@ st.mode = "refuse"; eq("Stripe says no", await pay(), "Nothing was sent. Insuffi
 st.accounts.acct_1.payouts_enabled = false; st.mode = ""; eq("Stripe wants more from them", (await pay()).slice(0, 35), "Nothing was sent. Stripe needs more"); st.accounts.acct_1.payouts_enabled = true;
 st.charges["ch_" + C].amount_refunded = 20000; // refunded minutes before paying
 st.mode = "lost-after"; eq("reply lost", (await pay()).slice(0, 22), "Stripe didn't confirm "); eq("last-minute refund came off", [st.transfers.length, st.transfers[0].amount], [1, "4012"]);
-st.mode = "list-401"; await pay(); eq("a failed look-up never frees the money", [await ready(), (await q("select status from payout_transfers order by created_at desc limit 1"))[0].status], [0, "sending"]);
-st.mode = ""; eq("pressing again finds it", await pay(), 4012); eq("one transfer", st.transfers.length, 1);
+eq("not again while it may be on its way", (await pay()).slice(0, 34), "A payout to One is already on its ");
+await later(); st.mode = "list-401"; await pay(); eq("a failed look-up never frees the money", [await ready(), (await q("select status from payout_transfers order by created_at desc limit 1"))[0].status], [0, "sending"]);
+st.mode = ""; await later(); eq("pressing again finds it", await pay(), 4012); eq("one transfer", st.transfers.length, 1);
 eq("nothing left", await pay(), "Only $0.00 is ready, and the smallest payout is $25.00");
 eq("marked paid", (await rows(A)).map((r) => r.s), ["paid", "paid"]);
 await adm("manual", { id: one, cents: 4000, note: "Referred a shoot" });
-st.mode = "lost-before"; await pay(); eq("request never arrived", st.transfers.length, 1); st.mode = ""; eq("then it goes", [await pay(), st.transfers.length], [4000, 2]);
+st.mode = "lost-before"; await pay(); eq("request never arrived", st.transfers.length, 1); st.mode = ""; await later(); eq("then it goes", [await pay(), st.transfers.length], [4000, 2]);
 
 // ── refund after payment comes off the next payout ──
 st.charges["ch_" + A].amount_refunded = 10000; await stale(); await sync(); await stale(); await sync();
@@ -265,6 +268,31 @@ await adm("manual", { id: one, cents: 5000, note: "Another shoot" });
 const both = await Promise.all([pay(), pay()]);
 eq("two presses at once send one payout", [st.transfers.length, both.filter((x) => x === 2994).length >= 1], [3, true]);
 st.charges["ch_" + A].amount_refunded = 20000; await stale(); await sync(); eq("rest refunded later", await ready(), -2006);
+
+// ── the ways a payout could go out twice or wrongly ──
+await adm("manual", { id: one, cents: 2006 + 4000, note: "Shoot" }); st.balance = 6000;
+st.hold = true; const slow = pay(); while (!st.waiting) await new Promise((r) => setTimeout(r, 1)); // first one is stuck asking about the account
+eq("a second press can't take it over", (await pay()).slice(0, 34), "A payout to One is already on its ");
+st.waiting(); st.hold = false; eq("the first one goes", [await slow, st.transfers.length], [4000, 4]); st.balance = 100000;
+const H = await buy("create-checkout-session", { ...bodies[0], ref: "ONE" }); await sync(); await pg.exec("update payout_earnings set available_on = now() - interval '1 minute'");
+st.mode = "lost-before"; await pay(); st.mode = ""; st.charges["ch_" + H].amount_refunded = 20000; await later();
+eq("refunded before the retry", await pay(), "Only $0.00 is ready, and the smallest payout is $25.00"); eq("so nothing went", [st.transfers.length, await ready()], [4, 0]);
+await adm("manual", { id: one, cents: 3000, note: "Shoot" }); st.mode = "lost-before"; await pay(); st.mode = ""; await later();
+const lost = (await q("select id from payout_transfers where status='sending'"))[0].id;
+await q("select payout_finish($1, null, 'given up')", [lost]); await q("select payout_finish($1, 'tr_late', null)", [lost]); await q("select payout_finish($1, 'tr_late', null)", [lost]);
+eq("a transfer that turns up late is never lost", [await ready(), (await q("select status, stripe_transfer t from payout_transfers where id=$1", [lost]))[0]], [0, { status: "sent", t: "tr_late" }]);
+st.transfers.push({ amount: 3000 });
+const J = await buy("create-checkout-session", { ...bodies[0], ref: "ONE" }), K = await buy("create-checkout-session", { ...bodies[0], ref: "ONE" }); await sync();
+await stale(); await q("update payout_orders set checked_at = checked_at - interval '9 days' where session_id=$1", [J]);
+const chJ = st.charges["ch_" + J]; delete st.charges["ch_" + J]; st.charges["ch_" + K].amount_refunded = 20000;
+const sk = await sync(); eq("one unreadable charge doesn't stop the rest", [sk.errors.length, (await rows(K)).map((r) => r.a)], [1, [0, 0, 0]]);
+await pg.exec("update payout_earnings set available_on = now() - interval '1 minute'"); eq("but it does stop paying for that order", (await adm("pay", { id: one })).s, 502);
+st.charges["ch_" + J] = chJ; eq("then it pays", await pay(), 2006 + 1411); 
+chJ.amount_refunded = 20000; await stale(); await sync(); eq("refund to take back", await ready(), -(2006 + 1411));
+for (const r of await q("select id from payout_earnings where status='held' and kind='refund'")) await adm("cancel", { id: r.id });
+await stale(); await sync(); eq("letting it go sticks", await ready(), 0);
+const L = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }); await adm("save_settings", { ...RATES, referral_print_pct: 5, is_on: true });
+eq("a sale keeps the rate it was made under", (await rows(L)).map((r) => r.a), [640]); await adm("save_settings", { ...RATES, is_on: true });
 
 // ── automatic ──
 await adm("manual", { id: one, cents: 9000, note: "Shoot" });

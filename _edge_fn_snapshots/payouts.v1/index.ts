@@ -58,11 +58,18 @@ async function moneyBack(charge: any): Promise<{ refunded: number; blocked: bool
   return { refunded, blocked: !d.length || d.some((x: any) => !["won", "warning_closed", "prevented"].includes(x.status)) };
 }
 
-async function recheck(sb: any, person: string | null): Promise<number> {
+// errors given: a charge that can't be read is noted and skipped. Not given (just before paying someone): it stops the payout.
+async function recheck(sb: any, person: string | null, errors?: string[]): Promise<number> {
   const rows = await db(sb, "payout_recheck", { p_person: person });
   for (const o of rows) {
-    const m = await moneyBack(await stripe("GET", `charges/${o.charge}`));
-    await db(sb, "payout_adjust", { p_sid: o.sid, p_refunded: m.refunded, p_blocked: m.blocked });
+    try {
+      const m = await moneyBack(await stripe("GET", `charges/${o.charge}`));
+      await db(sb, "payout_adjust", { p_sid: o.sid, p_refunded: m.refunded, p_blocked: m.blocked });
+    } catch (e) {
+      if (!errors) throw e;
+      errors.push(`${o.sid}: ${(e as Error).message}`);
+      await db(sb, "payout_recheck_later", { p_sid: o.sid });
+    }
   }
   return rows.length;
 }
@@ -85,7 +92,7 @@ async function sync(sb: any) {
       if (r === "recorded") out.recorded++;
     } catch (e) { out.errors.push(`${sid}: ${(e as Error).message}`); }
   }
-  try { out.checked = await recheck(sb, null); } catch (e) { out.errors.push((e as Error).message); }
+  try { out.checked = await recheck(sb, null, out.errors); } catch (e) { out.errors.push((e as Error).message); }
   if (out.errors.length) console.error("payouts sync:", JSON.stringify(out.errors));
   return out;
 }
@@ -94,34 +101,40 @@ const isReady = (a: any) => a.capabilities?.transfers === "active" && a.payouts_
 
 async function pay(sb: any, person: string) {
   await recheck(sb, person);
-  const t = await db(sb, "payout_begin", { p_person: person });
-  // The payout is undone only when it is certain nothing left: Stripe was never asked, or it said no to the
-  // send itself. Anything else stays "sending", and the next try looks for the transfer before asking again.
-  let asked = t.retry === true, sending = false;
+  let t = await db(sb, "payout_begin", { p_person: person });
+  if (t.retry) {
+    // An earlier try ended without an answer. If Stripe has the transfer, it's done. If not, start again from what is owed
+    // now, since the order may have been refunded in between. payout_begin made sure that earlier try is long over.
+    const found = (await stripe("GET", "transfers", { transfer_group: t.id, limit: 1 })).data?.[0];
+    await db(sb, "payout_finish", { p_id: t.id, p_stripe: found?.id ?? null, p_error: "Stripe never got this one" });
+    if (found) return { cents: t.cents, name: t.name };
+    await recheck(sb, person);
+    t = await db(sb, "payout_begin", { p_person: person });
+    if (t.retry) throw new Refused("Another payout to them is already open. Refresh the page.");
+  }
+  // From here the payout is undone only when it is certain nothing left: Stripe was never asked, or it said no to
+  // the send itself. Anything else stays "sending" for the next try to look up.
+  let asked = false, answered = false;
   try {
-    if (asked) {
-      const found = (await stripe("GET", "transfers", { transfer_group: t.id, limit: 1 })).data?.[0];
-      if (found) { await db(sb, "payout_finish", { p_id: t.id, p_stripe: found.id, p_error: null }); return { cents: t.cents, name: t.name }; }
-    }
     const acct = await stripe("GET", `accounts/${t.account}`);
     if (!isReady(acct)) throw new Refused(`Stripe needs more from ${t.name} before it can pay them. Send their signup link again.`);
     const bal = (await stripe("GET", "balance")).available?.find((b: any) => b.currency === "usd")?.amount ?? 0;
     if (bal < t.cents) throw new Refused(`Your Stripe balance has ${dollars(bal)} available and this payout is ${dollars(t.cents)}. Add funds in Stripe, or raise the minimum balance it keeps.`);
-    asked = sending = true;
+    asked = true;
     const tr = await stripe("POST", "transfers", {
       amount: t.cents, currency: "usd", destination: t.account, transfer_group: t.id,
       description: "Referral and photo royalty payout, stuartsingleton.com", metadata: { payout_id: t.id },
     }, `payout-${t.id}`);
-    sending = false;
+    answered = true;
     await db(sb, "payout_finish", { p_id: t.id, p_stripe: tr.id, p_error: null });
     return { cents: t.cents, name: t.name };
   } catch (e) {
     const err = e as any;
-    if (!asked || (sending && err.sure)) {
+    if (!asked || (!answered && err.sure)) {
       await db(sb, "payout_finish", { p_id: t.id, p_stripe: null, p_error: err.message });
       throw new Refused(`Nothing was sent. ${err.message}`);
     }
-    throw new Refused(`Stripe didn't confirm this payout (${err.message}). Press Pay again: it checks first and can't pay twice.`, 502);
+    throw new Refused(`Stripe didn't confirm this payout (${err.message}). Wait 10 minutes, then press Finish payout. It checks with Stripe first, so it can't pay twice.`, 502);
   }
 }
 
@@ -179,7 +192,10 @@ Deno.serve(async (req) => {
     if (admin !== true) return json({ error: "forbidden" }, 403);
 
     switch (b.action) {
-      case "page": case "save_settings": case "save_person": case "manual": case "cancel":
+      case "save_settings":
+        await sync(sb); // sales so far keep the rates they were made under
+        return json(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} }));
+      case "page": case "save_person": case "manual": case "cancel":
         return json(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} }));
       case "signup_link":
         return json({ url: `${SITE}/get-paid#${(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} })).key}` });
