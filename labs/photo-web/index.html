@@ -3,31 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <title>Photo Web | Stuart Singleton</title>
+<link rel="canonical" href="https://stuartsingleton.com/photos/web">
+<meta property="og:title" content="Photo Web | Stuart Singleton">
+<meta property="og:description" content="Wander the photographs in any direction. Every photo leads to more like it.">
+<meta property="og:url" content="https://stuartsingleton.com/photos/web">
+<meta property="og:image" content="https://stuartsingleton.com/og-home-v2.gif">
 <meta name="description" content="Wander Stuart Singleton's photographs in any direction. Every photo leads to more like it.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://zbcdeglxwrappriwpxwt.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--mono:'Share Tech Mono',ui-monospace,monospace;--sans:'DM Sans',system-ui,sans-serif;--ink:#111;--mute:#666;--line:#0001;--bg:#fff;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root{--mono:'Share Tech Mono',ui-monospace,monospace;--sans:'DM Sans',system-ui,sans-serif;--ink:#111;--mute:#666;--line:#0001;--bg:#fff;--paper:none;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
 body{transition:background-color .7s}
 button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 button{border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid #1b4dff;outline-offset:3px}
+#glass{position:fixed;inset:0;width:100%;height:100%}
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 .t{position:absolute;display:block;-webkit-touch-callout:none;cursor:inherit}
-.t i{position:absolute;inset:0;overflow:hidden;border-radius:2px;transition:transform .35s cubic-bezier(.2,.9,.25,1),box-shadow .35s}
+.t i{position:absolute;inset:0;border-radius:1.5px;background:#f3f0ea var(--paper) 0 0/230px;box-shadow:0 0 0 .5px #0000001f,0 1px 2px #0003,0 7px 16px #0000003d;transition:transform .35s cubic-bezier(.2,.9,.25,1),box-shadow .35s}
+.t s{position:absolute;overflow:hidden;box-shadow:0 0 0 .6px #0000002e}
 .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none;-webkit-user-drag:none}
 .t img.on{opacity:1}
 .t b{position:absolute;right:5px;bottom:5px;min-width:18px;padding:2px 5px;border-radius:9px;background:#fffd;color:#111;font:400 10px/14px var(--mono);text-align:center;pointer-events:none}
-.t.f i{box-shadow:0 18px 50px #0003}
-@media(hover:hover){.t{cursor:pointer}#stage.drag .t{cursor:grabbing}#stage:not(.drag) .t:not(.f):hover i{transform:scale(1.05);box-shadow:0 8px 24px #0002}}
+.t.f i{box-shadow:0 0 0 .5px #0000001f,0 2px 5px #0003,0 22px 50px #00000059}
+@media(hover:hover){.t{cursor:pointer}#stage.drag .t{cursor:grabbing}#stage:not(.drag) .t:not(.f):hover i{transform:scale(1.05);box-shadow:0 0 0 .5px #0000001f,0 3px 6px #0003,0 16px 30px #0000004d}}
 header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + var(--st)) 12px 0;pointer-events:none;z-index:3}
 header a,.bar button,.dir,.zoom button{pointer-events:auto;font:400 12px/1 var(--mono);letter-spacing:.06em;text-decoration:none;background:#fffffff0;border-radius:20px;height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 1px 8px #0000001a;white-space:nowrap}
 footer{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}
@@ -63,6 +69,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + var(--s
 </style>
 </head>
 <body>
+<canvas id="glass" aria-hidden="true"></canvas>
 <main id="stage" aria-label="Photo web. Drag or use the arrow keys to move in any direction."><div id="world"></div></main>
 <header><a href="/">stuart singleton</a><a href="/photos">Grid view</a></header>
 <div id="dirs">
@@ -170,13 +177,15 @@ const midY = () => focus == null ? H / 2 : 52 + (H - 52 - footH()) / 2;
 const footH = () => $('footer').offsetHeight;
 
 function rnd(a, b, s) { let h = (a * 374761393 + b * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+const mat = big => big ? 24 : 11;                             // paper showing around each photo
 const ratio = p => p.img_w && p.img_h ? clamp(p.img_w / p.img_h, .5, 2.2) : 1;
 function box(i, cx, cy, big) {
   const r = ratio(P[i]); let w, h;
-  if (big) { const s = CELL * BIG * .93; w = r >= 1 ? s : s * r; h = w / r; return { x: (cx + .5) * CELL - w / 2, y: (cy + .5) * CELL - h / 2, w, h }; }
+  const m = 2 * mat(big);
+  if (big) { const s = CELL * BIG * .95 - m; w = r >= 1 ? s : s * r; h = w / r; w += m; h += m; return { x: (cx + .5) * CELL - w / 2, y: (cy + .5) * CELL - h / 2, w, h }; }
   const u = mod(cx - ox, layout.cols), v = mod(cy - oy, layout.rows);
   const area = 120 + 36 * rnd(u, v, 1); w = area * Math.sqrt(r); h = area / Math.sqrt(r);
-  const k = Math.min(1, (CELL - 10) / Math.max(w, h)); w *= k; h *= k;
+  const k = Math.min(1, (CELL - 10 - m) / Math.max(w, h)); w = w * k + m; h = h * k + m;
   return { x: cx * CELL + 5 + (CELL - 10 - w) * (.15 + .7 * rnd(u, v, 2)), y: cy * CELL + 5 + (CELL - 10 - h) * (.15 + .7 * rnd(u, v, 3)), w, h };
 }
 
@@ -192,15 +201,16 @@ function paint(t) {
 }
 function load(t, size, then, again) {
   const p = P[t.i], im = new Image();
-  im.alt = ''; im.decoding = 'async'; im.draggable = false;
-  im.onload = () => { if (t.dead) return; t.face.append(im); im.offsetWidth; im.className = 'on'; [...t.face.children].slice(0, -1).forEach(o => setTimeout(() => o.remove(), 400)); then && then(); };
+  im.crossOrigin = 'anonymous'; im.alt = ''; im.decoding = 'async'; im.draggable = false;
+  im.onload = () => { if (t.dead) return; swatch(t.i, im); t.face.append(im); im.offsetWidth; im.className = 'on'; [...t.face.children].slice(0, -1).forEach(o => setTimeout(() => o.remove(), 400)); then && then(); };
   im.onerror = () => { if (t.dead) return; if (!again) setTimeout(() => t.dead || load(t, size, then, 1), 1500 + Math.random() * 1000); else then && then(); };
   im.src = url(p, size) + (again ? '&r=1' : '');
 }
 function make(key, i, cx, cy, big) {
-  const b = box(i, cx, cy, big), e = el('button', big ? 't f' : 't'), face = el('i'), st = stackOf.get(i);
+  const b = box(i, cx, cy, big), e = el('button', big ? 't f' : 't'), board = el('i'), face = el('s'), st = stackOf.get(i);
   e.type = 'button'; e.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
-  face.style.backgroundColor = tint(i); e.append(face);
+  face.style.cssText = `inset:${mat(big)}px;background:${tint(i)}`; board.style.backgroundPosition = `${-230 * rnd(cx, cy, 4) | 0}px ${-230 * rnd(cx, cy, 5) | 0}px`;
+  board.append(face); e.append(board);
   e.setAttribute('aria-label', P[i].title || 'Photo'); e.dataset.k = key;
   if (st && st.length > 1 && !big && !flat) { const c = el('b'); c.textContent = st.length; e.append(c); }
   world.append(e);
@@ -228,7 +238,7 @@ function draw() {
   if (focus != null) document.body.classList.toggle('dirs', !panelKey && Math.abs(cam.x - (focusCell.x + .5) * CELL) * cam.z < W * .6 && Math.abs(cam.y - (focusCell.y + .5) * CELL) * cam.z < H * .5);
   else document.body.classList.remove('dirs');
 }
-let midNow = H / 2, dirty = true, last = 0;
+let midNow = H / 2, dirty = true, last = 0, settle = 0;   // settle = frames left for the glass colors to catch up
 function frame(now) {
   const dt = Math.min(40, now - last || 16); last = now;
   if (glide) {
@@ -241,7 +251,8 @@ function frame(now) {
     if (Math.hypot(vel.x, vel.y) < .012) vel.x = vel.y = 0;
     dirty = true;
   }
-  if (dirty) { dirty = false; draw(); }
+  if (dirty) { dirty = false; draw(); settle = 45; }
+  if (settle) { settle--; glass(); }
   requestAnimationFrame(frame);
 }
 function glideTo(x, y, z, ms = 700) { vel.x = vel.y = 0; glide = { a: { ...cam }, b: { x, y, z }, m0: midNow, m1: midY(), t0: performance.now(), ms }; }
@@ -271,6 +282,120 @@ function relay(next, atX, atY, cell) {
   }
 }
 
+// ── materials: both are lit from the top left and made here, so there is no texture to download ──
+function relief(n, fine, broad, mix) {                       // a bumpy surface that repeats without a seam
+  const noise = r => {
+    let a = Float32Array.from({ length: n * n }, (_, k) => rnd(k % n, k / n | 0, r + 7)), b = new Float32Array(n * n);
+    for (let pass = 0; pass < 3; pass++) for (const [s, l] of [[1, n], [n, 1]]) {
+      for (let line = 0; line < n; line++) {
+        let sum = 0; for (let k = -r; k <= r; k++) sum += a[mod(k, n) * s + line * l];
+        for (let k = 0; k < n; k++) { b[k * s + line * l] = sum / (2 * r + 1); sum += a[mod(k + r + 1, n) * s + line * l] - a[mod(k - r, n) * s + line * l]; }
+      }
+      [a, b] = [b, a];
+    }
+    let m = 0, d = 0; for (const v of a) m += v; m /= a.length; for (const v of a) d += (v - m) ** 2; d = Math.sqrt(d / a.length);
+    return a.map(v => (v - m) / d);
+  };
+  const f = noise(fine), c = noise(broad), h = f.map((v, k) => v * mix + c[k] * (1 - mix)), out = new Float32Array(n * n * 2);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const k = y * n + x; out[k * 2] = h[y * n + (x + 1) % n] - h[y * n + mod(x - 1, n)]; out[k * 2 + 1] = h[(y + 1) % n * n + x] - h[mod(y - 1, n) * n + x];
+  }
+  let e = 0; for (const v of out) e += v * v; e = Math.sqrt(e / out.length);
+  return out.map(v => v / e);                                // slope across and down at every point, 1 = typical
+}
+{ // cold-press paper board
+  const n = 512, g = relief(n, 2, 4, .45), c = el('canvas'), x = c.getContext('2d'), im = x.createImageData(n, n); c.width = c.height = n;
+  for (let k = 0; k < n * n; k++) { const v = clamp((g[k * 2] + g[k * 2 + 1]) * 7.5 + (rnd(k % n, k / n | 0, 3) - .5) * 5, -34, 11); im.data.set([243 + v, 240 + v, 234 + v * 1.05, 255], k * 4); }
+  x.putImageData(im, 0, 0); c.toBlob(b => b && document.documentElement.style.setProperty('--paper', `url(${URL.createObjectURL(b)})`), 'image/png');
+}
+const swatches = new Map();                                  // photo -> a 5x5 copy, its colors for the glass
+function swatch(i, im) {
+  if (swatches.has(i)) return;
+  const c = el('canvas'); c.width = c.height = 5; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 5, 5);
+  x.globalAlpha = .35; x.fillStyle = tint(i); x.fillRect(0, 0, 5, 5); // lean to the photo's strongest color, or many photos together turn grey
+  swatches.set(i, c); settle = 45;
+}
+const field = el('canvas'), fx = field.getContext('2d');     // what sits behind the glass: the photos on screen, very small
+function paintField() {
+  const k = 30 / Math.max(W, H), w = Math.ceil(W * k), h = Math.ceil(H * k), fresh = field.width !== w || field.height !== h;
+  if (fresh) { field.width = w; field.height = h; }
+  fx.globalAlpha = fresh || CALM ? 1 : .14;
+  const put = (t, x, y, w, h) => { const s = swatches.get(t.i); if (s) fx.drawImage(s, x, y, w, h); else { fx.fillStyle = tint(t.i); fx.fillRect(x, y, w, h); } };
+  const front = [...tiles.values()].find(t => t.big);
+  if (front) fx.globalAlpha *= .4;
+  for (const t of tiles.values()) {
+    if (t.big) continue;
+    const x = (W / 2 + (t.cx * CELL - cam.x) * cam.z) * k, y = (midNow + (t.cy * CELL - cam.y) * cam.z) * k, s = CELL * cam.z * k;
+    put(t, x - s * .1, y - s * .1, s * 1.2, s * 1.2);
+  }
+  if (front) { fx.globalAlpha *= 2.2; put(front, 0, 0, w, h); }   // an open photo colors the whole pane
+}
+const FRAG = `precision highp float;
+uniform sampler2D field, bumps; uniform vec2 size; uniform float px;
+vec3 smoothField(vec2 uv, vec2 n) {                          // cubic sampling, so the small field reads as one soft blur
+  vec2 p = uv * n - .5, f = fract(p); p -= f;
+  vec2 a = (1. - f) * (1. - f) * (1. - f) / 6., b = (4. - 6. * f * f + 3. * f * f * f) / 6., d = f * f * f / 6., c = 1. - a - b - d;
+  vec2 g0 = a + b, g1 = c + d, h0 = (p - .5 + b / g0) / n, h1 = (p + 1.5 + d / g1) / n;
+  return (texture2D(field, h0).rgb * g0.x + texture2D(field, vec2(h1.x, h0.y)).rgb * g1.x) * g0.y
+       + (texture2D(field, vec2(h0.x, h1.y)).rgb * g0.x + texture2D(field, h1).rgb * g1.x) * g1.y;
+}
+uniform vec2 fieldSize;
+void main() {
+  vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / px;  // CSS pixels from the top left
+  vec2 n = (texture2D(bumps, at / 512.).rg - .5) * 2.;
+  vec3 c = smoothField((at + n * 80.) * px / size, fieldSize);
+  float grey = dot(c, vec3(.3, .59, .11));
+  c = mix(vec3(grey), c, 1.5); c = c * .8 + .22;
+  float lit = dot(n, vec2(-.7071));
+  c *= 1. + lit * .2;
+  c += smoothstep(.45, 1., lit) * .16;
+  gl_FragColor = vec4(c, 1.);
+}`;
+const pane = $('#glass'), gl = pane.getContext('webgl', { alpha: false, antialias: false });
+let U = null;
+function setGlass() {
+  const prog = gl.createProgram();
+  for (const [kind, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
+  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return false; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  const tex = (unit, wrap) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [['WRAP_S', wrap], ['WRAP_T', wrap], ['MIN_FILTER', gl.LINEAR], ['MAG_FILTER', gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], v); };
+  const n = 512, g = relief(n, 1, 3, .5), px = new Uint8Array(n * n * 4);
+  for (let k = 0; k < n * n; k++) { px[k * 4] = clamp(128 + g[k * 2] * 44, 0, 255); px[k * 4 + 1] = clamp(128 + g[k * 2 + 1] * 44, 0, 255); px[k * 4 + 3] = 255; }
+  tex(1, gl.REPEAT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  tex(0, gl.CLAMP_TO_EDGE);
+  U = k => gl.getUniformLocation(prog, k); gl.uniform1i(U('field'), 0); gl.uniform1i(U('bumps'), 1);
+  return true;
+}
+let clear = !!gl && setGlass(); pane.hidden = !clear;        // without WebGL the page keeps a plain tinted background
+pane.addEventListener('webglcontextlost', e => { e.preventDefault(); clear = false; pane.hidden = true; });
+pane.addEventListener('webglcontextrestored', () => { clear = setGlass(); pane.hidden = !clear; settle = 45; });
+function glass() {
+  if (!clear) return; paintField();
+  const px = Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * px), h = Math.round(H * px);
+  if (pane.width !== w || pane.height !== h) { pane.width = w; pane.height = h; gl.viewport(0, 0, w, h); }
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, field);
+  gl.uniform2f(U('size'), w, h); gl.uniform1f(U('px'), px); gl.uniform2f(U('fieldSize'), field.width, field.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ── visits: the same events, session and opt-out as ssTrack() in /index.html ──
+function track(e, id) {
+  let s; const now = Date.now();
+  try {
+    if (localStorage.getItem('ss_admin') === '1') return;
+    s = localStorage.getItem('ss_sid');
+    if (!s || now - (+localStorage.getItem('ss_sid_t') || 0) > 18e5) { s = crypto.randomUUID().replace(/-/g, '').slice(0, 24); localStorage.setItem('ss_sid', s); }
+    localStorage.setItem('ss_sid_t', String(now));
+  } catch { s = track.s ||= crypto.randomUUID().replace(/-/g, '').slice(0, 24); }
+  const d = matchMedia('(pointer: coarse)').matches ? (Math.min(innerWidth, innerHeight) < 600 ? 'mobile' : 'tablet') : 'desktop';
+  const body = { s, e, p: location.pathname, d, r: document.referrer.slice(0, 200) || null };
+  if (navigator.webdriver) body.w = 1;
+  if (id != null) { body.id = id; body.m = { from: 'web' }; }
+  navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+}
+
 // ── what is on show ──
 let flat = false;
 function poolFor(f) {
@@ -297,6 +422,7 @@ function showMap(at) {
 function showPhoto(i, cell) {
   const [cx, cy] = cell || here();
   const pool = poolFor(filter);
+  track('photo_view', web.ids[i]);
   focus = (stackOf.get(i) || [i])[0]; shown = i; focusCell = { x: cx, y: cy }; ui();
   relay(weave(i, pool, true), cx, cy, !!cell);
   glideTo((cx + .5) * CELL, (cy + .5) * CELL, focusZoom());
@@ -419,7 +545,7 @@ addEventListener('resize', () => { W = innerWidth; H = innerHeight; if (focus !=
 cam.x = cam.y = CELL / 2; cam.z = homeZoom();
 layout = { grid: [-1], cols: 1, rows: 1, mx: 0, my: 0 };
 go(fromURL()); if (history.state == null) history.replaceState(fromURL(), '');
-requestAnimationFrame(frame);
+requestAnimationFrame(frame); track('page_view');
 if (focus == null) { hint.textContent = 'Drag in any direction. Tap a photo to follow it.'; hint.classList.remove('off'); setTimeout(() => hint.classList.add('off'), 4500); }
 </script>
 </body>

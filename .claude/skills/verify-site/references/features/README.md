@@ -4,7 +4,7 @@ What the site does, how a visitor reaches each part, how to drive it, and what f
 
 | Page | Covers | Files that usually change it |
 |---|---|---|
-| [gallery](gallery.md) | `/photos`, filters, photo view | `index.html`, `gallery.json`, `generate-gallery.js` |
+| [gallery](gallery.md) | `/photos`, filters, photo view, `/photos/web` | `index.html`, `gallery.json`, `generate-gallery.js`, `labs/photo-web/`, `generate-photo-web.js` |
 | [prints](prints.md) | `/shop`, buy window, cart, `/checkout`, `/print/<slug>`, `/p` | `index.html`, `checkout.html`, `generate-print-pages.js` |
 | [print-sets](print-sets.md) | `/sets`, `/sets/<slug>`, set picker | `index.html`, `print_sets` table |
 | [digital](digital.md) | profiles, presets, free pack, downloads | `index.html`, `packs` table |

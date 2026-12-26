@@ -450,6 +450,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .cam-btn.active .cam-count { color: #777; }
   .view-toggle { display: inline-flex; gap: 0; margin-left: auto; }
   .view-toggle .view-btn + .view-btn { border-left: 0; }
+  a.view-btn { text-decoration: none; }
 
   /* ===== WHITE SHOP (product-card storefront) ===== */
   #photos-page.shop-on { background: #f6f5f2; }
@@ -3296,9 +3297,10 @@ function renderCameraFilter() {
   const counts = {};
   PHOTOS.forEach(p => { const c = photoCamera(p); counts[c] = (counts[c]||0)+1; });
   const cams = CAMERA_ORDER.filter(c => counts[c]);
-  // Sets | All photos toggle (gallery only). Hidden until there is at least one print set.
-  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button></span>` : '';
-  if (cams.length <= 1) { if (!views) { el.style.display = 'none'; el.innerHTML = ''; return; } el.innerHTML = views; addHover('.cam-btn'); return; }
+  // All photos | Sets | Web (gallery only). Sets needs at least one print set; Web is the drag-anywhere page at /photos/web.
+  const web = '<a class="cam-btn view-btn" href="/photos/web">Web</a>';
+  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button>${web}</span>` : `<span class="view-toggle">${web}</span>`;
+  if (cams.length <= 1) { el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
   el.innerHTML = cams.map(c =>

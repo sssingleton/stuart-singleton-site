@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Builds labs/photo-web/web.json: how alike the photos are, and the starting map.
+"""Works out how alike the photos are and writes labs/photo-web/web.json from scratch.
+
+Only needed to re-learn everything. Day to day, generate-photo-web.js adds and removes photos on its own;
+this script calls it at the end to lay out the map.
 
 Input:  gallery.json (public photos) and an export of photo_smart_tags (internal, never committed):
         select json_agg(json_build_array(s.photo_id, s.subjects, s.setting, s.mood, s.light, s.series,
           s.style, s.keywords, s.palette, s.brightness, s.saturation, s.warmth))
         from photo_smart_tags s join photos p on p.id = s.photo_id where not p.hidden
-Output: ids, a small number vector per photo (place, subject, colour, mood), broad filter groups and the map.
+Output: ids, a small number vector per photo (place, subject, colour, mood), broad filter groups.
         The smart tag words themselves are not written out. Places come from public tags and titles only.
 
-Usage:  pip install numpy scipy scikit-learn && python3 build.py smart-tags.json
+Usage:  pip install numpy scikit-learn && python3 build.py smart-tags.json
 """
-import base64, json, re, sys
+import base64, json, re, subprocess, sys
 from pathlib import Path
 import numpy as np
-from scipy.ndimage import gaussian_filter
-from scipy.optimize import linear_sum_assignment
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -65,13 +66,12 @@ def lab(hexes):
 
 SWATCH = {'red': 32, 'orange': 62, 'yellow': 88, 'green': 125, 'teal': 205, 'blue': 270, 'purple': 312, 'pink': 355}
 anchors = np.array([[l, r * np.cos(a), r * np.sin(a)] for l in (15, 40, 65, 90) for r, n in ((0, 1), (22, 6), (55, 8)) for a in 2 * np.pi * np.arange(n) / n])
-raw, tint, hues, mean = [], [], [], []
+raw, tint, hues = [], [], []
 for p in photos:
     pal = smart[p['id']][8] or [{'hex': '#808080', 'pct': 100}]
     L, w = lab([c['hex'] for c in pal]), np.array([c['pct'] for c in pal]) / 100
     k = np.exp(-((L[:, None] - anchors[None]) ** 2 * [.5, 1, 1]).sum(-1) / (2 * 16 ** 2))
     raw.append((w[:, None] * k / k.sum(1, keepdims=True)).sum(0) ** .5)
-    mean.append((L * w[:, None]).sum(0) / w.sum())
     chroma = np.hypot(L[:, 1], L[:, 2])
     tint.append(pal[int(np.argmax(w * (1 + chroma / 25)))]['hex'])
     hue = np.degrees(np.arctan2(L[:, 2], L[:, 1])) % 360
@@ -122,42 +122,14 @@ for i in sorted(range(N), key=lambda i: rank.get(photos[i]['id'], 1e9)):
         if alike[i, best] + (.2 if slug and slug == in_set.get(photos[best]['id']) else 0) > THRESH:
             stacks[best].append(i); continue
     leads.append(i); stacks[i] = []
-M = len(leads)
-
-# ── starting map: a self-sorting map on a grid whose edges wrap, so it never ends ──
-COLS, ROWS = min(((c, -(-M // c)) for c in range(28, 60, 2)), key=lambda g: (g[0] * g[1] - M) / 20 + abs(g[0] / g[1] - 1) * 4)
-cells = COLS * ROWS
-feat = np.hstack([colour * 1.05, np.array(mean) / 100 * .9, subject * .8, place * .45, mood * .35, np.array(bw)[:, None] * .5])
-feat = np.vstack([feat[leads], np.tile(feat.mean(0), (cells - M, 1))])
-rng = np.random.default_rng(7)
-grid = rng.permutation(cells)
-radius = COLS / 3
-while radius > .6:
-    m = feat[grid].reshape(ROWS, COLS, -1)
-    m = gaussian_filter(m, (radius, radius, 0), mode='wrap').reshape(cells, -1)
-    m = (m - m.mean(0)) / (m.std() + 1e-9) * feat.std()
-    cost = (feat ** 2).sum(1)[:, None] + (m ** 2).sum(1)[None] - 2 * feat @ m.T
-    cost[M:] = 0
-    who, cell = linear_sum_assignment(cost)
-    grid[cell] = who
-    radius *= .86
-grid = np.array([leads[g] if g < M else -1 for g in grid])
-
-# Opening spot: a well-ranked photo where the photos around it are bright and varied in colour.
-L3, g2 = np.array(mean), grid.reshape(ROWS, COLS)
-def spot(k):
-    y, x = divmod(k, COLS)
-    around = [g for g in (g2[(y + j) % ROWS, (x + i) % COLS] for j in range(-3, 4) for i in range(-3, 4)) if g >= 0]
-    c = L3[around]
-    return c[:, 1:].std(0).sum() + .4 * min(c[:, 0].mean(), 55) + .6 * (len(around) - 49) - .04 * rank.get(photos[grid[k]]['id'], 999)
-start = max((k for k in range(cells) if grid[k] >= 0), key=spot)
 
 def pack(v): return base64.b64encode(np.clip(np.round(v * 127), -127, 127).astype(np.int8).tobytes()).decode()
 OUT.write_text(json.dumps({
-    'ids': [p['id'] for p in photos], 'tint': ''.join(t[1:] for t in tint), 'cols': COLS, 'rows': ROWS, 'grid': grid.tolist(), 'start': int(start),
+    'ids': [p['id'] for p in photos], 'tint': ''.join(t[1:] for t in tint), 'cols': 0, 'rows': 0, 'grid': [], 'start': 0,
     'vec': {'place': [place.shape[1], pack(place)], 'subject': [28, pack(subject)], 'color': [12, pack(colour)], 'mood': [12, pack(mood)]},
     'bw': [i for i in range(N) if bw[i]], 'groups': groups,
     'stacks': [[i, *m] for i, m in stacks.items() if m],
 }, separators=(',', ':')) + '\n')
-print(f'{N} photos in {M} tiles on {COLS}x{ROWS}, {sum(not w for w in where)} without a place')
+print(f'{N} photos, {sum(not w for w in where)} without a place')
 for k, g in groups.items(): print(k, {t: len(m) for t, m in g.items()})
+subprocess.run(['node', 'generate-photo-web.js', '--map'], cwd=ROOT, check=True)
