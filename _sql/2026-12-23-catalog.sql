@@ -254,6 +254,8 @@ begin
         union all select a.id, 2 from catalog.assets a where a.source <> 'site-photos' and a.source_key ilike '%' || s || '%') m
       group by id order by 2, 1 limit least(greatest(p_limit, 1), 40)) x;
   end if;
+  -- a copy answers with the record it is filed under, which has the rating, the tags and the posts of every copy
+  select array_agg(id order by o) into ids from (select coalesce(a.same_as, a.id) id, min(o) o from unnest(ids) with ordinality u(i, o) join catalog.assets a on a.id = u.i group by 1) x;
   return (select coalesce(jsonb_agg(catalog.record(i) order by o) filter (where catalog.record(i) is not null), '[]'::jsonb) from unnest(ids) with ordinality u(i, o));
 end $$;
 
