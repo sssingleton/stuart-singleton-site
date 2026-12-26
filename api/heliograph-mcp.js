@@ -435,7 +435,7 @@ function nightPack(a) {
     list = [hit];
   }
   const withXmp = !!a.preset || a.include_xmp === true;
-  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (set to neutral for each light, except sodium; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
+  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (set to neutral for each light, except sodium, and Moonlit Blue, which is cool on purpose; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
     list.map(p => `${p.id} ${p.name}: Temp ${p.lightroomTemp}, Tint ${p.tint >= 0 ? '+' : ''}${p.tint}. ${p.when}.`).join('\n') +
     '\nKelvin is exact on raw files only.' +
     (withXmp ? '' : '\nAsk for one preset by number or name, or set include_xmp to get the .xmp files. For the moon on a given night, night_white_balance works it out from time and place.');
