@@ -3,7 +3,7 @@
 ## Sub-features
 - Photo wall with All photos / Print sets views, camera buttons, tag filter.
 - Photo view: large photo, collections, similar photos, copy link, "Buy a print" or "Request a print".
-- Photo web (`/photos/web`): drag in any direction over a glass background, tap a photo to rebuild the web around it, filter by place, subject or color.
+- Photo web (`/photos/web`): drag in any direction, evenly spaced over pale glass, tap a photo to rebuild the web around it, filter by place, subject or color.
 
 ## How a visitor gets there
 - Home, then Photos. Direct link `/photos`. Shared photo `/photos?photo=<id>`. Shared stack `/photos?set=<slug>`.
