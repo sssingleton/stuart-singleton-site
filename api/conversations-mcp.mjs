@@ -1,8 +1,9 @@
 // /mcp/conversations: Conversations as a searchable MCP server (Streamable HTTP, stateless JSON-RPC).
 // There is no separate index to rebuild. It reads the same pages the site serves, so an edit shows up
 // on the next deploy, and a locked post joins the index the moment it opens. Until then only its title,
-// teaser and date are listed. Read-only, no key, nothing logged.
+// teaser and date are listed. Read-only, no key. Tool calls and searches are counted (_lib/mcp-log.mjs).
 import { SITE, TOPICS, getSchedule, getStoredPage, repoFile, longDate, hasDate } from './_lib/conversations.mjs';
+import { mcpLogger, clientName } from './_lib/mcp-log.mjs';
 
 const HOME = `${SITE}/conversations`;
 const SERVER = { name: 'conversations', title: 'Conversations by Stuart Singleton', version: '1.0.0', websiteUrl: HOME };
@@ -164,13 +165,13 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const err = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
-async function handleOne(msg) {
+async function handleOne(msg, note) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return err(msg && msg.id, -32600, 'Invalid Request');
   if (msg.id === undefined || msg.id === null) return null;
   const { id, method } = msg, params = msg.params || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });
   switch (method) {
-    case 'initialize': return ok({ protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
+    case 'initialize': note('connect', { client: clientName(params) }); return ok({ protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: TOOLS });
     case 'resources/list': return ok({ resources: [] });
@@ -183,7 +184,9 @@ async function handleOne(msg) {
         const bad = Object.keys(args).filter((k) => !Object.hasOwn(tool.inputSchema.properties, k));
         if (bad.length) throw new InputError(`Unknown argument: ${bad.join(', ')}. Accepted: ${Object.keys(tool.inputSchema.properties).join(', ')}.`);
         if (args.topic !== undefined && !Object.hasOwn(TOPICS, args.topic)) throw new InputError('topic must be music, photo or make.');
-        return ok(await RUN[tool.name](args));
+        const result = await RUN[tool.name](args), out = result.structuredContent;
+        note(tool.name, tool.name === 'search_conversations' ? { q: out.query, results: out.results.length, item: out.results[0] && (out.results[0].slug || 'glossary') } : { item: out.slug });
+        return ok(result);
       } catch (e) {
         if (!(e instanceof InputError)) console.error('conversations-mcp', String(e));
         return ok({ isError: true, content: [{ type: 'text', text: e instanceof InputError ? e.message : `Something went wrong. Try again, or read ${HOME}` }] });
@@ -201,13 +204,14 @@ export function GET(req) {
 export async function POST(req) {
   const raw = await req.text();
   if (raw.length > 65536) return json(err(null, -32600, 'Request too large'), 413);
+  const note = mcpLogger(req, 'conversations');
   let body;
   try { body = JSON.parse(raw); } catch { return json(err(null, -32700, 'Parse error'), 400); }
   if (Array.isArray(body)) {
     if (!body.length) return json(err(null, -32600, 'Invalid Request'), 400);
-    const out = (await Promise.all(body.slice(0, 20).map(handleOne))).filter(Boolean);
+    const out = (await Promise.all(body.slice(0, 20).map((m) => handleOne(m, note)))).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
   }
-  const out = await handleOne(body);
+  const out = await handleOne(body, note);
   return out ? json(out) : new Response(null, { status: 202, headers: CORS });
 }
