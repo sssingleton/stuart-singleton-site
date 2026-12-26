@@ -3036,9 +3036,11 @@ function resolvePhotosReady() {
 }
 
 // ══ SAVED COPY FIRST (2026-12-23) ══
-// The live load below needs four database answers before it can draw, and on a slow spell
-// that took over 10 seconds. So the page draws from /gallery.json first, and the live load
-// then corrects it in place, redrawing only if something visible changed.
+// The live load needs several database answers before it can draw, and on a slow spell that
+// took over 10 seconds. So the page draws from /gallery.json first, then corrects it in place
+// from /api/gallery (at most a few minutes old, shared by every visitor), redrawing only if
+// something visible changed. Visitors read the photo tables themselves only when neither
+// copy has what their link needs. The admin always reads them.
 let livePhotosLoaded = false; // live rows are in PHOTOS; the saved copy must not replace them
 let drawnSig = null;          // what the saved copy or boot load last drew
 
@@ -3090,8 +3092,30 @@ async function applySavedGallery(liveFailed) {
   return true;
 }
 
+// The minutes-old copy from /api/gallery. True when the page is settled without the database.
+async function applySharedGallery() {
+  if (/^\/mr\.manager/.test(location.pathname)) return false;
+  let g = null;
+  try { const r = await fetch('/api/gallery'); if (r.ok) g = await r.json(); } catch (e) {}
+  if (livePhotosLoaded) return true; // an admin edit loaded live rows meanwhile
+  const good = g && Array.isArray(g.photos) && g.photos.length && Array.isArray(g.order);
+  if (!good) return drawnSig !== null || applySavedGallery(); // keep the saved copy
+  if (!savedGalleryCoversLink(g)) return false;
+  // A print link may have loaded its own photo already: keep it if the copy lacks it.
+  const have = new Set(g.photos.map(p => String(p.id)));
+  const opened = PHOTOS.filter(p => !have.has(String(p.id)) && String(p.id) === String(_printPhotoId));
+  PHOTOS = g.photos.map(p => ({ ...p, tags: p.tags || '' })).concat(opened);
+  if (g.order.length) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
+  livePhotosLoaded = true;
+  if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
+  redrawPhotosIfChanged();
+  resolvePhotosReady();
+  return true;
+}
+
 // boot = the page's own first load. Admin edits call loadPhotos() with no argument and always redraw.
 async function loadPhotos(boot) {
+  if (boot && await applySharedGallery()) return;
   // Fetch the star order alongside the photos (not after them). If it lands after the
   // first render, re-render once it arrives instead of leaving the gallery unsorted.
   let rankDone = false;

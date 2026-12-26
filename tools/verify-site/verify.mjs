@@ -150,6 +150,10 @@ function apiAnswer(req) {
   const body = safeJson(req.postData());
   if (name === 'track') { trackEvents.push(body ?? req.postData()); return {}; }
   apiCalls.push({ method: req.method(), name, body });
+  if (name === 'gallery') { // the photos the page settles on: fixture photos if given, else the saved copy
+    const saved = savedGallery(), rows = fixture('photos', null);
+    return fixture('api.gallery', rows ? { photos: rows, order: fixture('rpc.gallery_photo_order', []).map((r) => r.photo_id), sets: fixture('print_sets', saved.sets) } : saved);
+  }
   return fixture('api.' + name, name === 'geo' ? { country: 'US' } : {});
 }
 // .single() asks for one object, not a list. PostgREST answers 406 when no row matches.
