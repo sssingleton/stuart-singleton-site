@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 """Guess Stuart's rating for photos he hasn't rated, say how sure, and pick the few worth asking about.
 
-Guesses are saved apart from his ratings and never touch them. What it learned from testing (Dec 2026): he rates
-look-alike pictures the same, so a guess is good when he has rated something close to it, and no better than
-"3 stars" when he hasn't. So confidence comes from testing on photos held back, and the unsure ones go to him,
-starting with the photo that settles the most others.
+Guesses are saved apart from his ratings and never touch them. What testing on whole shoots showed (Dec 26, 2026): how he
+rates one shoot says next to nothing about another, however alike the pictures look (0.07 correlation), but inside one
+shoot (one day of shooting) look-alikes get nearly the same stars. So a guess counts only the photos he rated from the
+same day, by how alike they look, on top of his overall habit. A shoot he hasn't touched gets "3, not sure", and he is
+asked for the photo that settles the most others. The older method was tested on shuffled photos, which let it peek at a
+shoot's own ratings, so it claimed more than it could do.
 
-Needs numpy, scikit-learn, pillow, onnxruntime, and clip.onnx (CLIP ViT-B/32 image half) next to this file.
+Needs numpy, pillow, onnxruntime, and clip.onnx (CLIP ViT-B/32 image half) next to this file.
 
-A guess is worked out once per photo and saved with its date and method version. `new` guesses only the photos it is
-handed. The method is taught once and kept in taste.pkl; every 100 new ratings, Goods and Cuts it is taught again, which
-makes a new version, and only then are the older guesses redone.
-  learn.py --test     print how it does on held-back photos
+`refresh` runs only when there is a new photo or a new rating, Good or Cut. It sends only guesses that changed, so one
+new rating touches only that day's photos.
+  learn.py --test     print how it does on whole days held back
 """
-import concurrent.futures, datetime, io, os, pickle, sys, urllib.request
+import concurrent.futures, datetime, io, json, os, sys, urllib.request
 import numpy as np
-from sklearn.ensemble import ExtraTreesClassifier
-from sklearn.isotonic import IsotonicRegression
-from sklearn.model_selection import KFold
 from catalog import call
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'pictures.npz')
-TASTE = os.path.join(HERE, 'taste.pkl')
-ENOUGH = 100  # new ratings before it is taught again
+SENT = os.path.join(HERE, 'guesses.json')  # what was last sent, and when his ratings were last read
+METHOD = 'same shoot look-alikes, 3'       # change it when the method below changes: every guess is then redone once
 STARS = np.arange(1, 6)
+SHARP, ALIKE, HABIT = 25, .9, 1  # chosen on held-back days: a photo that is 0.9 alike counts once, his overall habit counts as one photo
+ENOUGH = 100                     # new ratings before his overall habit is worked out again; that can move every guess a little
+SURE = .8                        # his bar: within one star on 8 of 10
 
 
 def pictures(rows):
@@ -68,82 +69,106 @@ def pictures(rows):
     return have
 
 
-def trees(X, y): return ExtraTreesClassifier(200, min_samples_leaf=4, max_features=.1, n_jobs=-1, random_state=0).fit(X, y)
+def weights(Q, X):
+    """How much each rated photo X says about each photo Q of the same shoot."""
+    return np.exp(SHARP * (Q @ X.T - ALIKE))
 
 
-def odds(X, y, Q, model=None):
-    """Chance of each star count: a vote by the closest rated photos, blended with a general taste model."""
-    model = model or trees(X, y)
-    general = np.zeros((len(Q), 5)); general[:, model.classes_.astype(int) - 1] = model.predict_proba(Q)
-    sim = Q @ X.T; near = np.argsort(-sim, 1)[:, :12]; s = np.take_along_axis(sim, near, 1)
-    w = np.exp(45 * (s - s[:, :1])); w /= w.sum(1, keepdims=True)
-    vote = np.stack([(w * (y[near] == r)).sum(1) for r in STARS], 1)
-    trust = .95 / (1 + np.exp(-28 * (s[:, :1] - .87)))
-    return trust * vote + (1 - trust) * general
+def odds(w, y, habit):
+    """Chance of each star count, from the rated photos of the same shoot and his overall habit."""
+    v = w @ (y[:, None] == STARS) + HABIT * habit
+    return v / v.sum(1, keepdims=True)
 
 
 def guess(p):
-    """The star count most likely to be within one of his, and that likelihood before calibration."""
+    """Stars, and the chance they are within one of his. Among near ties for that chance, the likeliest star count wins."""
     within = np.stack([p[:, max(0, r - 1):r + 2].sum(1) for r in range(5)], 1)
-    mean = p @ STARS
-    best = (within - 1e-3 * np.abs(STARS - mean[:, None])).argmax(1)
+    best = np.where(within >= within.max(1, keepdims=True) - .05, p, -1).argmax(1)
     return best + 1, within[np.arange(len(p)), best]
 
 
-def held_back(X, y):
-    p = np.zeros((len(y), 5))
-    for tr, te in KFold(6, shuffle=True, random_state=1).split(X): p[te] = odds(X[tr], y[tr], X[te])
-    stars, raw = guess(p)
-    return stars, raw, np.abs(stars - y) <= 1
+def habit(y): return (y[:, None] == STARS).mean(0)
 
 
-def rated():
-    rows = [r for r in call('learning_set', {}) if r['stars'] and not r['same_as']]
+def guess_all(E, shoot, stars, usual):
+    """Stars and confidence for every photo; photos he rated keep 0. stars is 0 where he hasn't rated."""
+    s, c = np.zeros(len(E), int), np.zeros(len(E))
+    for d in np.unique(shoot[stars == 0]):
+        here = shoot == d; q, r = np.where(here & (stars == 0))[0], np.where(here & (stars > 0))[0]
+        s[q], c[q] = guess(odds(weights(E[q], E[r]), stars[r], usual))
+    return s, c
+
+
+def worth_asking(E, shoot, open_, can_ask):
+    """The unsure photos to ask about, best first, with how many others each one settles. One that settles no other isn't asked.
+    The number depends only on the photo's own shoot, so a rating elsewhere doesn't move it."""
+    gains = []
+    for d in np.unique(shoot[open_]):
+        m = np.where((shoot == d) & open_)[0]; ask = can_ask[m]
+        helps = np.minimum(1, weights(E[m], E[m])); np.fill_diagonal(helps, 0); left = np.ones(len(m))
+        while ask.any():
+            gain = np.where(ask, helps @ left, -1); b = int(gain.argmax())
+            if gain[b] < .5: break
+            gains.append((gain[b], m[b])); ask[b] = False; left *= 1 - helps[b]; left[b] = 0
+    return [(int(i), float(g)) for g, i in sorted(gains, key=lambda g: (-g[0], g[1]))]
+
+
+def photos(flagged=()):
+    """Every photo that isn't a copy, with its picture description. Flagged ones have a new file, so their picture is read again."""
+    rows = [dict(r, new_file=r['id'] in flagged) for r in call('learning_set', {}) if not r['same_as']]
     pic = pictures(rows); rows = [r for r in rows if r['id'] in pic]
-    return np.stack([pic[r['id']] for r in rows]), np.array([r['stars'] for r in rows])
+    return rows, np.stack([pic[r['id']] for r in rows]), np.array([r['shoot'] for r in rows]), np.array([r['stars'] or 0 for r in rows])
 
 
-def teach(version):
-    """Learn his taste from every rating so far. Reads the ratings once; writes nothing to the catalog."""
-    at = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    X, y = rated(); stars, raw, hit = held_back(X, y)
-    t = {'version': version, 'taught': at, 'X': X, 'y': y, 'trees': trees(X, y),
-         'sure': IsotonicRegression(y_min=0, y_max=.99, out_of_bounds='clip').fit(raw, hit)}
-    c = t['sure'].predict(raw)
-    print(f'taste version {version}: {len(y)} rated. Held back: {hit.mean():.0%} within one star (always saying 3: {(np.abs(3 - y) <= 1).mean():.0%}); '
-          f'when at least 85% sure: {hit[c >= .85].mean():.0%} of {(c >= .85).sum()}; when not: {hit[c < .85].mean():.0%}')
-    return t
+def last():
+    try: return json.load(open(SENT))
+    except (FileNotFoundError, ValueError): return {}
 
 
-def taste():
-    """The method as last taught. The version number has its own small file, so a damaged taste.pkl can't bring back an old one."""
-    v = int(open(TASTE + '.version').read()) if os.path.exists(TASTE + '.version') else 1
-    try: return pickle.load(open(TASTE, 'rb'))
-    except FileNotFoundError: pass
-    except Exception as e: print('taste.pkl is damaged, teaching it again:', type(e).__name__)
-    t = teach(v); keep(t); return t
+def seen(): return last().get('read')
 
 
-def keep(t):
-    pickle.dump(t, open(TASTE + '.new', 'wb')); os.replace(TASTE + '.new', TASTE)
-    with open(TASTE + '.version.new', 'w') as f: f.write(str(t['version']))
-    os.replace(TASTE + '.version.new', TASTE + '.version')
+def refresh(todo=()):
+    """Work out the guesses again and send the ones that changed. todo: photos the catalog has no current guess for. Returns how many were saved."""
+    at = datetime.datetime.now(datetime.timezone.utc).isoformat(); want = {r['id'] for r in todo}
+    rows, E, shoot, stars = photos({r['id'] for r in todo if r.get('new_file')})
+    before = last(); before = before if before.get('method') == METHOD else {}
+    usual, counted = before.get('habit'), before.get('counted', 0); n = int((stars > 0).sum())
+    if usual is None or abs(n - counted) >= ENOUGH: usual, counted = habit(stars[stars > 0]).round(3).tolist(), n
+    s, c = guess_all(E, shoot, stars, np.array(usual)); c = np.minimum(c, .95).round(2); open_ = (stars == 0) & (c < SURE)
+    rank = {i: max(1, 1000 - round(10 * settles)) for i, settles in worth_asking(E, shoot, open_, open_ & np.array([not r['hidden'] for r in rows]))}  # lowest is asked first
+    now = {r['id']: [int(s[i]), float(c[i]), rank.get(i)] for i, r in enumerate(rows) if not stars[i]}
+    had = before.get('guesses', {})
+    send = [{'id': k, 'stars': v[0], 'confidence': v[1], 'ask': v[2]} for k, v in now.items() if k in want or had.get(k) != v]
+    saved = 0
+    if send:
+        out = call('predictions', {'model': METHOD, 'rows': send})
+        if 'error' in out: raise RuntimeError(out['error'])
+        saved = out['rows']
+    with open(SENT + '.new', 'w') as f: json.dump({'method': METHOD, 'read': at, 'habit': usual, 'counted': counted, 'guesses': now}, f)
+    os.replace(SENT + '.new', SENT)
+    print(f'Guesses: {len(now)} photos without his stars, sure of {sum(v[1] >= SURE for v in now.values())}, {len(rank)} worth asking about')
+    return saved
 
 
-def method(t): return f"look-alikes + taste, {t['version']}"
-
-
-def new(rows, t):
-    """Guess for these photos only: [{'id', 'src'}]. Returns how many were saved."""
-    pic = pictures(rows); rows = [r for r in rows if r['id'] in pic]
-    if not rows: return 0
-    s, w = guess(odds(t['X'], t['y'], np.stack([pic[r['id']] for r in rows]), t['trees'])); conf = t['sure'].predict(w)
-    # unsure ones join the end of the list of photos to ask about, least sure first
-    line = {k: 1000 + n for n, k in enumerate(sorted((k for k in range(len(rows)) if conf[k] < .85), key=lambda k: conf[k]))}
-    out = call('predictions', {'model': method(t), 'rows': [{'id': r['id'], 'stars': int(s[k]), 'confidence': round(float(conf[k]), 2), 'ask': line.get(k)} for k, r in enumerate(rows)]})
-    return out['rows']
+def test():
+    """Hold back whole days, let him rate a share of each (the ones worth asking), guess the rest, and compare with his stars."""
+    _, E, shoot, stars = photos(); k = stars > 0; E, shoot, stars = E[k], shoot[k], stars[k]
+    days = np.random.default_rng(0).permutation(np.unique(shoot)); print(len(stars), 'rated photos from', len(days), 'days')
+    for share in (0, .1, .2, .3):
+        got = []
+        for fold in np.array_split(days, 10):
+            out = np.isin(shoot, fold); usual = habit(stars[~out])
+            for d in fold:
+                m = np.where(shoot == d)[0]; n = max(1, round(share * len(m))) if share else 0
+                first = [i for i, _ in worth_asking(E[m], shoot[m], np.ones(len(m), bool), np.ones(len(m), bool))]; r = m[(first + [i for i in range(len(m)) if i not in first])[:n]]
+                q = np.setdiff1d(m, r)
+                if len(q): s, c = guess(odds(weights(E[q], E[r]), stars[r], usual)); got += zip(np.abs(s - stars[q]) <= 1, c, np.abs(3 - stars[q]) <= 1)
+        hit, c, three = np.array(got, float).T; sure = c >= SURE
+        print(f'{share:.0%} of each day rated: {hit.mean():.0%} of {len(hit)} within one star (always saying 3: {three.mean():.0%}); '
+              + (f'sure of {sure.sum()}, right on {hit[sure].mean():.0%}' if sure.any() else 'sure of none'))
 
 
 if __name__ == '__main__':
     if '--test' not in sys.argv: sys.exit(__doc__)
-    teach(0)
+    test()
