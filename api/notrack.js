@@ -9,7 +9,11 @@ export default function handler(req) {
   const url = new URL(req.url);
   const off = url.searchParams.has('off');
   const to = url.searchParams.get('to');
-  const dest = to && to.startsWith('/') && !to.startsWith('//') ? to : null;
+  // Resolve it the way a browser would ("/\\x.com" and "/<tab>/x.com" are other sites), then keep only our own.
+  let dest = null;
+  if (to && to.startsWith('/')) {
+    try { const u = new URL(to, url.origin); if (u.origin === url.origin) dest = u.pathname.replace(/^\/{2,}/, '/') + u.search + u.hash; } catch { /* no redirect */ }
+  }
   const cookie = off
     ? 'ss_notrack=; Path=/; Max-Age=0; SameSite=Lax; Secure'
     : 'ss_notrack=1; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
