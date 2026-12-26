@@ -75,8 +75,14 @@ async function recheck(sb: any, person: string | null, errors?: string[]): Promi
   return rows.length;
 }
 
+// Sales so far keep the rates they were made under, so rates can't change while one of them can't be worked out yet.
+async function syncForRates(sb: any, changing: boolean) {
+  const w = (await sync(sb)).waiting;
+  if (w && changing) throw new Refused(`The new rate wasn't saved. ${w === 1 ? "A paid order hasn't" : `${w} paid orders haven't`} finished going through yet, and earlier sales keep the old rate. Try again in a day or two.`, 409);
+}
+
 async function sync(sb: any) {
-  const out = { recorded: 0, checked: 0, errors: [] as string[] };
+  const out = { recorded: 0, checked: 0, waiting: 0, errors: [] as string[] };
   for (const sid of await db(sb, "payout_candidates")) {
     try {
       const s = await stripe("GET", `checkout/sessions/${sid}`, { expand: { 0: "payment_intent.latest_charge.balance_transaction" } });
@@ -85,7 +91,7 @@ async function sync(sb: any) {
       if (s.payment_status === "paid" && !ch) throw new Error("no charge on a paid checkout");
       // Bank payments have no fee until they settle. The order waits and is tried again the next day.
       const bt = ch?.balance_transaction;
-      if (ch && !(bt?.amount > 0)) throw new Error("Stripe hasn't settled this payment yet");
+      if (ch && !(bt?.amount > 0)) { out.waiting++; continue; }
       const m = ch ? await moneyBack(ch) : { refunded: 0, blocked: false };
       const r = await db(sb, "payout_record", {
         p_sid: sid, p_charge: ch?.id ?? null, p_paid_at: new Date((ch?.created ?? s.created) * 1000).toISOString(),
@@ -95,6 +101,7 @@ async function sync(sb: any) {
         p_refunded: m.refunded, p_blocked: m.blocked,
       });
       if (r === "recorded") out.recorded++;
+      if (r === "waiting") out.waiting++;
     } catch (e) { out.errors.push(`${sid}: ${(e as Error).message}`); }
   }
   try { out.checked = await recheck(sb, null, out.errors); } catch (e) { out.errors.push((e as Error).message); }
@@ -102,6 +109,7 @@ async function sync(sb: any) {
   return out;
 }
 
+const rate = (v: unknown) => v === "" || v == null ? null : Number(v);
 const isReady = (a: any) => a.capabilities?.transfers === "active" && a.payouts_enabled === true;
 
 async function pay(sb: any, person: string) {
@@ -199,12 +207,14 @@ Deno.serve(async (req) => {
     switch (b.action) {
       case "save_settings":
         if (b.args?.is_on !== true) await db(sb, "payout_admin", { p_action: "stop" }); // switching off never waits for Stripe
-        await sync(sb); // sales so far keep the rates they were made under
+        {
+          const a = b.args ?? {}, old = (await db(sb, "payout_admin", { p_action: "page" })).settings;
+          await syncForRates(sb, ["referral_print_pct", "referral_digital_pct", "royalty_print_pct"].some((k) => rate(a[k]) !== rate(old[k])));
+        }
         return json(await db(sb, "payout_admin", { p_action: b.action, p_args: b.args ?? {} }));
       case "save_person": {
         const a = b.args ?? {}, old = (await db(sb, "payout_admin", { p_action: "page" })).people.find((x: any) => x.id === a.id);
-        const rate = (v: unknown) => v === "" || v == null ? null : Number(v);
-        if (old && (rate(a.referral_pct) !== old.referral_pct || rate(a.royalty_pct) !== old.royalty_pct)) await sync(sb);
+        if (old && (rate(a.referral_pct) !== old.referral_pct || rate(a.royalty_pct) !== old.royalty_pct)) await syncForRates(sb, true);
         return json(await db(sb, "payout_admin", { p_action: b.action, p_args: a }));
       }
       case "page": case "manual": case "cancel":

@@ -156,7 +156,7 @@ const two = await mk({ name: "Two", photo_tag: "Model Two", agreement_signed_on:
 eq("off: codes closed", (await post("payouts", { action: "open" })).b, { open: false });
 eq("off: code is nobody", (await post("payouts", { action: "check", code: "ONE" })).b, { ok: false });
 eq("can't switch on without rates", (await adm("save_settings", { is_on: true, hold_days: 30, min_cents: 2500 })).b, { error: "Fill in all three rates first" });
-eq("daily while off", (await daily()).b, { recorded: 0, checked: 0, errors: [], paid: 0 });
+eq("daily while off", (await daily()).b, { recorded: 0, checked: 0, waiting: 0, errors: [], paid: 0 });
 const RATES = { referral_print_pct: 10, referral_digital_pct: 30, royalty_print_pct: 10, hold_days: 30, min_cents: 2500 };
 eq("rates alone don't start it", [(await adm("save_settings", { ...RATES, is_on: false })).s, (await q("select is_on, started_at from payout_settings"))[0]], [200, { is_on: false, started_at: null }]);
 await adm("save_settings", { ...RATES, is_on: true });
@@ -318,7 +318,7 @@ eq("paused still knows codes", (await post("payouts", { action: "check", code: "
 eq("cancel", (await adm("cancel", { id: (await q("select id from payout_earnings where status='held' and kind='manual' limit 1"))[0].id })).s, 200);
 eq("can't cancel paid money", (await adm("cancel", { id: (await q("select id from payout_earnings where status='paid' limit 1"))[0].id })).b.error, "Only money that hasn't been sent can be cancelled");
 // ── net: price less the lab's cost with its tax, less the card fee ──
-await pg.exec("update prodigi_quotes set cost_cents = 1760 where sku like '%FAP%'; update prodigi_quotes set cost_cents = 6160 where sku like '%CFPM%'"); // paper costs $8.80 to make, the frame $44.00
+await pg.exec("update prodigi_quotes set cost_cents = 1650 where sku like '%FAP%'; update prodigi_quotes set cost_cents = 5720 where sku like '%CFPM%'"); // paper costs $8.80 to make, the frame $44.00
 await adm("save_settings", { ...RATES, royalty_print_pct: 25, is_on: true });
 const fee = { charge: { balance_transaction: { amount: 20000, fee: 1000 } } }; // 5%
 const N1 = await buy("create-checkout-session", { ...bodies[0], ref: "ONE" }, undefined, fee); await sync();
@@ -328,12 +328,24 @@ st.charges["ch_" + N1].amount_refunded = 10000; await stale(); await sync(); eq(
 const N2 = await buy("create-digital-checkout", { packIds: PACK, ref: "ONE", ...U }, undefined, { ...fee, discount: 250 }); await sync();
 eq("net: downloads", await rows(N2), [{ name: "One", kind: "digital", b: 713, a: 213, s: "held" }]);
 const N3 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, { charge: { balance_transaction: null } });
-eq("net: no fee yet, so it waits", [(await sync()).errors.length, await rows(N3)], [1, []]);
+eq("net: no fee yet, so it waits", [(await sync()).waiting, await rows(N3)], [1, []]);
+eq("net: rates can't change while it waits", [(await adm("save_settings", { ...RATES, referral_print_pct: 5, is_on: true })).s, (await adm("save_settings", { ...RATES, royalty_print_pct: 25, is_on: true })).s, Number((await q("select referral_print_pct r from payout_settings"))[0].r)], [409, 200, 10]);
+await adm("save_settings", { ...RATES, royalty_print_pct: 25, is_on: false }); eq("net: but it can always be switched off", (await q("select is_on from payout_settings"))[0].is_on, false); await adm("save_settings", { ...RATES, royalty_print_pct: 25, is_on: true });
 st.charges["ch_" + N3].balance_transaction = { amount: 20000, fee: 1000 }; await sync(); eq("net: then it counts", (await rows(N3)).map((r) => r.b), [4320]);
 await pg.exec("update prodigi_quotes set cost_cents = 99999 where sku like '%FAP%'");
 const N4 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await sync(); eq("net: a sale at a loss pays nobody", await rows(N4), []);
 const N5 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await q("update print_orders set shipping_address='{\"country\":\"ZZ\"}' where stripe_session_id=$1", [N5]); await sync();
 eq("net: unknown lab cost is flagged, not guessed", [await rows(N5), (await q("select problem p from payout_orders where session_id=$1", [N5]))[0].p], [[], "The lab's cost for a print on this order isn't known, so no print share was worked out"]);
+await pg.exec("insert into prodigi_quotes values ('GLOBAL-FAP-8X12','GB',true,1000,500,300,1800,1800)"); // tax is inside the total outside the US
+const N6 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await q("update print_orders set shipping_address='{\"country\":\"gb\"}' where stripe_session_id=$1", [N6]); await sync();
+eq("net: lab tax outside the US", (await rows(N6)).map((r) => r.b), [3680]);
+const N7 = await buy("create-digital-checkout", { packIds: PACK, items: [items[1]], pricing: "set", destination: "US", ref: "ONE", ...U }, undefined, fee); await q("update print_orders set status='pending', shipping_address=null where stripe_session_id=$1", [N7]);
+eq("net: a mixed cart waits for its prints", [(await sync()).waiting, await rows(N7)], [1, []]);
+await q("update print_orders set status='submitted', shipping_address='{\"country\":\"US\"}' where stripe_session_id=$1", [N7]); await sync();
+eq("net: then both halves count", (await rows(N7)).map((r) => [r.name, r.kind, r.b]), [["One", "digital", 950], ["One", "referral", 6905], ["One", "royalty", 6905], ["Two", "royalty", 6905]]);
+await pg.exec("update prodigi_quotes set items_cents = 0 where country = 'GB'");
+const N8 = await buy("create-checkout-session", { ...bodies[2], ref: "ONE" }, undefined, fee); await q("update print_orders set shipping_address='{\"country\":\"GB\"}' where stripe_session_id=$1", [N8]); await sync();
+eq("net: a lab cost of zero is unknown, not free", [await rows(N8), !!(await q("select problem p from payout_orders where session_id=$1", [N8]))[0].p], [[], true]);
 await adm("save_settings", { ...RATES, is_on: false });
 
 // Every cent Stripe was asked to send is on the record, and no other.

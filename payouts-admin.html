@@ -96,7 +96,7 @@
         tick('is_on', 'Payouts on', on) + tick('auto_pay', 'Pay people automatically once a month, after I’ve paid them once by hand', s.auto_pay) + '<div class="acts"><button class="btn solid">Save rates</button></div></form>' +
       '<h2>People</h2><p class="note">One row per person. The same person can have a referral code, a photo tag, or both.</p>' + p.map(person).join('') + '<div class="acts"><button class="btn" id="add">Add a person</button></div><div id="new"></div>' +
       '<h2>What’s owed and paid</h2>' + earnings() + '<h2>Money sent</h2>' + transfers();
-    $('#sync').onclick = function () { run(this, 'sync', {}, function (d) { return d.recorded + ' new, ' + d.checked + ' rechecked.' + (d.errors.length ? ' Problems: ' + d.errors.join('; ') : ''); }); };
+    $('#sync').onclick = function () { run(this, 'sync', {}, function (d) { return d.recorded + ' new, ' + d.checked + ' rechecked.' + (d.waiting ? ' ' + d.waiting + ' still going through.' : '') + (d.errors.length ? ' Problems: ' + d.errors.join('; ') : ''); }); };
     $('#sf').onsubmit = function (e) {
       e.preventDefault(); var v = values(e.target); v.min_cents = Math.round(parseFloat(v.min) * 100); delete v.min;
       ['referral_print_pct', 'referral_digital_pct', 'royalty_print_pct'].forEach(function (k) { if (v[k] === '') v[k] = null; });
