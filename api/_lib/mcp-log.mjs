@@ -24,4 +24,4 @@ export function mcpLogger(req, server) {
     try { globalThis[Symbol.for('@vercel/request-context')]?.get?.()?.waitUntil?.(sent); } catch { /* counted if it lands in time */ }
   };
 }
-export const clientName = (params) => { const c = params?.clientInfo; return typeof c?.name === 'string' && c.name ? `${c.name}${c.version ? ` ${c.version}` : ''}`.slice(0, 80) : null; };
+export const clientName = (params) => { const c = params?.clientInfo; return typeof c?.name === 'string' && c.name ? `${c.name}${typeof c.version === 'string' ? ` ${c.version}` : ''}`.slice(0, 80) : null; };

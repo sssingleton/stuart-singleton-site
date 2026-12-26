@@ -55,7 +55,7 @@
       "tools": ["sun_white_balance", "sun_pack", "night_white_balance", "night_pack"],
       "auth": "none",
       "pricing": { "free": "free beta" },
-      "privacy": "Coordinates and places are used for the calculation only and never stored. We count which tool is called, not what you send it.",
+      "privacy": "Coordinates and places are used for the calculation only and never stored. We count which tool is called and by which AI app, not what you send it. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
       "docs": { "web_app": "https://stuartsingleton.com/sunbalance" }
     },
     {
@@ -68,7 +68,7 @@
       "tools": ["search_conversations", "get_conversation", "list_conversations"],
       "auth": "none",
       "pricing": { "free": "free" },
-      "privacy": "We keep the words of each search and which post or guide was opened, to learn what people need. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
+      "privacy": "We keep the words of each search, which post or guide was opened and which AI app asked, to learn what people need. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
       "docs": { "web": "https://stuartsingleton.com/conversations", "guides": "https://stuartsingleton.com/guides" }
     }
   ],
