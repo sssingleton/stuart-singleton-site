@@ -48,6 +48,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none;-webkit-user-drag:none}
 .t img.on{opacity:1}
 .t b{position:absolute;right:5px;bottom:5px;min-width:18px;padding:2px 5px;border-radius:9px;background:#fffd;color:#111;font:400 10px/14px var(--mono);text-align:center;pointer-events:none}
+.t.f{z-index:1}
 .t.f i{box-shadow:0 0 0 .5px #0000001f,0 2px 5px #0000001f,0 18px 44px #00000038}
 @media(hover:hover){.t{cursor:pointer}#stage.drag .t{cursor:grabbing}#stage:not(.drag) .t:not(.f):hover i{transform:scale(1.03);box-shadow:0 0 0 .5px #0000001a,0 3px 6px #0000001f,0 14px 28px #00000038}}
 header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(10px + var(--st)) 12px 0;pointer-events:none;z-index:3}
@@ -333,9 +334,9 @@ function arrive() {
     const dx = t.x + t.w / 2 - cam.x, dy = t.y + t.h / 2 - cam.y;
     if (Math.abs(dx) < across && Math.abs(dy) < down) shown.push(t);
     const col = Math.round(dx / CELL), side = col & 1 ? 1 : -1, delay = Math.min(Math.abs(col), 8) * 90;
-    const start = `translateY(${side * down * 2.1}px) perspective(900px) rotateX(${side * -38}deg)`, end = 'translateY(0px) perspective(900px) rotateX(0deg)';
-    moves.push(t.e.animate([{ transform: start, easing: 'cubic-bezier(.16,.84,.24,1)' }, { transform: end }], { duration: 1700, delay, fill: 'backwards' }),
-      t.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay, fill: 'backwards' }));
+    const start = `translateY(${side * down * 2.1}px) perspective(520px) rotateX(${side * -38}deg)`, end = 'translateY(0px) perspective(520px) rotateX(0deg)';
+    moves.push(t.e.animate([{ transform: start, easing: 'cubic-bezier(.25,.7,.2,1)' }, { transform: end }], { duration: 1700, delay, fill: 'backwards' }),
+      t.e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay, fill: 'backwards' }));
   }
   moves.forEach(m => m.pause());
   arriving = { moves, done() { arriving = null; moves.forEach(m => m.finish()); } };
