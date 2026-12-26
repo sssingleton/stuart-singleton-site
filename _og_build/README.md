@@ -49,12 +49,14 @@ at 1 MB for the page itself, which is why the font data lives in
 `library-data.js`. Extra fonts vendored here: DM Sans and SSS Display Cut (TTF
 of `/type/sss-display/SSSDisplay-Cut.woff2`), both used on the page.
 
-## /photos/web share card (`/og-photo-web-v1.jpg`)
+## /photos/web share card (`/og-photo-web-v2.jpg`, `.mp4`)
 
-A picture of the page itself with Stuart's name in the middle. `python3 -m http.server` works as the local
-server if you open `/labs/photo-web/index.html`.
+The page itself with Stuart's name in the middle: a still, and a loop of the photos arriving that starts and ends on
+the finished wall. Messages plays the MP4; most other apps show the still. `python3 -m http.server 8123` works as the
+local server.
 
 ```
-node _og_build/render_photo_web.cjs http://localhost:8123/labs/photo-web/index.html card.png 260 -150
-python3 -c "from PIL import Image; Image.open('card.png').convert('RGB').resize((1200,630),Image.LANCZOS).save('og-photo-web-v1.jpg',quality=88)"
+node _og_build/render_photo_web.cjs http://localhost:8123/labs/photo-web/index.html og-photo-web-v2 -1 1
+python3 -c "from PIL import Image; Image.open('og-photo-web-v2.png').convert('RGB').save('og-photo-web-v2.jpg',quality=88)"
+rm og-photo-web-v2.png
 ```
