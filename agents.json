@@ -62,13 +62,13 @@
       "id": "conversations",
       "name": "Conversations",
       "status": "live",
-      "description": "Search Stuart's researched answers on the music business, photography and making things. Returns the matching passages with their links; full posts come with their sources.",
+      "description": "Search Stuart's researched answers on the music business, photography and making things, plus all of the step-by-step guides. Returns the matching passages with their links; full posts come with their sources.",
       "transport": "streamable-http",
       "url": "https://stuartsingleton.com/mcp/conversations",
       "tools": ["search_conversations", "get_conversation", "list_conversations"],
       "auth": "none",
       "pricing": { "free": "free" },
-      "docs": { "web": "https://stuartsingleton.com/conversations" }
+      "docs": { "web": "https://stuartsingleton.com/conversations", "guides": "https://stuartsingleton.com/guides" }
     }
   ],
   "other_resources": [
