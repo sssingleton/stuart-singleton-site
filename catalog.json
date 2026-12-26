@@ -11,7 +11,7 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-12-26T20:05:42.691Z",
+  "generatedAt": "2026-12-26T20:13:24.529Z",
   "count": 575,
   "products": [
     {
@@ -74134,15 +74134,15 @@
         "travel"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
+      "aspectRatio": "2448:3264",
       "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 44
       },
       "sizes": [
         {
@@ -74151,6 +74151,20 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
@@ -74174,15 +74188,15 @@
         "architecture"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
+      "aspectRatio": "2448:3264",
       "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 44
       },
       "sizes": [
         {
@@ -74191,6 +74205,20 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
@@ -74628,15 +74656,15 @@
         "hotel"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
+      "aspectRatio": "2448:3264",
       "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 44
       },
       "sizes": [
         {
@@ -74645,6 +74673,20 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
@@ -74720,15 +74762,15 @@
         "outdoor"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "aspectRatio": "2345:3127",
+      "aspectRatioDecimal": 1.3335,
+      "pixelWidth": 2345,
+      "pixelHeight": 3127,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 33
       },
       "sizes": [
         {
@@ -74737,6 +74779,13 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
         }
       ]
     },
@@ -74760,15 +74809,15 @@
         "travel"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
+      "aspectRatio": "2448:3264",
       "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 44
       },
       "sizes": [
         {
@@ -74777,6 +74826,20 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
@@ -74796,15 +74859,15 @@
         "travel"
       ],
       "camera": "campsnap",
-      "aspectRatio": "1536:2048",
+      "aspectRatio": "2448:3264",
       "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 1536,
-      "pixelHeight": 2048,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 20,
-        "max": 20
+        "max": 44
       },
       "sizes": [
         {
@@ -74813,6 +74876,20 @@
           "framed": false,
           "material": "paper",
           "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
@@ -80521,15 +80598,15 @@
         "europe"
       ],
       "camera": "fujifilm-xt5",
-      "aspectRatio": "1365:2048",
-      "aspectRatioDecimal": 1.5004,
-      "pixelWidth": 1365,
-      "pixelHeight": 2048,
+      "aspectRatio": "5152:7728",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 5152,
+      "pixelHeight": 7728,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 17,
-        "max": 110
+        "max": 279
       },
       "sizes": [
         {
@@ -80547,11 +80624,74 @@
           "priceUSD": 21
         },
         {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-FAP-16X24",
+          "label": "16x24in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 64
+        },
+        {
+          "sku": "GLOBAL-FAP-24X36",
+          "label": "24x36in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 97
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-16X24",
+          "label": "16x24in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 275
+        },
+        {
           "sku": "GLOBAL-CAN-8X12",
           "label": "8x12in Canvas",
           "framed": false,
           "material": "canvas",
           "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-CAN-20X30",
+          "label": "20x30in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 141
+        },
+        {
+          "sku": "GLOBAL-CAN-24X36",
+          "label": "24x36in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 179
         },
         {
           "sku": "GLOBAL-FRA-CAN-8X12",
@@ -80561,11 +80701,46 @@
           "priceUSD": 110
         },
         {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-24X36",
+          "label": "24x36in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 279
+        },
+        {
           "sku": "GLOBAL-BLP-8X12",
           "label": "8x12in Poster",
           "framed": false,
           "material": "poster",
           "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
@@ -80575,7 +80750,7 @@
       "description": "The TWA Hotel rooftop and terminal curves under a bright sky at JFK. Architecture photography",
       "url": "https://stuartsingleton.com/p?id=113",
       "printPage": "https://stuartsingleton.com/print/jfk-new-york-hotel-113",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1775329873589.jpg?width=1200&quality=80&resize=contain",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos/photo_1798315900108_421c8c.jpg?width=1200&quality=80&resize=contain",
       "tags": [
         "day",
         "color",
@@ -80586,15 +80761,15 @@
         "hotel"
       ],
       "camera": "fujifilm-xt5",
-      "aspectRatio": "2048:1365",
-      "aspectRatioDecimal": 1.5004,
-      "pixelWidth": 2048,
-      "pixelHeight": 1365,
+      "aspectRatio": "7728:5152",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 7728,
+      "pixelHeight": 5152,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 17,
-        "max": 110
+        "max": 279
       },
       "sizes": [
         {
@@ -80612,11 +80787,74 @@
           "priceUSD": 21
         },
         {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-FAP-16X24",
+          "label": "16x24in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 64
+        },
+        {
+          "sku": "GLOBAL-FAP-24X36",
+          "label": "24x36in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 97
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-16X24",
+          "label": "16x24in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 275
+        },
+        {
           "sku": "GLOBAL-CAN-8X12",
           "label": "8x12in Canvas",
           "framed": false,
           "material": "canvas",
           "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-CAN-20X30",
+          "label": "20x30in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 141
+        },
+        {
+          "sku": "GLOBAL-CAN-24X36",
+          "label": "24x36in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 179
         },
         {
           "sku": "GLOBAL-FRA-CAN-8X12",
@@ -80626,11 +80864,46 @@
           "priceUSD": 110
         },
         {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-24X36",
+          "label": "24x36in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 279
+        },
+        {
           "sku": "GLOBAL-BLP-8X12",
           "label": "8x12in Poster",
           "framed": false,
           "material": "poster",
           "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
@@ -83783,15 +84056,15 @@
         "reflection"
       ],
       "camera": "fujifilm-xt5",
-      "aspectRatio": "1365:2048",
-      "aspectRatioDecimal": 1.5004,
-      "pixelWidth": 1365,
-      "pixelHeight": 2048,
+      "aspectRatio": "5152:7728",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 5152,
+      "pixelHeight": 7728,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 17,
-        "max": 110
+        "max": 279
       },
       "sizes": [
         {
@@ -83809,11 +84082,74 @@
           "priceUSD": 21
         },
         {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-FAP-16X24",
+          "label": "16x24in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 64
+        },
+        {
+          "sku": "GLOBAL-FAP-24X36",
+          "label": "24x36in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 97
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-16X24",
+          "label": "16x24in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 275
+        },
+        {
           "sku": "GLOBAL-CAN-8X12",
           "label": "8x12in Canvas",
           "framed": false,
           "material": "canvas",
           "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-CAN-20X30",
+          "label": "20x30in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 141
+        },
+        {
+          "sku": "GLOBAL-CAN-24X36",
+          "label": "24x36in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 179
         },
         {
           "sku": "GLOBAL-FRA-CAN-8X12",
@@ -83823,11 +84159,46 @@
           "priceUSD": 110
         },
         {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-24X36",
+          "label": "24x36in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 279
+        },
+        {
           "sku": "GLOBAL-BLP-8X12",
           "label": "8x12in Poster",
           "framed": false,
           "material": "poster",
           "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
@@ -85155,15 +85526,15 @@
         "nashville"
       ],
       "camera": "fujifilm-xt5",
-      "aspectRatio": "1365:2048",
-      "aspectRatioDecimal": 1.5004,
-      "pixelWidth": 1365,
-      "pixelHeight": 2048,
+      "aspectRatio": "5152:7728",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 5152,
+      "pixelHeight": 7728,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
         "min": 17,
-        "max": 110
+        "max": 279
       },
       "sizes": [
         {
@@ -85181,11 +85552,74 @@
           "priceUSD": 21
         },
         {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-FAP-16X24",
+          "label": "16x24in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 64
+        },
+        {
+          "sku": "GLOBAL-FAP-24X36",
+          "label": "24x36in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 97
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-16X24",
+          "label": "16x24in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 275
+        },
+        {
           "sku": "GLOBAL-CAN-8X12",
           "label": "8x12in Canvas",
           "framed": false,
           "material": "canvas",
           "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-CAN-20X30",
+          "label": "20x30in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 141
+        },
+        {
+          "sku": "GLOBAL-CAN-24X36",
+          "label": "24x36in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 179
         },
         {
           "sku": "GLOBAL-FRA-CAN-8X12",
@@ -85195,11 +85629,46 @@
           "priceUSD": 110
         },
         {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-24X36",
+          "label": "24x36in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 279
+        },
+        {
           "sku": "GLOBAL-BLP-8X12",
           "label": "8x12in Poster",
           "framed": false,
           "material": "poster",
           "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
