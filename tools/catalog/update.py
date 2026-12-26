@@ -14,6 +14,7 @@ import concurrent.futures as cf
 import numpy as np
 from PIL import Image
 import catalog
+import fit
 import second
 
 TOOLS = catalog.PHOTO + '/_instagram/posted_tracker'
@@ -131,8 +132,8 @@ def library(added):
         ids = {(r[0], r[1]) for r, _ in ok}
         found = {(r[0], r[1]): r for r in match(shortlisted(loose, lib, [r for r, _ in ok]), ok) if r[5] == 'strong' and (r[3], r[4]) in ids}  # color alone is too weak to reopen an old slide
         # slides with a border hide from the matcher: any that fit a new photo get the second look, against the whole library
-        keys = [k for k in loose if k not in found]; fit = second.scores([gray[k] for k in keys], [l[1] for _, l in ok]) if keys else []
-        maybe = {k for k, f in zip(keys, fit) if f.max() >= min(second.FOUND.values())}; more = {('site', r[1]): l[1] for r, l in ok}
+        keys = [k for k in loose if k not in found]; near = second.scores([gray[k] for k in keys], [l[1] for _, l in ok]) if keys else []
+        maybe = {k for k, f in zip(keys, near) if f.max() >= min(second.FOUND.values())}; more = {('site', r[1]): l[1] for r, l in ok}
         again = [found.get((r[0], r[1]), r) for r in cls if (r[0], r[1]) in found or (r[0], r[1]) in maybe]
         found = {(r[0], r[1]): r for r in settle(again, gray, more) if r[5] and (r[3], r[4]) in ids}
         if found: write('classified.json', [found.get((r[0], r[1]), r) for r in cls])
@@ -142,6 +143,15 @@ def library(added):
     missed = [p['id'] for p in added if str(p['id']) not in known | {str(r[1]) for r, _ in new}]
     if missed: print('  will try again next run:', missed)
     return len(new)
+
+
+def bookmarks():
+    """Score photos for bookmarks once each. The list of ones done is never rebuilt from nothing: sending them all again
+    would replace the crops set by eye."""
+    done = read('bookmark_scored.json')
+    if not {r[1] for r in read('h_lib.json') if r[0] == 'site' and 'err' not in r[3]} - set(done): return
+    now = fit.new(read('thumbs_lib.pkl'), read('cthumbs_lib.pkl'), set(done))
+    if now: write('bookmark_scored.json', done + now)
 
 
 def file_slides(slides):
@@ -201,6 +211,7 @@ def main():
     step(feed_folders)
     if os.path.exists(DUE) and step(report): os.remove(DUE)
     bad |= bool(step(catalog.sync, bool(added)))
+    step(bookmarks)
     if t and todo.get('rated_since', 0) >= learn.ENOUGH:
         def again(): n = learn.teach(t['version'] + 1); learn.keep(n); return n
         t = step(again) or t; todo = step(ask, {'model': learn.method(t)}) or {}
