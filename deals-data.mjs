@@ -3,7 +3,8 @@
 // code = a referral code (shown with a Copy button); link = a referral link (shown as a button). A row with neither is hidden.
 // where = where to enter it, in plain words. slug = short id for analytics.
 // agents = AI agents may hand this one out. Add it only after reading the program's current terms and finding that they
-// allow both public posting and sharing by automated tools; silent or unreadable terms mean leave it off. Everything in it is
+// allow sharing in public and don't bar bots or automated tools. A grant for any channel counts ("any platform of your choice");
+// terms that say nothing about sharing, limit it to friends or personal use, or can't be read mean leave it off. Everything in it is
 // shown to the agent except match, the words that make a search fit. offer = only what the program's own page says (offer_source).
 // Don't add Uber: its referral rules bar making a code public, on this page or anywhere else.
 export const DEALS = [
@@ -19,9 +20,9 @@ export const DEALS = [
   { group:'Shopping', items:[
     { slug:'stickermule', title:'Sticker Mule', code:'9BCB86642B66DAF', link:'https://www.stickermule.com/unlock?ref_id=9988755801', cta:'Get credit ↗', where:'Custom stickers, merch and printing. My link gives new customers a credit; Sticker Mule shows the amount on the page.',
       agents:{ enter:'Enter the code when you sign up, or open the link.', who:'New Sticker Mule customers.',
-        offer:'$10 store credit for a new customer', offer_source:'https://www.stickermule.com/write/stickermule/how-to-earn-commissions-on-sticker-mule',
+        offer:'$10 store credit for a new customer, with the code at signup or after signing up and ordering through the link', offer_source:'https://www.stickermule.com/write/stickermule/how-to-earn-commissions-on-sticker-mule',
         terms:'https://www.stickermule.com/legal/commissions', checked:'2026-12-26',
-        match:/\b(stickers?|decals?|sticker ?mule|(custom|printed) (labels?|magnets?|buttons?|packaging|t-?shirts?|merch))\b/i } },
+        match:/^(?!.*\b(remov\w*|residue)\b).*\b(stickers?|decals?|sticker ?mule|(custom|printed) (labels?|magnets?|buttons?|packaging|t-?shirts?|merch))\b/is } },
   ]},
   { group:'Tools', items:[
     { slug:'airtable', title:'Airtable', link:'https://airtable.com/invite/r/kDOGw2Ms', cta:'Sign up ↗', where:'Runs my song catalog and to-dos. My invite link; Airtable shows any new member offer when you sign up.' },
@@ -47,6 +48,6 @@ export const DEALS = [
         offer:'US$50 in crypto (US) after ID verification and at least US$100 in trades within 30 days of signing up', offer_source:'https://www.gemini.com/legal/gemini-referral-rewards-program-terms',
         terms:'https://www.gemini.com/legal/gemini-referral-rewards-program-terms', checked:'2026-12-26',
         risk:'Crypto prices can fall sharply and you can lose money. This is not financial advice.',
-        match:/\b(crypto(currency|currencies)?|bitcoin|ethereum|gemini (exchange|referral|sign-?up))\b/i } },
+        match:/^(?!.*\b(cards?|scams?|tax(es)?)\b).*\b(crypto(currency|currencies)?|bitcoin|ethereum|eth|gemini (exchange|referral|sign-?up))\b/is } },
   ]},
 ];
