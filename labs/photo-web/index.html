@@ -65,6 +65,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + var(--s
 [hidden]{display:none!important}
 @media(max-width:700px){.zoom{display:none}.dir{height:32px;padding:0 10px;font-size:11px}
  .dir.l,.dir.r{writing-mode:vertical-rl;height:auto;width:30px;padding:12px 0;justify-content:center}.dir.l{left:6px;transform:rotate(180deg)}.dir.r{right:6px}}
+@media(max-height:500px){.dir{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -439,7 +440,7 @@ addEventListener('popstate', e => { panelKey = null; go(e.state || fromURL()); }
 function fromURL() {
   const q = new URLSearchParams(location.search), s = {};
   if (q.get('photo')) s.photo = +q.get('photo');
-  for (const k of ['place', 'subject', 'color']) if (q.get(k) && (web.groups[k] || {})[q.get(k)]) s.f = { k, v: q.get(k) };
+  for (const k of ['place', 'subject', 'color']) if (Object.hasOwn(web.groups[k], q.get(k)) && web.groups[k][q.get(k)].some(i => P[i])) s.f = { k, v: q.get(k) };
   return s;
 }
 
@@ -489,7 +490,7 @@ function close() { go({ f: filter, at: web.ids[shown] }, true); }
 document.querySelectorAll('.dir').forEach(b => b.onclick = () => { const [x, y] = b.dataset.d.split(','); glideTo(cam.x + x * W * .7 / cam.z, cam.y + y * H * .55 / cam.z, cam.z); });
 
 stage.addEventListener('click', e => {
-  if (moved) return; const b = e.target.closest('.t'); if (panelKey) { panelKey = null; ui(); dirty = true; }
+  if (moved && e.detail) return; const b = e.target.closest('.t'); if (panelKey) { panelKey = null; ui(); dirty = true; }
   if (!b) return; const t = tiles.get(b.dataset.k); if (!t) return;
   if (t.big) { location.href = '/photos?photo=' + web.ids[t.i]; return; }
   go({ photo: web.ids[t.i], f: filter }, true, [t.cx, t.cy]);

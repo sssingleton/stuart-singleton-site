@@ -154,12 +154,14 @@ async function main() {
   const gone = web.ids.filter(id => !live.has(id)), fresh = gallery.photos.filter(p => !byId.has(p.id));
   const headers = { apikey: SUPA_KEY, authorization: `Bearer ${SUPA_KEY}` };
   let joined = 0;
-  for (const p of fresh.slice(0, PER_RUN)) {
+  // A different stretch of the list each run, so photos still waiting for tags never hold up the ones behind them.
+  const from = fresh.length > PER_RUN ? Math.floor(Math.random() * fresh.length) : 0;
+  for (const p of [...fresh.slice(from), ...fresh.slice(0, from)].slice(0, PER_RUN)) {
     const res = await supaFetch(`${SUPA_URL}/rest/v1/rpc/similar_photos_public?photo=${p.id}&lim=20`, { headers }, `photos like ${p.id}`);
     const similar = await res.json(), r = Array.isArray(similar) && learn(p, similar);
     if (!r) continue;
     const twin = similar.find(s => byId.has(s.photo_id) && live.has(s.photo_id));
-    if (twin.score >= REPEAT && byId.get(twin.photo_id).bw === r.bw) {
+    if (twin && twin.score >= REPEAT && byId.get(twin.photo_id).bw === r.bw) {
       const s = stacks.find(s => s.includes(twin.photo_id)); if (s) s.push(p.id); else stacks.push([twin.photo_id, p.id]);
     }
     recs.push(r); byId.set(r.id, r); joined++;

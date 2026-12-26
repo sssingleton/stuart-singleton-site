@@ -43,7 +43,7 @@ jobs:
           node generate-print-pages.js
           node generate-catalog.js
           node generate-gallery.js
-          node generate-photo-web.js || echo "::warning::The photo web kept its last map; the feeds go on without it."
+          timeout 240 node generate-photo-web.js || echo "::warning::The photo web kept its last map; the feeds go on without it."
           node generate-collection-pages.js
           node generate-sitemap.js
           after_rows=$(wc -l < meta-catalog.csv)
