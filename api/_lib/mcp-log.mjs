@@ -1,6 +1,6 @@
 // Usage counts for the MCP servers on this site, shown on the private tracker (lofi.137music.com/stats).
 // Writes go through log_mcp_event() in Supabase (_sql/mcp-usage-2026-12-26.sql) after the reply is sent,
-// and a failed write never touches the reply. For Sunbalance only the tool name is sent, never its input.
+// and a failed write never touches the reply. For Sunbalance only the tool name is sent, never its input; for deals, the offer but not the search words.
 // Send "x-137-test: 1" with a test request and it isn't counted as a real agent.
 const URL_ = 'https://zbcdeglxwrappriwpxwt.supabase.co/rest/v1/rpc/log_mcp_event';
 // The public anon key, the same one index.html ships.

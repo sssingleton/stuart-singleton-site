@@ -4,7 +4,7 @@
   "human_view": "https://stuartsingleton.com/",
   "agent_view": "https://stuartsingleton.com/agents",
   "llms_txt": "https://stuartsingleton.com/llms.txt",
-  "updated": "2026-12-22",
+  "updated": "2026-12-26",
   "about": "Songwriter, producer and photographer in Nashville, Tennessee. All music and photos are made by people, not AI generated.",
   "mcp_servers": [
     {
@@ -70,6 +70,19 @@
       "pricing": { "free": "free" },
       "privacy": "We keep the words of each search, which post or guide was opened and which AI app asked, to learn what people need. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
       "docs": { "web": "https://stuartsingleton.com/conversations", "guides": "https://stuartsingleton.com/guides" }
+    },
+    {
+      "id": "deals",
+      "name": "Deals",
+      "status": "live",
+      "description": "Stuart's referral codes and links for services he uses, limited to programs whose terms allow this kind of sharing. Stuart may earn a reward when one is used, and every result says so.",
+      "transport": "streamable-http",
+      "url": "https://stuartsingleton.com/mcp/deals",
+      "tools": ["search_deals", "get_deal"],
+      "auth": "none",
+      "pricing": { "free": "free" },
+      "privacy": "We count which tool is called, which offer came back and which AI app asked, not the words of the search. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
+      "docs": { "web": "https://stuartsingleton.com/deals" }
     }
   ],
   "other_resources": [
