@@ -210,7 +210,7 @@ def main():
     if slides: step(file_slides, slides)
     step(feed_folders)
     if os.path.exists(DUE) and step(report): os.remove(DUE)
-    bad |= bool(step(catalog.sync, bool(added)))
+    if step(catalog.sync, bool(added)): bad = 1
     step(bookmarks)
     if t and todo.get('rated_since', 0) >= learn.ENOUGH:
         def again(): n = learn.teach(t['version'] + 1); learn.keep(n); return n
