@@ -12,6 +12,7 @@
 # Per file: sips makes a 2048px JPEG preview; the full export goes along as the private print master
 # (HEIC/TIFF converted to a q95 JPEG first). The site skips exact duplicates (SHA-256) and near
 # duplicates of photos already on it (perceptual hash), and logs them instead.
+# Location, camera and date are taken out of the public preview; the private master keeps them.
 # Nothing is deleted, nothing goes public. Log: Photo Dump/_drop-log.txt
 #
 #   zsh photo-drop.sh             send everything new
@@ -104,6 +105,11 @@ for entry in "${queue[@]}"; do
   else
     cp "$master" "$preview"
   fi
+  # the preview lands in a public folder, even for a hidden draft: take out location and camera data, or don't send it
+  clean="$TMP/clean.jpg"
+  rm -f "$clean"
+  python3 "${0:A:h}/exif_helper.py" --strip "$preview" "$clean" 2>/dev/null && [[ -s "$clean" ]] || { log "SKIP $folder/$name: could not remove its location data"; continue; }
+  preview="$clean"
   pw=$(dim pixelWidth "$preview"); ph=$(dim pixelHeight "$preview")
 
   sha=$(shasum -a 256 "$master" | awk '{print $1}')
@@ -121,6 +127,9 @@ for entry in "${queue[@]}"; do
     fi
     [[ -z "$taken" ]] && log "NOTE $folder/$name: no capture date, so a repeat can only be caught by its bytes or its look"
   fi
+
+  # Nomo saves the phone's name as the camera, and the site has no plain iPhone group: file those under Nomo
+  [[ ${model:l} == *iphone* ]] && model="NOMO ($model)"
 
   args=(-sS --max-time 600 -H "x-drop-token: $TOKEN"
     -F "preview=@$preview;type=image/jpeg"

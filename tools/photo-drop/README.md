@@ -19,8 +19,9 @@ perceptual hash; both are logged as DUPLICATE with the matching photo id (and wh
 `zsh photo-drop.sh --dry-run` lists what would go without sending anything.
 
 ## Pieces
-- `photo-drop.sh` makes the 2048px preview with `sips`, reads camera + date from Spotlight, and posts to the
+- `photo-drop.sh` makes the 2048px preview with `sips`, takes the location data out of it, reads camera + date from Spotlight, and posts to the
   `photo-drop-intake` edge function with the token from the Keychain (service `photo-drop-token`).
+  Photos whose camera reads as an iPhone are filed under Nomo.
 - `com.stuartsingleton.photo-drop.plist` runs it when Web/ or Print/ changes and every 5 minutes, through a
   small background app ("Photo Drop") so macOS can grant it access to Downloads once.
 - Edge function `photo-drop-intake` (snapshot in `_edge_fn_snapshots/`) saves the hidden photo + assets,
