@@ -97,6 +97,9 @@ for entry in "${queue[@]}"; do
   mw=$(dim pixelWidth "$master"); mh=$(dim pixelHeight "$master")
   [[ -z "$mw" || -z "$mh" ]] && { log "SKIP $folder/$name: not an image sips can read"; continue; }
 
+  # sips fills the missing part of a cut-off JPEG with gray and carries on, so check the file is whole first
+  [[ $ext != jpg && $ext != jpeg ]] || python3 "${0:A:h}/exif_helper.py" --strip "$master" /dev/null 2>/dev/null || { log "SKIP $folder/$name: the file is cut off or not a real JPEG"; continue; }
+
   # 2048px web preview
   preview="$TMP/preview.jpg"
   rm -f "$preview"
