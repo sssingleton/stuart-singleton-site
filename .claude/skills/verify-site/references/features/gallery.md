@@ -24,8 +24,8 @@ node tools/verify-site/verify.mjs --route "/photos/web?photo=1899" --expect-text
 ```
 
 ## What fools a tester
-- The wall draws from `gallery.json` first, then the live `photos` table corrects it. Here the table answers empty, which the page treats as a failed load, so you only ever see the saved copy. To test the live path, add a `photos.json` fixture.
-- A photo column the first draw needs must be in `gallery.json` too, or it works here with a fixture and is missing for a second on the live site.
+- The wall draws from `gallery.json` first, then `/api/gallery` (minutes old, shared by all visitors) corrects it. Here `/api/gallery` answers with `gallery.json` too. To test the correction, add an `api.gallery.json` or `photos.json` fixture. Visitors read the `photos` table only when a link needs a photo neither copy has.
+- A photo column the page uses must be in `api/_lib/gallery.mjs`, which builds both copies.
 - The Filter button exists only on phone widths. Desktop shows the tags already open.
 - Pictures are grey placeholders. Real photo loading, thumbnails and sharpness are not proven here.
 - Similar photos and smart search come from the database and answer empty.

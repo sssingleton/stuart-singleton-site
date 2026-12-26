@@ -33,3 +33,7 @@ gallery.json, sitemap.xml and robots.txt every 6 hours (and on demand from the A
 `main` when photos changed. So `git pull` before working on main.
 gallery.json is the saved copy the gallery and shop draw from before the live database answers
 (`applySavedGallery` in index.html). A photo column the first draw needs must be added there too.
+The page then corrects itself from `/api/gallery`, a live copy Vercel shares between all visitors
+(1 to 5 minutes old). Don't add a full read of `photos`, `photo_assets` or `gallery_photo_order` to
+a visitor page: a few at once stalled the database on Dec 25 and 26, 2026. Both copies are built by
+`api/_lib/gallery.mjs`. /mr.manager still reads the tables directly.

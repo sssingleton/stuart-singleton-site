@@ -1,5 +1,6 @@
 {
   "functions": {
+    "api/gallery.mjs": { "includeFiles": "index.html", "maxDuration": 30 },
     "api/conversations.mjs": { "includeFiles": "conversations/index.html" },
     "api/conversations-mcp.mjs": { "includeFiles": "{conversations,guides}/**/*.html" }
   },
