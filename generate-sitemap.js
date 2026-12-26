@@ -59,6 +59,7 @@ const topRoutes = [
   { loc: `${SITE}/3d/lens-hoods`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/watch-case`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/gift-box`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/ring-dish`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/ruler`, priority: '0.5', changefreq: 'monthly' },
 ];
 
