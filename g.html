@@ -277,6 +277,7 @@
       if (d.preview_denied) return renderState('Sign in to preview', 'Previews need your mr.manager login. <a href="/mr.manager/galleries">Sign in here</a>, then use Preview on the gallery.');
       if (d._status === 404) return renderState('Link not recognized', 'Check that you used the full link. If it still doesn’t open, <a href="/contact">message Stuart</a>.');
       if (d.expired) return renderState('This gallery has closed', 'It was available until ' + esc(fmtDate(d.expires_at)) + '. <a href="/contact">Message Stuart</a> if you need it reopened.');
+      if (d._status === 429) return renderState('Too many tries', 'Wait 15 minutes, then open the link from your email or text again.');
       if (!d.photos) return renderState('Something went wrong', 'Please refresh the page in a moment.');
       S.g = d; S.photos = d.photos; S.byId = {}; S.loadedAt = Date.now(); S.preview = !!d.preview;
       if (S.preview) {

@@ -100,3 +100,12 @@ Replaces the web image of a photo already on the site, from the Mac, with no bro
 preview" in /mr.manager: new `photo_assets` preview row, `photos.src` moved to it, old file and row kept for undo.
 Never creates a photo or touches the print master. `generate-feeds.js` now refreshes `/feed-img/<id>.jpg` when
 `src` changes (`feed-img-sources.json`); before, a swapped photo kept its old picture in the shop feeds.
+
+## 2026-12-26: attempt limits, return links, visitor file lists
+SQL: `attempt-limits-and-guards.v1.sql` (run before the functions; `redeem-code` v11 needs `claim_code_use`).
+- `_limit.ts` (one copy per function): counts wrong codes per visitor in `public.rate_hits`, service role only. Right codes are given back. If the counter fails, the visitor is let through.
+- `code-packs` **v1 → v2**, `redeem-code` **v10 → v11**, `download-preset` **v8 → v9**, `client-gallery` **v4 → v5**: attempt limits, 429 with a plain message. `redeem-code` counts uses in one database step.
+- `create-checkout-session` **v38 → v39**, `create-digital-checkout` **v5 → v6**, `create-preset-checkout` **v5 → v6**: `_return.ts` keeps Stripe return links on our own sites; anything else becomes the live site. Prices, sizes and shipping unchanged (732 old/new comparisons). 🔴 A checkout tested on a Vercel preview now returns to the live site.
+- `create-digital-checkout` v6 also limits wrong member codes: past the limit the code is ignored and the normal price applies.
+- Database: visitors no longer list bucket files or read `photo_assets` rows of hidden photos (public image addresses still work; admin unchanged). `site_events` keeps 300 a minute and 50,000 a day from visitors, the rest is dropped quietly. `messages` takes 100 a day.
+- Rollback: redeploy the previous snapshot of a function with verify_jwt:false. `redeem-code.v10.ts` and `create-preset-checkout.v5.ts` were copied from the live versions first.
