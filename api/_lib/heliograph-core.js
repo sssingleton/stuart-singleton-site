@@ -187,20 +187,26 @@ const module = { exports: {} };
 
   /* Lamps. k = typical correlated colour temperature; tint = Lightroom tint that takes out the
      green the light sits above the blackbody line (sodium and fluorescent are spiky, not smooth,
-     so these are the usual starting points, not exact). */
+     so these are the usual starting points, not exact).
+     neutral = how far toward neutral by default, when it isn't NIGHT_NEUTRAL. */
   const LAMPS = {
     candle:      { k: 1850, tint: 0,  name: 'Candlelight',       when: 'Candles, fire, oil lamps' },
-    tungsten:    { k: 2850, tint: 0,  name: 'Tungsten',          when: 'Incandescent bulbs, older house lamps, halogen spots' },
-    warm_led:    { k: 2700, tint: 6,  name: 'Warm LED',          when: 'Warm white LED bulbs, string lights, most homes and bars now' },
+    tungsten:    { k: 2850, tint: 10, name: 'Tungsten',          when: 'Incandescent bulbs, older house lamps, halogen spots' },
+    warm_led:    { k: 2700, tint: 10, name: 'Warm LED',          when: 'Warm white LED bulbs, string lights, most homes and bars now' },
     cool_led:    { k: 5000, tint: 6,  name: 'Cool LED',          when: 'Daylight/cool white LED panels, shops, offices, phone torches' },
     fluorescent: { k: 4000, tint: 18, name: 'Fluorescent',       when: 'Tube lights: garages, stations, older offices (green cast)' },
-    sodium:      { k: 2100, tint: 25, name: 'Sodium Street Light', when: 'Orange high-pressure sodium street lights; can\'t be fully neutral' },
-    led_street:  { k: 4000, tint: 4,  name: 'LED Street Light',  when: 'Newer white LED street lights and car parks' },
+    sodium:      { k: 2100, tint: 25, neutral: 0.7, name: 'Sodium Street Light', when: 'Orange high-pressure sodium street lights; can\'t be fully neutral' },
+    led_street:  { k: 3400, tint: 4,  name: 'LED Street Light',  when: 'Newer white LED street lights and car parks' },
   };
+  /* After dark goes all the way to neutral. Stopping at 70% like daylight leaves far more orange in
+     the warmer the lamp is, and looked too warm (Stuart, Dec 26 2026). Sodium stays at 70%: any
+     cooler and the sky turns bright blue. Values checked against his own night edits. */
+  const NIGHT_NEUTRAL = 1, MIX_TINT = 14;
+  const nightNeutral = id => (LAMPS[id] && LAMPS[id].neutral !== undefined ? LAMPS[id].neutral : NIGHT_NEUTRAL);
   /* Two lights at once (e.g. blue-hour sky and warm lamps): meet in the middle in mired. */
   const mixK = (a, b, f = 0.5) => 1e6 / ((1 - f) * 1e6 / a + f * 1e6 / b);
 
-  const api = { sunPosition, airMass, sceneKelvin, beamXYZ, xyzToCCT, kelvinRGB, whiteLinear, moonPosition, moonPhaseName, moonlightK, LAMPS, mixK };
+  const api = { sunPosition, airMass, sceneKelvin, beamXYZ, xyzToCCT, kelvinRGB, whiteLinear, moonPosition, moonPhaseName, moonlightK, LAMPS, mixK, nightNeutral, MIX_TINT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SolarCore = api;
 })(typeof window !== 'undefined' ? window : this);
 

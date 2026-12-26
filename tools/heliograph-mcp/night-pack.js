@@ -8,31 +8,32 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const S = require('../../labs/heliograph/core.js');
 const ROOT = path.resolve(__dirname, '../..');
 const GROUP = 'Sunbalance Night';
-const NEUTRAL = 0.7; /* same as the Sun Pack: 70% toward neutral, 30% of the mood kept */
-const lr = k => Math.max(2000, Math.round((5500 + NEUTRAL * (k - 5500)) / 50) * 50);
+/* How far toward neutral comes from core.js: all the way, except sodium. */
+const lr = (k, id) => Math.max(2000, Math.round((5500 + S.nightNeutral(id) * (k - 5500)) / 50) * 50);
 const L = S.LAMPS;
 
 const BLUE_HOUR_SKY = 9000; /* sky with the sun 1-4° down (lab twilight model) */
 const moonK = Math.round(S.moonlightK(30, 150, 0.3));
 const presets = [
   ...['candle', 'tungsten', 'warm_led', 'cool_led', 'fluorescent', 'sodium', 'led_street'].map(id => ({
-    source: id, name: L[id].name, lightK: L[id].k, temp: lr(L[id].k), tint: L[id].tint, when: L[id].when,
+    source: id, name: L[id].name, lightK: L[id].k, temp: lr(L[id].k, id), tint: L[id].tint, when: L[id].when,
   })),
   { source: 'moon', name: 'Moonlight', lightK: moonK, temp: lr(moonK), tint: 0,
     when: 'Lit by the moon alone, moon well up. Moonlight is warmer than daylight; this keeps it true' },
-  { source: 'moon_blue', name: 'Moonlit Blue', lightK: moonK, temp: 3400, tint: 0,
+  { source: 'moon_blue', name: 'Moonlit Blue', lightK: moonK, temp: 3100, tint: 0,
     when: 'The way night looks to your eyes: cool and blue. A look, not a correction' },
-  { source: 'mixed', name: 'Blue Hour + Lamps', lightK: Math.round(S.mixK(BLUE_HOUR_SKY, L.tungsten.k)), tint: 0,
+  { source: 'mixed', name: 'Blue Hour + Lamps', lightK: Math.round(S.mixK(BLUE_HOUR_SKY, L.tungsten.k)), tint: S.MIX_TINT,
     when: 'City at blue hour or after: blue sky and warm windows and street lamps. Splits the difference so the sky stays blue and the lamps stay warm' },
 ].map((p, i) => ({ ...p, id: String(i + 1).padStart(2, '0'), temp: p.temp || lr(p.lightK) }));
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const alt = v => `\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${v}</rdf:li>\n    </rdf:Alt>\n   `;
-const uuidFor = s => crypto.createHash('md5').update('sunbalance-night/' + s).digest('hex').toUpperCase();
+/* v2: new ids with the cooler values, so Lightroom doesn't take them for the Dec 18 presets */
+const uuidFor = s => crypto.createHash('md5').update('sunbalance-night/v2/' + s).digest('hex').toUpperCase();
 function xmp(p) {
   const ts = (p.tint >= 0 ? '+' : '') + p.tint;
   const how = p.source === 'moon_blue' ? `Set cooler than neutral on purpose (moonlight ≈ ${p.lightK}K).`
-    : `Light ≈ ${p.lightK}K; Lightroom temp = 5500 + ${NEUTRAL}·(light − 5500), keeping ${Math.round((1 - NEUTRAL) * 100)}% of the mood${p.tint ? `; tint ${ts} takes out the green` : ''}.`;
+    : `Light ≈ ${p.lightK}K, ${S.nightNeutral(p.source) < 1 ? Math.round(S.nightNeutral(p.source) * 100) + '% of the way to neutral' : 'set to neutral'}${p.tint ? `; tint ${ts} takes out the green` : ''}.`;
   const desc = `${p.when}. ${how} Raw files only for true Kelvin. stuartsingleton.com/sunbalance`;
   return { desc, text: `<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -73,10 +74,11 @@ if (process.argv[2]) {
 `${GROUP}: ${out.length} Lightroom / Camera Raw white balance presets for after dark.
 Install: Lightroom > File > Import Develop Profiles and Presets, pick the .xmp files. They land in the group "${GROUP}".
 They only set Temp and Tint. Kelvin is exact on raw files (RAF, DNG, CR2); on JPEG/HEIC treat it as a direction.
-Like the Sun Pack they sit 70% of the way to neutral, so a candle still looks like a candle. Tint takes the green out of fluorescent, LED and sodium light.
+They take the orange out: set to neutral for each light, except sodium (70% of the way) and Moonlit Blue (cool on purpose). For more glow, raise Temp a little. Tint takes the green out of fluorescent, LED and sodium light.
 
 ${out.map(p => `${p.id} ${p.name} (Temp ${p.lightroomTemp}, Tint ${p.tint >= 0 ? '+' : ''}${p.tint}): ${p.when}.`).join('\n')}
 
+If you imported the first version (Dec 18 2026), delete that group in Lightroom before importing these.
 Sodium street lights are nearly one colour (589 nm), so no white balance makes them neutral; 06 makes them amber instead of orange.
 For a photo with a known time and place, the Sunbalance tool works the moon out exactly: stuartsingleton.com/sunbalance
 `);
