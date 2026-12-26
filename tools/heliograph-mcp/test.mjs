@@ -1,6 +1,6 @@
 import handler from '../../api/heliograph-mcp.js';
 import S from '../../api/_lib/heliograph-core.js';
-const call = async (body, method='POST') => { const r = await handler(new Request('https://x/mcp/sunbalance', { method, headers:{'content-type':'application/json', accept:'application/json, text/event-stream'}, body: method==='POST'?JSON.stringify(body):undefined })); const t = await r.text(); return [r.status, t ? JSON.parse(t) : null]; };
+const call = async (body, method='POST') => { const r = await handler(new Request('https://x/mcp/sunbalance', { method, headers:{'x-137-test':'1', 'content-type':'application/json', accept:'application/json, text/event-stream'}, body: method==='POST'?JSON.stringify(body):undefined })); const t = await r.text(); return [r.status, t ? JSON.parse(t) : null]; };
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 let [s, r] = await call({jsonrpc:'2.0', id:1, method:'initialize', params:{protocolVersion:'2025-06-18', capabilities:{}, clientInfo:{name:'t',version:'1'}}});
 ok(s===200 && r.result.protocolVersion==='2025-06-18' && r.result.serverInfo.name==='sunbalance', 'initialize');

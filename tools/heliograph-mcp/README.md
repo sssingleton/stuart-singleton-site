@@ -17,4 +17,4 @@ Rebuild the generated modules after changing `labs/heliograph/core.js`, `tz.js` 
     node tools/heliograph-mcp/night-pack.js [folder to also write the .xmp files]   # Sunbalance Night, built from core.js
     cd tools/heliograph-mcp && node test.mjs
 
-Network: place names use Photon (OpenStreetMap); missing altitude uses Open-Meteo elevation (free, non-commercial only — swap or have callers pass altitude_m before any paid tier). Nothing is logged; the .xmp carries no coordinates.
+Network: place names use Photon (OpenStreetMap); missing altitude uses Open-Meteo elevation (free, non-commercial only — swap or have callers pass altitude_m before any paid tier). Only the tool name is counted, never the inputs; the .xmp carries no coordinates.

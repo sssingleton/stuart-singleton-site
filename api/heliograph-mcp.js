@@ -2,12 +2,13 @@
 // Quiet free beta per Decision 325: sun_white_balance + sun_pack, and after dark night_white_balance + night_pack (Sunbalance Night). No paid tiers,
 // no Triad pack, no upsell copy here until Stuart launches the paid pack.
 // Same maths as the lab (labs/heliograph/core.js, wrapped by tools/heliograph-mcp/build.js).
-// Privacy: coordinates are used for the calculation only. Nothing is logged or stored, and the
+// Privacy: coordinates are used for the calculation only and never stored. Only the tool's name is counted (_lib/mcp-log.mjs), and the
 // .xmp it returns carries the sun height and Kelvin, not the place.
 import S from './_lib/heliograph-core.js';
 import PACK from './_lib/sunbalance-pack.js';
 import NIGHT, { GROUP as NIGHT_GROUP } from './_lib/sunbalance-night-pack.js';
 import tzlookup from './_lib/tz-lookup.js';
+import { mcpLogger, clientName } from './_lib/mcp-log.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -447,7 +448,7 @@ function nightPack(a) {
 }
 
 /* ---------- JSON-RPC ---------- */
-async function handleOne(msg) {
+async function handleOne(msg, note) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg && msg.id, -32600, 'Invalid Request');
   const isNote = msg.id === undefined || msg.id === null;
   const { id, method, params = {} } = msg;
@@ -455,6 +456,7 @@ async function handleOne(msg) {
   switch (method) {
     case 'initialize': {
       const asked = params.protocolVersion;
+      note('connect', { client: clientName(params) });
       return { jsonrpc: '2.0', id, result: {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
@@ -474,6 +476,7 @@ async function handleOne(msg) {
             const hint = unknown.map(k => /date|when|timestamp/i.test(k) && known.includes('time') ? `"${k}" (did you mean "time"?)` : `"${k}"`).join(', ');
             throw new ToolInputError(`Unknown argument${unknown.length > 1 ? 's' : ''}: ${hint}. Accepted: ${known.join(', ')}.`);
           }
+          note(tool.name);
         }
         if (params.name === 'sun_white_balance') return { jsonrpc: '2.0', id, result: await sunWhiteBalance(args) };
         if (params.name === 'sun_pack') return { jsonrpc: '2.0', id, result: sunPack(args) };
@@ -503,14 +506,15 @@ export default async function handler(req) {
 
   const raw = await req.text();
   if (raw.length > 64 * 1024) return json(rpcError(null, -32600, 'Request too large'), 413);
+  const note = mcpLogger(req, 'sunbalance');
   let body;
   try { body = JSON.parse(raw); } catch { return json(rpcError(null, -32700, 'Parse error'), 400); }
 
   if (Array.isArray(body)) {
     if (!body.length) return json(rpcError(null, -32600, 'Invalid Request'), 400);
-    const out = (await Promise.all(body.slice(0, 20).map(handleOne))).filter(Boolean);
+    const out = (await Promise.all(body.slice(0, 20).map(m => handleOne(m, note)))).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: BASE_HEADERS });
   }
-  const out = await handleOne(body);
+  const out = await handleOne(body, note);
   return out ? json(out) : new Response(null, { status: 202, headers: BASE_HEADERS });
 }
