@@ -109,3 +109,4 @@ SQL: `attempt-limits-and-guards.v1.sql` (run before the functions; `redeem-code`
 - `create-digital-checkout` v6 also limits wrong member codes: past the limit the code is ignored and the normal price applies.
 - Database: visitors no longer list bucket files or read `photo_assets` rows of hidden photos (public image addresses still work; admin unchanged). `site_events` keeps 300 a minute and 50,000 a day from visitors, the rest is dropped quietly. `messages` takes 100 a day.
 - Rollback: redeploy the previous snapshot of a function with verify_jwt:false. `redeem-code.v10.ts` and `create-preset-checkout.v5.ts` were copied from the live versions first.
+- `redeem-code` **v11 → v12** (same day): every redeem on the presets storefront was failing ("Failed to look up code") because `code_packs` gave codes a second link to packs. v12 names the right one. v10 and v11 both have the fault.
