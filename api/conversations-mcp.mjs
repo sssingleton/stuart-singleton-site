@@ -8,28 +8,33 @@ const HOME = `${SITE}/conversations`;
 const SERVER = { name: 'conversations', title: 'Conversations by Stuart Singleton', version: '1.0.0', websiteUrl: HOME };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS =
-  'Conversations is Stuart Singleton\'s series of researched answers about the music business, photography and making things. ' +
-  'Use search_conversations to find the passages that answer a question, get_conversation for a full post with its sources, and list_conversations to see what is open and what is coming. ' +
+  'Conversations is Stuart Singleton\'s series of researched answers about the music business, photography and making things. This server also covers his free step-by-step guides. ' +
+  'Use search_conversations to find the passages that answer a question, get_conversation for a full post with its sources or a full guide, and list_conversations to see what is open and what is coming. ' +
   'Posts open on a release date; locked ones show only a title and date, so do not guess at what they say. ' +
-  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest is sourced or labeled as an estimate. Music posts are US-based general information, not legal advice.';
-// Music pieces that began as Conversations and now live in Guides.
-const GUIDES = [['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music']];
+  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest of a Conversation is sourced or labeled as an estimate. Guides are how-tos; most have a plain-text playbook that get_conversation links, and the gear links on their pages may be affiliate links. Music posts are US-based general information, not legal advice.';
+// Every guide listed on /guides, with its topic. Add a new guide here when it goes on that page.
+const GUIDES = [
+  ['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music'],
+  ['build-your-photo-site', 'photo'], ['sell-prints-without-inventory', 'photo'], ['backup-your-photos', 'photo'],
+  ['connect-claude-to-instagram', 'make'], ['second-brain-for-ai', 'make'], ['access-your-files-anywhere', 'make'],
+  ['print-on-demand-merch-store', 'make'], ['home-emergency-kit', 'make'],
+];
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const TOPIC = { type: 'string', enum: Object.keys(TOPICS), description: 'music = music business, photo = photography, make = making things.' };
+const TOPIC = { type: 'string', enum: Object.keys(TOPICS), description: 'music = music business, photo = photography, make = making things, including the guides on AI tools, files, merch and home prep.' };
 const TOOLS = [
   { name: 'search_conversations', title: 'Search Conversations',
-    description: 'Search every open Conversation, related guide and glossary term by meaning-bearing words. Returns the best matching passages with their post, heading and link.',
+    description: 'Search every open Conversation, every guide and the glossary by meaning-bearing words. Returns the best matching passages with their post or guide, heading and link.',
     inputSchema: { type: 'object', properties: {
       query: { type: 'string', description: 'What to look for, e.g. "who collects streaming mechanicals".' }, topic: TOPIC,
       limit: { type: 'integer', minimum: 1, maximum: 15, default: 5 } }, required: ['query'], additionalProperties: false },
     annotations: { title: 'Search Conversations', ...RO } },
   { name: 'get_conversation', title: 'Read one Conversation',
-    description: 'The full text of one open post, by slug, with its sources. A locked post returns its release date instead.',
+    description: 'The full text of one open post (with its sources) or guide, by slug. A locked post returns its release date instead.',
     inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'From search_conversations or list_conversations, e.g. "1000-true-fans".' } }, required: ['slug'], additionalProperties: false },
     annotations: { title: 'Read one Conversation', ...RO } },
   { name: 'list_conversations', title: 'List Conversations',
-    description: 'Every open post, plus what is coming up and when it opens.',
+    description: 'Every open post and guide, plus what is coming up and when it opens.',
     inputSchema: { type: 'object', properties: { topic: TOPIC }, additionalProperties: false },
     annotations: { title: 'List Conversations', ...RO } },
 ];
@@ -65,6 +70,10 @@ export function parsePage(page, meta) {
 }
 
 const parsed = new Map(); // slug|release -> doc, for this warm instance
+// Guide pages carry a contents list, step labels and buttons that read as noise in plain text.
+const guideBody = (page) => page.replace(/<nav class="toc"[\s\S]*?<\/nav>/g, '').replace(/<div class="(?:step-h|btns)"[^>]*>[\s\S]*?<\/div>/g, '');
+const playbookOf = (page) => { const m = /href="(\/guides\/[a-z0-9-]+-playbook\.txt)"/.exec(page); return m ? SITE + m[1] : null; };
+
 async function library() {
   const s = await getSchedule();
   const docs = (await Promise.all(s.posts.filter((p) => p.open).map(async (p) => {
@@ -81,7 +90,7 @@ async function library() {
     if (s.posts.some((p) => p.slug === slug)) continue;
     const guide = await repoFile('guides', `${slug}.html`);
     const page = guide || await repoFile('conversations', slug, 'index.html');
-    if (page) docs.push(parsePage(page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}` }));
+    if (page) docs.push(parsePage(guide ? guideBody(page) : page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}`, playbook: guide ? playbookOf(guide) : null }));
   }
   const gl = await repoFile('conversations', 'glossary', 'index.html');
   const terms = gl ? [...gl.matchAll(/<div class="gt" id="([^"]+)"><dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => ({ id: m[1], term: toText(m[2]), text: toText(m[3]).replace(/ ?Official site$/, '') })) : [];
@@ -134,8 +143,8 @@ async function getOne(a) {
     if (p) return { content: [{ type: 'text', text: `Not open yet: ${upcomingLine(p)}\nReaders can leave an email on that page to get it when it opens.` }], structuredContent: { locked: true, ...upcomingOut(p) } };
     throw new InputError(`No post "${slug}". Use list_conversations to see the slugs.`);
   }
-  const text = `${d.title}\n${d.url}\n\n${d.sections.map((s) => `## ${s.heading}\n${s.text}`).join('\n\n')}` + (d.sources.length ? `\n\n## Sources\n${d.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n')}` : '');
-  return { content: [{ type: 'text', text }], structuredContent: { locked: false, slug: d.slug, title: d.title, topic: TOPICS[d.topic], url: d.url, sources: d.sources } };
+  const text = `${d.title}\n${d.url}\n${d.playbook ? `AI playbook (plain text, made to walk someone through this guide): ${d.playbook}\n` : ''}\n${d.sections.map((s) => `## ${s.heading}\n${s.text}`).join('\n\n')}` + (d.sources.length ? `\n\n## Sources\n${d.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n')}` : '');
+  return { content: [{ type: 'text', text }], structuredContent: { locked: false, slug: d.slug, title: d.title, topic: TOPICS[d.topic], url: d.url, ...(d.playbook ? { playbook: d.playbook } : {}), sources: d.sources } };
 }
 async function list(a) {
   const lib = await library();
