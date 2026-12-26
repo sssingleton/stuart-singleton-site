@@ -1,6 +1,7 @@
 -- Adds the deals MCP server (/mcp/deals) to the usage counts from mcp-usage-2026-12-26.sql.
 -- For deals, item is the offer returned; the search words are never sent or stored.
--- mcp_usage() changes in one place: 'items' now covers Conversations only, so offers don't show up as posts.
+-- mcp_usage() changes in three places: 'items' now covers Conversations only, so offers don't show up as posts,
+-- and 'offers' counts how often each deal was the top offer in a lookup, and 'clients' has room for every server.
 alter table public.mcp_events drop constraint if exists mcp_events_server_check;
 alter table public.mcp_events add constraint mcp_events_server_check check (server in ('sunbalance', 'conversations', 'deals'));
 
@@ -36,8 +37,9 @@ begin
     'totals', (select coalesce(jsonb_agg(t), '[]') from (select server, kind, count(*) n from public.mcp_events where not is_test group by 1, 2) t),
     'days', (select coalesce(jsonb_agg(t), '[]') from (select server, (ts at time zone 'utc')::date as day, kind, count(*) n from public.mcp_events where not is_test and ts >= since group by 1, 2, 3) t),
     'agents', (select coalesce(jsonb_agg(t), '[]') from (select server, (ts at time zone 'utc')::date as day, count(distinct visitor) n from public.mcp_events where not is_test and ts >= since group by 1, 2) t),
-    'clients', (select coalesce(jsonb_agg(t), '[]') from (select server, coalesce(client, '(none)') client, count(*) n from public.mcp_events where not is_test and ts >= since and kind = 'connect' group by 1, 2 order by 3 desc limit 30) t),
+    'clients', (select coalesce(jsonb_agg(t), '[]') from (select server, coalesce(client, '(none)') client, count(*) n from public.mcp_events where not is_test and ts >= since and kind = 'connect' group by 1, 2 order by 3 desc limit 200) t),
     'items', (select coalesce(jsonb_agg(t), '[]') from (select item, count(*) filter (where kind = 'get_conversation') opens, count(*) filter (where kind = 'search_conversations') answers from public.mcp_events where server = 'conversations' and not is_test and ts >= since and item is not null group by 1) t),
+    'offers', (select coalesce(jsonb_agg(t), '[]') from (select item, count(*) n from public.mcp_events where server = 'deals' and not is_test and ts >= since and item is not null group by 1 order by 2 desc) t),
     'searches', (select coalesce(jsonb_agg(t), '[]') from (select ts, q, results, item, client from public.mcp_events where not is_test and kind = 'search_conversations' order by id desc limit 25) t),
     -- People reading the guides on the site, from the same page-view log as /mr.manager.
     'guide_visits', (select coalesce(jsonb_agg(t), '[]') from (select regexp_replace(path, '^/guides/?|/$|\.html$', '', 'g') slug, count(distinct session) n from public.site_events
