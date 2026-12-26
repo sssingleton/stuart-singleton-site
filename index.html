@@ -3070,21 +3070,28 @@ function redrawPhotosIfChanged() {
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
 }
 // A link to a photo or set newer than the saved copy has to wait for the live load.
-function savedGalleryCoversLink(g) {
+// (setsOnly: the shared copy fetches a missing photo by itself, see applySharedGallery.)
+function savedGalleryCoversLink(g, setsOnly) {
   const q = new URLSearchParams(location.search);
   const id = q.get('photo') || q.get('buy');
-  if (id && !g.photos.some(p => String(p.id) === id)) return false;
+  if (id && !setsOnly && !g.photos.some(p => String(p.id) === id)) return false;
   const m = /^\/sets\/([^\/]+)\/?$/.exec(location.pathname);
   const slug = m ? decodeURIComponent(m[1]) : q.get('set');
   return !slug || (g.sets || []).some(s => s.slug === slug);
+}
+// What the database itself said about single photos on this visit. Both copies can be a few
+// minutes behind it, so a photo it called hidden must not come back from them.
+const goneIds = new Set(), confirmedIds = new Set();
+function usePhotosFrom(g, extra) {
+  const have = new Set(g.photos.map(p => String(p.id)));
+  PHOTOS = g.photos.filter(p => !goneIds.has(String(p.id))).map(p => ({ ...p, tags: p.tags || '' }))
+    .concat(extra.filter(p => !have.has(String(p.id))));
 }
 async function applySavedGallery(liveFailed) {
   const g = await window.__savedGallery;
   if (!g || !Array.isArray(g.photos) || !g.photos.length || livePhotosLoaded) return false;
   if (!liveFailed && !savedGalleryCoversLink(g)) return false;
-  // A print link may have loaded its own photo already: keep it if the copy lacks it.
-  const have = new Set(g.photos.map(p => String(p.id)));
-  PHOTOS = g.photos.map(p => ({ ...p, tags: p.tags || '' })).concat(PHOTOS.filter(p => !have.has(String(p.id))));
+  usePhotosFrom(g, PHOTOS);
   if (!GALLERY_RANK.size && Array.isArray(g.order)) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
   if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
   drawPhotos();
@@ -3096,15 +3103,20 @@ async function applySavedGallery(liveFailed) {
 async function applySharedGallery() {
   if (/^\/mr\.manager/.test(location.pathname)) return false;
   let g = null;
-  try { const r = await fetch('/api/gallery'); if (r.ok) g = await r.json(); } catch (e) {}
+  try { const r = await fetch('/api/gallery', { signal: AbortSignal.timeout(10000) }); if (r.ok) g = await r.json(); } catch (e) {}
   if (livePhotosLoaded) return true; // an admin edit loaded live rows meanwhile
   const good = g && Array.isArray(g.photos) && g.photos.length && Array.isArray(g.order);
   if (!good) return drawnSig !== null || applySavedGallery(); // keep the saved copy
-  if (!savedGalleryCoversLink(g)) return false;
-  // A print link may have loaded its own photo already: keep it if the copy lacks it.
-  const have = new Set(g.photos.map(p => String(p.id)));
-  const opened = PHOTOS.filter(p => !have.has(String(p.id)) && String(p.id) === String(_printPhotoId));
-  PHOTOS = g.photos.map(p => ({ ...p, tags: p.tags || '' })).concat(opened);
+  // A link to a photo the copy lacks (just published, or gone) needs that one row, not all of them.
+  const id = new URLSearchParams(location.search).get('photo');
+  if (id && !g.photos.some(p => String(p.id) === id)) {
+    const r = await Promise.race([fetchProductLive(id), new Promise(res => setTimeout(() => res({}), 6000))]);
+    if (livePhotosLoaded) return true;
+    if (r.photo) { confirmedIds.add(id); PHOTOS = PHOTOS.filter(p => String(p.id) !== id).concat(r.photo); }
+  }
+  if (!savedGalleryCoversLink(g, true)) return false;
+  // Keep photos this visit read straight from the database, even if the copy lacks them.
+  usePhotosFrom(g, PHOTOS.filter(p => confirmedIds.has(String(p.id))));
   if (g.order.length) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
   livePhotosLoaded = true;
   if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
@@ -7894,6 +7906,7 @@ async function openProductFast(photoId) {
       live.then(function (r) { return r.photo || r.gone ? r : saved.then(function (s) { return s || r; }); }),
     ]);
     var photo = found.photo;
+    if (photo && !found.saved) confirmedIds.add(String(photo.id));
     if (!photo) {
       // Missing/hidden photo — fall back to the normal shop so the link isn't a dead end.
       dropProduct(photoId);
@@ -7943,6 +7956,8 @@ async function openProductFast(photoId) {
 }
 // Take a photo the database says is hidden back out of what the shop shows.
 function dropProduct(photoId) {
+  goneIds.add(String(photoId));
+  confirmedIds.delete(String(photoId));
   PHOTOS = PHOTOS.filter(function (p) { return String(p.id) !== String(photoId); });
 }
 

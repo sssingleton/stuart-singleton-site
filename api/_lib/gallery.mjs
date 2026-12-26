@@ -3,7 +3,7 @@
 // saved in the repo). Public photos only, and tags that name people are left out.
 const SELECTS = {
   // Same order as loadPhotos() in index.html.
-  photos: 'photos?select=id,src,tags,span,camera,for_sale,mockup_url,mockup_frame_black,mockup_frame_white,mockup_frame_natural,img_w,img_h,title' +
+  photos: 'photos?select=id,src,tags,span,camera,for_sale,mockup_url,mockup_frame_black,mockup_frame_white,mockup_frame_natural,img_w,img_h,title,phash' +
     '&hidden=eq.false&order=sort_order.asc,created_at.desc,id.asc',
   order: 'rpc/gallery_photo_order?order=pos.asc,photo_id.asc',
   masters: 'photo_assets?select=photo_id,width,height&variant=eq.print-master&order=id.asc',
