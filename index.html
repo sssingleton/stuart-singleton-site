@@ -359,73 +359,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     to   { opacity:1; transform:none; filter:none; }
   }
 
-  /* MUSIC PAGE */
-  #music-page { background: #f6f5f2; padding:0; }  /* no `overflow: hidden` — it made this a clipping context and killed the sticky nav once the document became the scroller. Do not re-add; `overflow-x: hidden` is NOT a substitute (it forces overflow-y to auto and recreates the inner scroller). */
-  #music-page::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    background-size: 180px; opacity: .6;
-  }
-  #music-page .page-inner { position: relative; z-index: 1; }
-  #music-page .page-nav { background: #f6f5f2; color: #bbb; }
-  #music-page .back-btn { color: #999; }
-  #music-page .back-btn:hover { color: #111; }
-  .music-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: #c8c4bc; text-transform: uppercase; margin-bottom: 12px; }
-  .music-hero { font-family: var(--display); font-size: clamp(52px,9vw,104px); color: #0f0f0f; line-height: .92; margin-bottom: 18px; letter-spacing: -.02em; }
-  .music-hero em { font-style: italic; color: #c0bbb4; font-weight: 300; font-family: var(--serif); }
-  .music-sub { font-family: var(--sans); font-size: 12px; font-weight: 300; color: #aaa; letter-spacing: .08em; margin-bottom: 52px; }
-  .music-divider { width: 100%; max-width: 640px; height: 1px; background: #e4e0db; margin-bottom: 0; }
-  .track-list { width: 100%; max-width: 640px; }
-  .track-row {
-    display: flex; align-items: center; gap: 18px;
-    padding: 15px 0; border-bottom: 1px solid #eae6e1;
-    font-family: var(--sans); transition: all .22s; cursor: none;
-    position: relative; text-decoration: none; color: inherit;
-  }
-  .track-row:hover { padding-left: 8px; background: #eeecea; margin: 0 -8px; padding-right: 8px; }
-  /* Hover color matches track number — songs tab */
-  .track-row.color-r:hover { background: rgba(192,57,43,0.07) !important; }
-  .track-row.color-b:hover { background: rgba(36,113,163,0.07) !important; }
-  .track-row.color-y:hover { background: rgba(212,172,13,0.07) !important; }
-  .track-num { font-family: var(--mono); font-size: 10px; color: #d4d0cb; width: 18px; flex-shrink: 0; }
-  .track-info { flex: 1; }
-  .track-title { font-size: 13px; font-weight: 400; color: #1a1a1a; letter-spacing: .01em; }
-  .track-meta { font-size: 11px; color: #c0bbb4; margin-top: 2px; letter-spacing: .03em; }
-  .track-arrow { font-family: var(--mono); font-size: 12px; color: #ccc; flex-shrink: 0; transition: color .2s, transform .2s; }
-  .track-row:hover .track-arrow { color: #888; transform: translate(2px,-2px); }
-  .play-btn {
-    width: 30px; height: 30px; border: 1px solid #ddd; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    transition: all .22s; flex-shrink: 0; background: transparent; cursor: none;
-  }
-  .track-row:hover .play-btn { border-color: #111; background: #111; }
-  .track-row:hover .play-btn path { fill: #fff !important; }
-  .music-footer { display: flex; align-items: center; gap: 16px; margin-top: 44px; flex-wrap: wrap; }
-  .music-cta {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
-    text-transform: uppercase; color: #999; text-decoration: none;
-    border-bottom: 1px solid #ddd; padding-bottom: 2px;
-    transition: color .2s, border-color .2s; cursor: none;
-  }
-  .music-cta:hover { color: #111; border-color: #111; }
-  .music-dot { color: #ddd; font-size: 10px; }
-
-  /* YOUTUBE MODAL */
-  #yt-modal {
-    position: fixed; inset: 0; z-index: 800;
-    background: rgba(0,0,0,0.85);
-    display: flex; align-items: center; justify-content: center;
-    opacity: 0; pointer-events: none; transition: opacity .3s;
-  }
-  #yt-modal.active { opacity: 1; pointer-events: all; }
-  #yt-modal-inner { position: relative; width: min(560px, 90vw); background: #111; border: 1px solid #222; }
-  #yt-modal-inner iframe { display: block; width: 100%; aspect-ratio: 16/9; border: none; }
-  #yt-modal-info { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-  #yt-modal-title { font-family: var(--sans); font-size: 13px; color: #fff; }
-  #yt-modal-meta { font-family: var(--mono); font-size: 10px; color: #555; margin-top: 3px; }
-  #yt-modal-close { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; color: #555; background: none; border: none; cursor: none; text-transform: uppercase; transition: color .2s; }
-  #yt-modal-close:hover { color: #fff; }
-
   /* PHOTOS PAGE */
   #photos-page { background: #070707; padding:0; }  /* no `overflow: hidden` — it made this a clipping context and killed the sticky nav once the document became the scroller. Do not re-add; `overflow-x: hidden` is NOT a substitute (it forces overflow-y to auto and recreates the inner scroller). */
   #photos-page .page-nav { background: #070707; color: #2a2a2a; }
@@ -1745,48 +1678,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .mcp-tiers-note{color:#555;font-size:9px}
   .dash-badge.ok{border-color:#363;color:#6a6}
   .dash-badge.info{border-color:#335;color:#88a}
-  .music-tabs { display:flex; gap:0; margin-bottom:32px; border-bottom:1px solid #e4e0db; }
-  .music-tab-btn { font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; padding:10px 24px; background:transparent; border:none; border-bottom:2px solid transparent; color:#bbb; cursor:none; transition:color .2s,border-color .2s; margin-bottom:-1px; }
-  .music-tab-btn:hover { color:#555; }
-  .music-tab-btn.active-songs { color:#111; border-color:#c0392b; }
-  .music-tab-btn.active-beats { color:#fff; border-color:#c0392b; }
-
-  /* Songs: alternating red/blue/yellow on track numbers */
-  #music-page.tab-songs .track-num-r { color:#c0392b; }
-  #music-page.tab-songs .track-num-b { color:#2471a3; }
-  #music-page.tab-songs .track-num-y { color:#d4ac0d; }
-
-  /* Beats mode: black bg, white text, red/blue/yellow accents */
-  #music-page.tab-beats { background:#000; }
-  #music-page.tab-beats .page-nav { background:#000; }
-  #music-page.tab-beats .back-btn { color:#444; }
-  #music-page.tab-beats .back-btn:hover { color:#fff; }
-  #music-page.tab-beats .music-eyebrow { color:#333; }
-  #music-page.tab-beats .music-hero { color:#c0392b; -webkit-text-fill-color:#c0392b; background:none; letter-spacing:.06em; }
-  #music-page.tab-beats .music-sub { color:#444; }
-  #music-page.tab-beats .music-divider { background:#111; }
-  #music-page.tab-beats .music-tabs { border-color:#111; }
-  #music-page.tab-beats .music-tab-btn { color:#444; }
-  #music-page.tab-beats .music-tab-btn:hover { color:#aaa; }
-  #music-page.tab-beats .track-row { border-color:#111; padding-top:22px; padding-bottom:22px; }
-  #music-page.tab-beats .track-row:hover { background:#080808; }
-  /* Beats hover color matches track number */
-  #music-page.tab-beats .track-row.color-r:hover { background: rgba(192,57,43,0.18) !important; }
-  #music-page.tab-beats .track-row.color-b:hover { background: rgba(36,113,163,0.18) !important; }
-  #music-page.tab-beats .track-row.color-y:hover { background: rgba(212,172,13,0.14) !important; }
-  #music-page.tab-beats .track-title { color:#fff; font-size:15px; letter-spacing:.03em; }
-  #music-page.tab-beats .track-meta { color:#555; }
-  #music-page.tab-beats .track-arrow { color:#333; }
-  #music-page.tab-beats .track-row:hover .track-arrow { color:#fff; }
-  #music-page.tab-beats .play-btn { border-color:#222; }
-  #music-page.tab-beats .track-row:hover .play-btn { border-color:#c0392b; background:#c0392b; }
-  /* Beats track numbers: cycle red blue yellow */
-  #music-page.tab-beats .track-num-r { color:#c0392b; }
-  #music-page.tab-beats .track-num-b { color:#2471a3; }
-  #music-page.tab-beats .track-num-y { color:#d4ac0d; }
-  #music-page.tab-beats .music-cta { color:#444; border-color:#222; }
-  #music-page.tab-beats .music-cta:hover { color:#c0392b; border-color:#c0392b; }
-  #music-page.tab-beats .music-dot { color:#222; }
 </style>
 <script src="/meta-pixel.js" async></script>
 </head>
@@ -1803,17 +1694,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="transition-overlay" id="photos-transition"></div>
 <div class="transition-overlay" id="lab-transition"></div>
 <canvas id="matrix-canvas"></canvas>
-
-<!-- YOUTUBE MODAL -->
-<div id="yt-modal">
-  <div id="yt-modal-inner">
-    <iframe id="yt-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-    <div id="yt-modal-info">
-      <div><div id="yt-modal-title"></div><div id="yt-modal-meta"></div></div>
-      <button id="yt-modal-close" onclick="closeYT()">✕ close</button>
-    </div>
-  </div>
-</div>
 
 <!-- CONTACT MODAL -->
 <div id="contact-modal" style="position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;">
@@ -2039,20 +1919,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     /* text links: the words stay put, the area around them answers */
     .bottom-links a, .bottom-links button, #contact-modal button[onclick="closeContact()"], .shop-ship-link, .sf-clear,
     .shop-card-titlelink, .photo-link, .photos-ig, .tag-groups .photo-tag, .print-note button, .ship-limit-note button,
-    .ship-status button, .ship-status a, .cart-dnudge button, .music-cta, #iab-bar a, #iab-bar button { position: relative; }
+    .ship-status button, .ship-status a, .cart-dnudge button, #iab-bar a, #iab-bar button { position: relative; }
     .bottom-links a::after, .bottom-links button::after, #contact-modal button[onclick="closeContact()"]::after, .shop-ship-link::after, .sf-clear::after,
     .shop-card-titlelink::after, .photo-link::after, .photos-ig::after, .tag-groups .photo-tag::after, .print-note button::after, .ship-limit-note button::after,
-    .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, .music-cta::after, #iab-bar a::after, #iab-bar button::after {
+    .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, #iab-bar a::after, #iab-bar button::after {
       content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
     }
     /* these can wrap under the country menu, so their area runs down from the words, not up into it */
     .ship-status button::after, .ship-status a::after { top: 0; transform: none; }
     .photo-links { row-gap: 28px; }
     .tag-groups .tag-group { row-gap: 22px; }
-    .music-tab-btn { min-height: 44px; }
-    .music-footer { row-gap: 28px; }
-    .play-btn { position: relative; }
-    .play-btn::after { content: ''; position: absolute; inset: -8px; }
   }
   /* Phone held sideways: the header and footer left the item list no room, so the whole cart scrolls. */
   @media (hover: none) and (max-height: 480px), (pointer: coarse) and (max-height: 480px) {
@@ -2277,34 +2153,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- Code Sphere -->
 <div id="sphere-container">
   <canvas id="sphere-canvas"></canvas>
-</div>
-
-<!-- MUSIC PAGE -->
-<div class="screen hidden gone" id="music-page">
-  <div class="page-inner">
-    <div class="page-nav">
-      <button class="back-btn" onclick="goBack()">← back</button>
-      <span style="color:#ddd">/</span><span>music</span>
-    </div>
-    <div class="page-content">
-      <div class="music-eyebrow">Songs written &amp; produced by</div>
-      <div class="music-hero">STUART<br><em>Singleton.</em></div>
-      <div class="music-sub">songwriter · producer</div>
-      <div class="music-tabs">
-        <button class="music-tab-btn active-songs" id="tab-songs" onclick="switchMusicTab('songs')">Songs</button>
-        <button class="music-tab-btn" id="tab-beats" onclick="switchMusicTab('beats')">Beats</button>
-      </div>
-      <div class="music-divider"></div>
-      <div class="track-list" id="track-list"></div>
-      <div class="music-footer">
-        <a class="music-cta" href="https://open.spotify.com/playlist/5xpDsfdcCrFmEcV4BAGtkv" target="_blank" rel="noopener">Full Playlist on Spotify ↗</a>
-        <span class="music-dot">·</span>
-        <a class="music-cta" href="https://credits.muso.ai/profile/9e6a5347-f8c0-46e9-a289-d02982ded67b" target="_blank" rel="noopener">Muso.ai ↗</a>
-        <span class="music-dot">·</span>
-        <a class="music-cta" href="https://www.instagram.com/stuartsingleton.wav" target="_blank" rel="noopener">@stuartsingleton.wav ↗</a>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- PHOTOS PAGE -->
@@ -2944,89 +2792,6 @@ function dimAttrs(p) {
 function thumbFallback(src) {
   return String(thumbURL(src, 960, 70)).replace(/"/g, '&quot;');
 }
-
-// ══ TRACKS ══
-const TRACKS = [
-  { num:"01", title:"Rearview", artist:"Luke Lasso", role:"writer / producer", spotify:"0UdpxBj2JbkVtyK37eKVQY", yt:"xt6HggDzMDY" },
-  { num:"02", title:"happy for you", artist:"Stacey Kelleher", role:"writer", spotify:"4X3YqAkHyQqWQxi5pgwaPj", yt:"HN-3kgQuNh0" },
-  { num:"03", title:"I Don't Wanna Know", artist:"Preston Wayne", role:"writer / producer", spotify:"72q09xagLbGM5eo4HvImqI", yt:"gX7zBdtMQFA" },
-  { num:"04", title:"Summertime", artist:"Luke Lasso", role:"writer / producer", spotify:"4cxXqqUrgVboKHj1jV7cXS", yt:"SyeMVKnTp-s" },
-  { num:"05", title:"The Way Things Go", artist:"Luke Lasso", role:"writer / producer", spotify:"3vymu3fBpcisORqtS8KDKh", yt:"qdZEznxADj0" },
-  { num:"06", title:"Icing", artist:"Hew G., Casein, Wonkerz", role:"writer / producer", spotify:"67hn2UvcxQGYxYphwiBsaJ", yt:"xR0xW5AoLvk" },
-  { num:"07", title:"Miracles", artist:"just_omalley", role:"writer / producer", spotify:"10XM2akXy5A2rNwSG2qOuj", yt:"Lqki0jmkQR4" },
-  { num:"08", title:"Dreams", artist:"Jyou, Casein, Wonkerz", role:"writer / producer", spotify:"4tLy74vr5DmehOw4auAtIo", yt:"1Zv3fFfrkgc" },
-  { num:"09", title:"Piece of Cake", artist:"Hew G., Casein, Wonkerz", role:"writer / producer", spotify:"0m8vNfmWERRuTnOFL2LgiI", yt:"xyx8tYE9ZVI" },
-  { num:"10", title:"Blue Jean Crazy", artist:"Laura Bryna", role:"writer", spotify:"5R6rwKrbPCjYzX7P3aZ3mQ", yt:null },
-  { num:"11", title:"soberimwitchu", artist:"Jyou, Casein", role:"writer / producer", spotify:"6xKJYv1SWnFOtFIEFfoOGp", yt:null },
-  { num:"12", title:"addict", artist:"Jyou, Casein", role:"writer / producer", spotify:"1rZlj2GxALeJ3RGcnIl3Zj", yt:null },
-  { num:"13", title:"Who Are You", artist:"Nathan Fouts", role:"writer / producer", spotify:"3dhd1j2RRQjcWsx8aKC5mJ", yt:"q2OqUZxbPkU" },
-  { num:"14", title:"Chocolate", artist:"Hew G., Casein", role:"writer / producer", spotify:"3s8aoIib95wmDK6xuZPKD6", yt:null },
-  { num:"15", title:"Surfboard", artist:"Abraysiv, Casein", role:"writer / producer", spotify:"3JnsSb6zSxDzE8BQHQ5QNe", yt:null },
-  { num:"16", title:"No Pressure", artist:"Goody, Casein", role:"writer / producer", spotify:"1SXbE4fmhRJ0rv00NYh2nL", yt:null }
-];
-
-function renderTracks(tracks) {
-  const list = document.getElementById('track-list');
-  const COLOR_CLASSES = ["color-r","color-b","color-y"];
-  const NUM_CLASSES   = ["track-num-r","track-num-b","track-num-y"];
-  list.innerHTML = tracks.map(t => {
-    const n = parseInt(t.num.replace(/^0+/,""), 10);
-    const idx = n % 3 === 1 ? 0 : n % 3 === 2 ? 1 : 2;
-    const colorCls = COLOR_CLASSES[idx];
-    const numCls   = NUM_CLASSES[idx];
-    const hasYT = !!t.yt;
-    const playBtn = `<button class="play-btn" onclick="event.preventDefault();${hasYT
-      ? `openYT('${t.yt}','${t.title.replace(/'/g,"\\'")}','${t.artist}')`
-      : t.spotify
-        ? `window.open('https://open.spotify.com/track/${t.spotify}','_blank')`
-        : `openYT('${t.yt}','${t.title.replace(/'/g,"\\'")}','${t.artist}')`
-    }" aria-label="Play"><svg width="9" height="11" viewBox="0 0 9 11"><path d="M1 1L8 5.5L1 10V1Z" fill="#ccc"/></svg></button>`;
-    const href = t.spotify ? `https://open.spotify.com/track/${t.spotify}` : `javascript:void(0)`;
-    const targetAttr = t.spotify ? `target="_blank" rel="noopener"` : `onclick="event.preventDefault()"`;
-    return `<a class="track-row ${colorCls}" href="${href}" ${targetAttr}>
-      <div class="track-num ${numCls}">${t.num}</div>${playBtn}
-      <div class="track-info"><div class="track-title">${t.title}</div><div class="track-meta">${t.artist} · ${t.role}</div></div>
-      <div class="track-arrow">↗</div>
-    </a>`;
-  }).join('');
-  addHover('.play-btn');
-}
-
-// == BEATS ==
-var BEATS = [
-  { num:"01", title:"yoru",          artist:"Casein, David Chief", role:"producer", spotify:"4Eg9lHd6ghvEh7ws7YNmAB", yt:null },
-  { num:"02", title:"reimbursement", artist:"Casein, Wonkerz",     role:"producer", spotify:"3uqCGyQePfkza7P0NsqJCT", yt:null },
-  { num:"03", title:"aqueous",       artist:"Casein, Wonkerz",     role:"producer", spotify:"6qUHwRsfHRWZyMREomBois", yt:null },
-  { num:"04", title:"truff",         artist:"Casein, Wonkerz",     role:"producer", spotify:"35ryd6EGdTzmas4iN3NzB3", yt:null },
-  { num:"05", title:"riz",           artist:"Casein",              role:"producer", spotify:null, yt:"4fVD6x7FPm8" },
-  { num:"06", title:"lounge",        artist:"Casein",              role:"producer", spotify:null, yt:"pk-Tq2A1GPM" },
-  { num:"07", title:"locust",        artist:"Casein, David Chief", role:"producer", spotify:null, yt:"z02gy599aZM" },
-  { num:"08", title:"retrospective", artist:"Wonkerz, Casein",     role:"producer", spotify:null, yt:"jXttzcYbjHE" },
-  { num:"09", title:"fees",          artist:"Casein",              role:"producer", spotify:null, yt:"vGbE5jVf98k" },
-  { num:"10", title:"lamana",        artist:"Wonkerz, Casein",     role:"producer", spotify:null, yt:"vcuZTwqe_fA" },
-  { num:"11", title:"tonburi",       artist:"znof, Casein",        role:"producer", spotify:null, yt:"a9BJIF2DR9Y" },
-  { num:"12", title:"kigen",         artist:"Casein",              role:"producer", spotify:null, yt:"-TPzE-FBe3I" },
-  { num:"13", title:"tangie",        artist:"Casein",              role:"producer", spotify:null, yt:"L9rIV1unvJI" },
-  { num:"14", title:"goro",          artist:"Casein",              role:"producer", spotify:null, yt:"NI7M7JRz7Gk" }
-];
-var currentMusicTab = "songs";
-function switchMusicTab(tab) {
-  currentMusicTab = tab;
-  var mp = document.getElementById("music-page");
-  var ts = document.getElementById("tab-songs");
-  var tb = document.getElementById("tab-beats");
-  if (tab === "beats") {
-    mp.classList.add("tab-beats"); mp.classList.remove("tab-songs");
-    ts.classList.remove("active-songs"); tb.classList.add("active-beats");
-    renderTracks(BEATS);
-  } else {
-    mp.classList.remove("tab-beats"); mp.classList.add("tab-songs");
-    ts.classList.add("active-songs"); tb.classList.remove("active-beats");
-    renderTracks(TRACKS);
-  }
-}
-
-renderTracks(TRACKS);
 
 // ══ PHOTOS WITH TAG FILTER ══
 // ══ PHOTOS — load from Supabase ══
@@ -6133,21 +5898,6 @@ async function bulkRetry(key) {
   try { await loadPhotos(); await loadAdminPhotos(); } catch (e) {}
 }
 
-// ══ YOUTUBE ══
-function openYT(videoId, title, artist) {
-  document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  document.getElementById('yt-modal-title').textContent = title;
-  document.getElementById('yt-modal-meta').textContent = artist;
-  document.getElementById('yt-modal').classList.add('active');
-}
-function closeYT() {
-  document.getElementById('yt-modal').classList.remove('active');
-  document.getElementById('yt-iframe').src = '';
-}
-document.getElementById('yt-modal').addEventListener('click', e => {
-  if (e.target === document.getElementById('yt-modal')) closeYT();
-});
-
 // ══ CURSOR ══
 const cursor = document.getElementById('cursor');
 let cursorX = 0, cursorY = 0;
@@ -6163,7 +5913,7 @@ function addHover(sel) {
     el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
   });
 }
-addHover('button, .choice-btn, .track-row, .photo-item, .photo-tag, .photo-link, .photos-ig, .lab-card, .back-btn, .music-cta, .admin-btn, #admin-login-btn, #admin-close, #admin-logout, #yt-modal-close, a');
+addHover('button, .choice-btn, .photo-item, .photo-tag, .photo-link, .photos-ig, .lab-card, .back-btn, .admin-btn, #admin-login-btn, #admin-close, #admin-logout, a');
 
 // ══ SECRET ADMIN TRIGGER ══
 let adminBuffer = '';
@@ -7586,8 +7336,9 @@ function navigate(dest) {
     }, delay);
   };
   if (dest==='music') {
-    const tr=document.getElementById('music-transition'); tr.classList.add('active'); showPage('music-page',500);
-    setTimeout(()=>{tr.classList.remove('active');tr.classList.add('done');},510); setTimeout(()=>tr.classList.remove('done'),1100);
+    // Music has its own pages now (/music and /music/beats); wipe across, then go there.
+    document.getElementById('music-transition').classList.add('active');
+    setTimeout(()=>{ location.href='/music'; }, 450);
   } else if (dest==='photos' || dest==='shop' || dest==='book') {
     const tr=document.getElementById('photos-transition'); tr.classList.add('active'); showPage('photos-page',500);
     setTimeout(()=>{tr.classList.remove('active');tr.classList.add('done');},510); setTimeout(()=>tr.classList.remove('done'),1100);
@@ -7606,6 +7357,9 @@ function navigate(dest) {
   }
 }
 
+// The browser's back button restores this page as it was left, with the wipe still covering it.
+window.addEventListener('pageshow', e => { if (e.persisted) document.getElementById('music-transition').classList.remove('active'); });
+
 // ══ GO BACK ══
 function goBack() {
   // Back steps out of the current mode before it leaves the page. From Shop or
@@ -7618,8 +7372,7 @@ function goBack() {
     if (inner) inner.scrollTop = 0;
     return;
   }
-  closeYT();
-  ['music-page','photos-page','lab-page'].forEach(id=>{
+  ['photos-page','lab-page'].forEach(id=>{
     const el=document.getElementById(id);
     if(el.classList.contains('gone')) return;
     el.classList.remove('page-enter'); el.classList.add('hidden');
@@ -7848,8 +7601,7 @@ function observeTimeline() {
 // ══ WHOAMI — UPDATE GOBACK ══
 const _origGoBack = goBack;
 goBack = function() {
-  closeYT();
-  ['music-page','photos-page','lab-page','whoami-page'].forEach(id=>{
+  ['photos-page','lab-page','whoami-page'].forEach(id=>{
     const el=document.getElementById(id);
     if(el.classList.contains('gone')) return;
     el.classList.remove('page-enter'); el.classList.add('hidden');

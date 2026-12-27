@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><title>Music share previews</title>
+<!-- Draws the animated share previews for /music (?scene=music) and /music/beats (?scene=beats) from the pages' own catalog,
+     covers and sound levels. render.mjs steps window.frame(t) and writes the files. Open it in a browser to watch it loop. -->
+<style>
+@font-face{font-family:"Inter Tight";src:url(/conversations/fonts/inter-tight-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:"Inter Tight";src:url(/conversations/fonts/inter-tight-latin-500-normal.woff2);font-weight:500}
+body{margin:0;background:#888}canvas{display:block;width:1200px;height:630px}
+</style><canvas id="c" width="1200" height="630"></canvas>
+<script src="/music/songs.js"></script><script src="/music/beats.js"></script>
+<script>
+const W=1200,H=630,scene=new URLSearchParams(location.search).get('scene')||'music',x=document.getElementById('c').getContext('2d');
+const SONG_PICKS=['summertime','icing','chocolate'],BEAT_PICKS=['Blackberry Rhino','Flower of Life','chameleon'],HOLD=2.5;
+window.scenes=['music','beats'];window.seconds=3*HOLD;
+const clamp=v=>Math.max(0,Math.min(1,v)),io=v=>(v=clamp(v),v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2),hex=c=>[0,2,4].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,k)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()})`};
+const pic=async(id,s='')=>{const i=new Image();i.src=`/music/covers/${id}${s}.webp`;await i.decode();return i};
+const levels=async id=>{const s=await(await fetch(`/music/levels/${id}.txt`)).text();return(t,b)=>{const f=t*15,i=Math.floor(f),k=f-i,v=n=>parseInt(s[Math.min(s.length/20-1,n)*20+b],16)/15;return v(i)*(1-k)+v(i+1)*k}};
+const type=(w,px,sp=0)=>{x.font=`${w} ${px}px "Inter Tight"`;x.letterSpacing=sp*px+'px'};
+const fitType=(s,w,max,width,sp)=>{let px=max;type(w,px,sp);while(x.measureText(s).width>width)type(w,--px,sp);return px};
+const ring=(cx,cy,r,f)=>{x.beginPath();x.arc(cx,cy,r,0,7);f()};
+/* k = which pick is up, e = how far the change to the next one has come. Sound fades out around each change, so the loop closes. */
+const at=t=>{t=((t%seconds)+seconds)%seconds;const k=Math.floor(t/HOLD),u=t-k*HOLD;return{k,u,e:io((u-HOLD+.62)/.62),loud:clamp((u-.05)/.35)*clamp((HOLD-.55-u)/.3)}};
+
+async function music(){
+  const S=SONGS,small=await Promise.all(S.map(s=>pic(s.img,'-s'))),picks=SONG_PICKS.map(p=>S.findIndex(s=>s.slug===p)),big=await Promise.all(picks.map(i=>pic(S[i].img))),lev=await Promise.all(picks.map(i=>levels(S[i].id)));
+  const w=62,P=520;
+  return t=>{
+    const{k,u,e,loud}=at(t),a=picks[k],b=picks[(k+1)%3],K=(k+1)%3;
+    const wide=S.map((_,i)=>w+(P-w)*((i===a?1-e:0)+(i===b?e:0))),left=i=>wide.slice(0,i).reduce((s,v)=>s+v,0);
+    const view=i=>i*w-(W-P)/2,cam=view(a)*(1-e)+view(b)*e;
+    x.fillStyle='#000';x.fillRect(0,0,W,H);
+    S.forEach((s,i)=>{
+      const X=left(i)-cam,ww=wide[i];if(X>W||X+ww<0)return;
+      const open=clamp((ww-w)/(P-w)),v=lev[k](u+3,i%20)*loud,base=34+22*Math.sin(i*1.7),y=open*62+(1-open)*(base+(1-v)*150*loud);
+      x.fillStyle=mix(s.c[0],s.c[2],open);x.fillRect(X,y,ww+.6,H-y);
+      if(open<.5){
+        x.globalAlpha=1-open*2;x.drawImage(small[i],X,y,w,w);
+        x.save();x.translate(X+w/2,y+w+18);x.rotate(Math.PI/2);x.fillStyle='#'+s.c[1];x.textBaseline='middle';type(500,31,-.025);x.fillText(s.t,0,1);x.restore();x.globalAlpha=1;
+      }
+    });
+    for(const[i,n]of[[a,k],[b,K]]){
+      const open=clamp((wide[i]-w)/(P-w)),show=io((open-.55)/.45);if(!show)continue;
+      const s=S[i],X=left(i)-cam;x.save();x.beginPath();x.rect(X,0,wide[i],H);x.clip();x.globalAlpha=show;
+      const q=330*(.8+.2*show),cx=X+36+165,cy=20+165;x.shadowColor='#0007';x.shadowBlur=40;x.shadowOffsetY=20;x.fillStyle='#fff';x.fillRect(cx-q/2,cy-q/2,q,q);x.shadowColor='transparent';
+      x.drawImage(big[n],cx-q/2+14,cy-q/2+14,q-28,q-28);
+      x.fillStyle='#'+s.c[3];x.textBaseline='alphabetic';const px=fitType(s.t,700,92,P-70,-.045);x.fillText(s.t,X+32,392+px*.62);
+      type(500,30);fitType(s.a,500,30,P-76,0);x.fillText(s.a,X+36,392+px*.62+44);
+      for(let j=0;j<56;j++){const h=5+44*Math.pow(lev[n](j/2,8),1.4);x.globalAlpha=show*(j/56<(n===k?u:0)/HOLD*.5+.12?1:.3);x.fillRect(X+37+j*8,560-h/2,5,h)}
+      x.restore();
+    }
+  };
+}
+
+async function beats(){
+  const R=BEAT_PICKS.map(n=>RECORDS.find(r=>r.t===n));if(R.some(r=>!r))throw Error('Missing record');
+  const big=await Promise.all(R.map(r=>pic(r.id))),lev=await Promise.all(R.map(r=>levels(TRACKS[r.k[0]][0]))),strip=await Promise.all(RECORDS.slice(0,24).map(r=>pic(r.id,'-s')));
+  const q=430,L=64,T=52,cy=T+q/2;
+  const record=(n,cx,ang)=>{
+    const r=q*.48;x.save();x.shadowColor='#0009';x.shadowBlur=44;x.shadowOffsetY=22;x.fillStyle='#0b0b0d';ring(cx,cy,r,()=>x.fill());x.restore();
+    x.lineWidth=1.1;x.strokeStyle='#232328';for(let g=r*.4;g<r-4;g+=3.4)ring(cx,cy,g,()=>x.stroke());
+    const c=x.createConicGradient(1.05,cx,cy);[[0,0],[.05,.25],[.12,0],[.48,0],[.54,.17],[.61,0],[1,0]].forEach(([p,o])=>c.addColorStop(p,`rgba(255,255,255,${o})`));x.fillStyle=c;ring(cx,cy,r,()=>x.fill());
+    x.save();x.translate(cx,cy);x.rotate(ang);ring(0,0,r*.34,()=>x.clip());x.drawImage(big[n],-r*.34,-r*.34,r*.68,r*.68);x.restore();
+  };
+  return t=>{
+    const{k,u,e,loud}=at(t),K=(k+1)%3,A=R[k],B=R[K],ink=mix(A.c[3],B.c[3],e);
+    x.fillStyle=mix(A.c[2],B.c[2],e);x.fillRect(0,0,W,H);
+    const slide=.6-.57*io((u-HOLD+.72)/.3)+0,back=io((u-HOLD+.32)/.32),out=u>HOLD-.32?.03+.57*back:slide,cx=L+q*.48+q*out;
+    x.strokeStyle=ink;x.lineWidth=1.6;let n=0;
+    for(let g=q*.48+28;g<1150;g+=30,n++){const v=lev[k](u+3,n%20)*loud,amp=v*v*40;x.globalAlpha=Math.max(.07,.24-n*.007)+v*.14;x.beginPath();
+      for(let s=0;s<=160;s++){const th=s/160*Math.PI*2,rr=g+amp*Math.sin(th*(3+n%5)+t*Math.PI*2/seconds*(n%2?2:-2)+n);x[s?'lineTo':'moveTo'](cx+Math.cos(th)*rr,cy+Math.sin(th)*rr)}x.stroke()}
+    x.globalAlpha=1;const now=u>HOLD-.32?K:k;
+    record(now,cx,t/seconds*Math.PI*2*4);
+    x.save();x.shadowColor='#0008';x.shadowBlur=48;x.shadowOffsetY=26;x.fillStyle='#000';x.fillRect(L,T,q,q);x.restore();
+    x.drawImage(big[k],L,T,q,q);x.globalAlpha=e;x.drawImage(big[K],L,T,q,q);x.globalAlpha=1;
+    const words=(r,o)=>{if(o<=0)return;x.globalAlpha=o;x.fillStyle='#'+r.c[3];x.textBaseline='alphabetic';const X=790,ws=r.t.split(' '),lines=ws.length>2?[ws.slice(0,-1).join(' '),ws[ws.length-1]]:ws;
+      const px=Math.min(...lines.map(l=>fitType(l,700,96,W-X-44,-.05)));type(700,px,-.05);lines.forEach((l,i)=>x.fillText(l,X,250+(i-(lines.length-1)/2)*px*.95));
+      type(500,30);x.fillText(r.a.replace(' & ',' and '),X+3,250+(lines.length-1)/2*px*.95+52)};
+    words(A,1-clamp(e*2.2));words(B,clamp(e*2.2-1.2));
+    strip.forEach((im,i)=>{const v=lev[k](u+3,i%20)*loud,y=H-46-v*18;x.globalAlpha=1;x.drawImage(im,i*64,y,64.5,64.5)});
+  };
+}
+window.ready=Promise.all([document.fonts.load('700 90px "Inter Tight"'),document.fonts.load('500 30px "Inter Tight"')]).then(()=>({music,beats})[scene]()).then(f=>{window.frame=f;f(0);
+  if(!navigator.webdriver){const go=n=>{f(n/1000);requestAnimationFrame(go)};requestAnimationFrame(go)}});
+</script>

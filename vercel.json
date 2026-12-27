@@ -6,6 +6,7 @@
   },
   "redirects": [
     { "source": "/r/:code([A-Za-z0-9-]{3,24})", "destination": "/shop?ref=:code", "permanent": false },
+    { "source": "/beats", "destination": "/music/beats", "permanent": false },
     { "source": "/camera-gear", "destination": "/gear#camera", "permanent": false },
     { "source": "/camera-gear.html", "destination": "/gear#camera", "permanent": false },
     { "source": "/S137devhub", "destination": "/S137devhub/", "permanent": false },
@@ -45,6 +46,8 @@
     { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
     { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
+    { "source": "/music", "destination": "/music/index.html" },
+    { "source": "/music/beats", "destination": "/music/beats/index.html" },
     { "source": "/photos/web", "destination": "/labs/photo-web/index.html" },
     { "source": "/fonts", "destination": "/labs/type-library/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
