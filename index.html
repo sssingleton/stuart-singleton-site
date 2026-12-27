@@ -899,6 +899,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   @media (max-width: 900px) { #photos-page.gal-on .photo-masonry { --gg: 14px; } }
   @media (max-width: 600px) { #photos-page.gal-on .photo-masonry { --gg: 8px; } #photos-page.gal-on .photo-item { border-radius: 3px; } }
 
+  /* ── PHONE MENU: one row of section tabs, one view switch, one row of cameras + Filter ──
+     Filter lives in #tag-cloud, after the cameras, so on phones the cloud is pulled up over the
+     camera row's right end. It keeps its own box because gxOpenColl scrolls to it. */
+  .cam-set { display: contents; }
+  .nav-name { display: none; }
+  .pm-more, .cam-make { white-space: pre; }  /* touch buttons are flex boxes, which would drop the space between the words */
+  @media (max-width: 600px) {
+    #photos-page { --pad: 20px; }
+    #photos-page .nav-crumb, #photos-page .photos-eyebrow, #photos-page .pm-more, #photos-page .cam-make { display: none; }
+    #photos-page .nav-name { display: block; margin-left: auto; letter-spacing: .16em; }
+    #photos-page.gal-on .nav-name { color: #767676; }
+    #photos-page .photos-sub { margin-bottom: 14px; }
+
+    #photos-page .photos-mode-toggle { flex-wrap: nowrap; justify-content: space-between; gap: 0; margin-bottom: 20px; border-bottom: 1px solid #dedbd4; }
+    #photos-page .photos-mode-toggle .pm-btn { border: 0; padding: 0; min-height: 44px; font-size: 11px; letter-spacing: .1em; color: #6f6a61; }
+    #photos-page .photos-mode-toggle .pm-btn.active { color: #111; box-shadow: 0 1px 0 #111, inset 0 -1px 0 #111; }
+    #photos-page.gal-on .photos-mode-toggle { border-color: #e6e6e6; margin-bottom: 16px; }
+
+    #photos-page .camera-filter { gap: 6px 0; margin-bottom: 12px; }
+    #photos-page .view-toggle { order: -1; display: flex; width: 100%; margin: 0; }
+    #photos-page .view-toggle .view-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0; font-size: 11px; letter-spacing: .1em; color: #6f6f6f; border-color: #dcdcdc; }
+    #photos-page .view-toggle .view-btn.active { background: #111; border-color: #111; color: #fff; }
+    #photos-page .cam-set { display: flex; gap: clamp(10px, 4vw, 16px); }
+    #photos-page .cam-set .cam-btn { display: inline-block; border: 0; padding: 0; min-height: 44px; font-size: 11px; letter-spacing: .04em; color: #6f6f6f; }
+    #photos-page .cam-set .cam-btn.active { color: #111; text-decoration: underline; text-underline-offset: 6px; }
+    #photos-page .cam-set .cam-btn .cam-count { display: inline-block; font-size: 9px; margin-left: 4px; color: #767676; }
+
+    #photos-page .tag-cloud { margin-bottom: 8px; }
+    #photos-page .camera-filter:has(.cam-set) + .tag-cloud { margin-top: -56px; pointer-events: none; }
+    #photos-page .tag-cloud > * { pointer-events: auto; }
+    #photos-page .tag-cloud .tag-toggle { display: flex; width: fit-content; margin-left: auto; border: 0; padding: 0; min-height: 44px; gap: 6px; font-size: 11px; letter-spacing: .04em; color: #111; }
+    #photos-page .tag-cloud .tag-active-row { margin: 4px 0 8px; }
+    #photos-page .tag-cloud .tag-groups { margin: 8px 0 24px; }
+  }
+
   /* stacked print set tile */
   #photos-page.gal-on .photo-item.stack-item { background: none; overflow: visible; border-radius: 0; }
   .stk-cards { position: relative; width: 100%; }
@@ -2037,6 +2072,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     #svc-form-wrap .bk-flex { min-height: 44px; }
 
     /* text links: the words stay put, the area around them answers */
+    .shop-card-titlelink { display: block; }  /* inline, a title on two lines got an area only as wide as its short second line */
     .bottom-links a, .bottom-links button, #contact-modal button[onclick="closeContact()"], .shop-ship-link, .sf-clear,
     .shop-card-titlelink, .photo-link, .photos-ig, .tag-groups .photo-tag, .print-note button, .ship-limit-note button,
     .ship-status button, .ship-status a, .cart-dnudge button, .music-cta, #iab-bar a, #iab-bar button { position: relative; }
@@ -2312,7 +2348,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="page-inner">
     <div class="page-nav">
       <button class="back-btn" onclick="goBack()">← back</button>
-      <span style="color:#1c1c1c">/</span><span>photos</span>
+      <span class="nav-crumb" style="color:#1c1c1c">/</span><span class="nav-crumb">photos</span><span class="nav-name">Stuart Singleton</span>
     </div>
     <div class="page-content">
       <div class="photos-eyebrow">Stuart Singleton</div>
@@ -2322,8 +2358,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- GALLERY / SHOP TOGGLE -->
       <div class="photos-mode-toggle">
         <button class="pm-btn" id="pm-gallery" onclick="setPhotoMode('gallery')">Gallery</button>
-        <button class="pm-btn" id="pm-shop" onclick="setPhotoMode('shop')">Shop Prints</button>
-        <button class="pm-btn" id="pm-book" onclick="setPhotoMode('book')">Book a Shoot</button>
+        <button class="pm-btn" id="pm-shop" onclick="setPhotoMode('shop')">Shop<span class="pm-more"> Prints</span></button>
+        <button class="pm-btn" id="pm-book" onclick="setPhotoMode('book')">Book<span class="pm-more"> a Shoot</span></button>
         <!-- Presets is a fourth "mode" that lives on its own app (stuarts-presets.*, same paper
              look, own checkout — Decision 286). A link styled as the toggle, not a JS mode. -->
         <a class="pm-btn pm-btn-link" id="pm-presets" href="/shop/profiles" onclick="event.preventDefault();try{ssTrack('presets_click',{m:{from:photoMode}})}catch(e){}setShopTab('profiles')" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Presets</a>
@@ -3350,9 +3386,10 @@ function renderCameraFilter() {
   if (cams.length <= 1) { el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
-  el.innerHTML = cams.map(c =>
-    `<button class="cam-btn ${activeCamera===c?'active':''}" onclick="setCamera('${c}')">${CAMERA_LABELS[c]||c}<span class="cam-count">${counts[c]}</span></button>`
-  ).join('') + views;
+  // .cam-set only lays out on phones (its own row, beside Filter); elsewhere it is display: contents.
+  el.innerHTML = '<span class="cam-set">' + cams.map(c =>
+    `<button class="cam-btn ${activeCamera===c?'active':''}" onclick="setCamera('${c}')">${(CAMERA_LABELS[c]||c).replace('Fujifilm ', '<span class="cam-make">Fujifilm </span>')}<span class="cam-count">${counts[c]}</span></button>`
+  ).join('') + '</span>' + views;
   addHover('.cam-btn');
 }
 
