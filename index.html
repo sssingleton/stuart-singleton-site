@@ -901,7 +901,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* ── PHONE MENU: one row of section tabs, one view switch, one row of cameras + Filter ──
      Filter lives in #tag-cloud, after the cameras, so on phones the cloud is pulled up over the
-     camera row's right end. It keeps its own box because gxOpenTag scrolls to it. */
+     camera row's right end. It keeps its own box because gxOpenColl scrolls to it. */
   .cam-set { display: contents; }
   .nav-name { display: none; }
   .pm-more, .cam-make { white-space: pre; }  /* touch buttons are flex boxes, which would drop the space between the words */
@@ -919,7 +919,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     #photos-page .camera-filter { gap: 6px 0; margin-bottom: 12px; }
     #photos-page .view-toggle { order: -1; display: flex; width: 100%; margin: 0; }
-    #photos-page .view-toggle .view-btn { flex: 1; padding: 0; font-size: 11px; letter-spacing: .1em; color: #6f6f6f; border-color: #dcdcdc; }
+    #photos-page .view-toggle .view-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0; font-size: 11px; letter-spacing: .1em; color: #6f6f6f; border-color: #dcdcdc; }
     #photos-page .view-toggle .view-btn.active { background: #111; border-color: #111; color: #fff; }
     #photos-page .cam-set { display: flex; gap: clamp(10px, 4vw, 16px); }
     #photos-page .cam-set .cam-btn { display: inline-block; border: 0; padding: 0; min-height: 44px; font-size: 11px; letter-spacing: .04em; color: #6f6f6f; }
