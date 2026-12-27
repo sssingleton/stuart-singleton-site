@@ -125,6 +125,9 @@ if (!inOrder.length || inOrder.some((n, i) => n !== pad(i + 1))) {
   fail(HUB, `Conversations are numbered 01, 02, 03 with no gaps or repeats. The cards have: ${inOrder.map(n => n || 'none').join(', ') || 'no numbers'}.`,
     'renumber the cards. If a post became a guide, move the later posts down, on their pages, slides and share previews too.');
 }
+for (const [, n, slug] of hub.matchAll(/<p class="k">No\. (\d+)[\s\S]*?href="\/conversations\/([a-z0-9-]+)"/g)) {
+  if (n !== numbers.get(slug)) fail(HUB, `Conversations number: "Start here" says ${n} for ${slug}, its card says ${numbers.get(slug) || 'nothing'}.`, 'use the same number in both.');
+}
 for (const file of files.filter(f => /^conversations\/[^/]+\/index\.html$/.test(f))) {
   const slug = file.split('/')[1], page = read(file);
   const shown = [...page.matchAll(/Conversations No\. (\d+)|<span>No\. (\d+)<\/span>/g)].map(m => m[1] || m[2]);
