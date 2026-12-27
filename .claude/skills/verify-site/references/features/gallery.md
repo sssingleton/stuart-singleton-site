@@ -27,6 +27,7 @@ node tools/verify-site/verify.mjs --route "/photos/web?photo=1899" --expect-text
 - The wall draws from `gallery.json` first, then `/api/gallery` (minutes old, shared by all visitors) corrects it. Here `/api/gallery` answers with `gallery.json` too. To test the correction, add an `api.gallery.json` or `photos.json` fixture. Visitors read the `photos` table only when a link needs a photo neither copy has.
 - A photo column the page uses must be in `api/_lib/gallery.mjs`, which builds both copies.
 - The Filter button exists only on phone widths. Desktop shows the tags already open.
+- At 600 px and under the menu is its own layout: short tab names (Shop, Book, X-T5), a full-width All photos / Sets / Web switch, then the cameras with Filter on the same row. Filter is `#tag-cloud` pulled up over the camera row, so check that taps reach both.
 - Pictures are grey placeholders. Real photo loading, thumbnails and sharpness are not proven here.
 - Similar photos and smart search come from the database and answer empty.
 - The photo web reads `gallery.json` and `labs/photo-web/web.json`, never the database. A photo missing from `web.json` is missing from the web only: `generate-photo-web.js` adds it once it has smart tags.
