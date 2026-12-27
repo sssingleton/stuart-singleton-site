@@ -25,7 +25,7 @@ New post pages need `<script src="/conversations/visits.js" defer></script>` bef
 
 ## File names carry rules, CI checks them
 `node tools/check-file-rules.mjs` runs on every pull request; run it before pushing. It covers frozen
-`.v<N>` snapshots, generated files, and one source per edge function, and each error says how to fix it.
+`.v<N>` snapshots, generated files, one source per edge function, and Conversations numbers (01, 02, 03, no gaps), and each error says how to fix it.
 
 ## Generated files are rebuilt by CI
 `.github/workflows/rebuild-shop-feeds.yml` rebuilds the shop feeds, print and collection pages, catalogs,
