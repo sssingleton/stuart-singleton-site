@@ -115,6 +115,9 @@ body{--room:#cfcfd4;--ink:#17171c;background:var(--room);color:var(--ink);transi
 }
 @media(min-width:761px) and (max-height:760px){#words{padding-top:72px}#title{margin-top:8px}.deck{margin-top:16px}#list{margin-top:14px}#words .links{margin-top:14px}#src{display:none}}
 @media(max-width:760px) and (max-height:720px){body{--S:21vh;--strip:64px}#title{font-size:32px}.deck{margin-top:8px}.deck .wave{height:34px}.pbtn{width:48px;height:48px}#words{padding:12px 0 8px}#list{margin-top:8px;min-height:47px}#words .links{margin-top:8px}#strip .y::before{display:none}}
+/* Phones give the sleeve's room to the bar while it is up */
+@media(max-width:760px) and (min-height:721px){body:not(.here){--S:calc(min(56vw,29vh) - 56px)}}
+@media(max-width:760px) and (max-height:600px){body:not(.here){--S:calc(21vh - 32px);--strip:40px}}
 @media(min-width:761px) and (max-height:480px){body{--strip:52px;--S:44vh}#words{padding:14px 0 8px}#eyebrow{position:absolute;clip-path:inset(50%)}#find{display:none}#title{font-size:34px;margin-top:0;padding-right:110px}#words .links,#strip .y::before{display:none}#list{min-height:46px}}
 </style>
 </head>
@@ -187,7 +190,7 @@ body{--room:#cfcfd4;--ink:#17171c;background:var(--room);color:var(--ink);transi
     at = i; pick = k != null ? k : Math.max(0, r.tr.findIndex(function (t) { return t.u; }));
     body.style.setProperty('--room', '#' + r.c[2]); body.style.setProperty('--ink', '#' + r.c[3]); body.style.setProperty('--dir', dir);
     btns.forEach(function (b, n) { if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    center(i, first); words();
+    center(i, first); words(); $('list').scrollTop = 0; var now = $('list').querySelector('[aria-current]'); if (now && pick) now.scrollIntoView({ block: 'nearest' });
     var big = new Image(), src = '/music/covers/' + r.id + '.webp'; big.src = src;
     var swap = function () {
       if (id !== turn) return;
