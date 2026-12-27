@@ -1,6 +1,7 @@
 // Renders an animated share preview: node tools/og-motion/render.mjs <version> [post slug]
 // No slug = the /conversations page (conversations.html); with a slug = that post's scene (posts.html).
-// Writes conversations/img/og-<conversations or slug>-<version>.png (still = first frame) and .mp4. Needs playwright and ffmpeg.
+// music or beats as the slug = the /music and /music/beats pages (music.html), written as music/og/<slug>-<version>.jpg and .mp4.
+// Everything else writes conversations/img/og-<conversations or slug>-<version>.png (still = first frame) and .mp4. Needs playwright and ffmpeg.
 // Chat apps cache previews by address, so use a new version each time the art changes, then update the og tags.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -13,7 +14,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), FPS = 30;
 const [version, slug] = process.argv.slice(2);
 if (!/^[a-z0-9]+$/.test(version || '') || !/^[a-z0-9-]*$/.test(slug || '')) { console.error('Usage: node tools/og-motion/render.mjs <version, e.g. m1> [post slug]'); process.exit(1); }
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const MUSIC = slug === 'music' || slug === 'beats';
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const server = createServer(async (q, r) => {
   const f = path.join(ROOT, path.normalize(new URL(q.url, 'http://x').pathname));
   try { const b = await readFile(f); r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); }
@@ -22,18 +24,18 @@ await once(server, 'listening');
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  await page.goto(`http://127.0.0.1:${server.address().port}/tools/og-motion/${slug ? `posts.html?post=${slug}` : 'conversations.html'}`);
-  if (slug && !await page.evaluate(s => window.posts.includes(s), slug)) throw new Error('No scene for ' + slug + ' in posts.html');
+  await page.goto(`http://127.0.0.1:${server.address().port}/tools/og-motion/${MUSIC ? `music.html?scene=${slug}` : slug ? `posts.html?post=${slug}` : 'conversations.html'}`);
+  if (slug && !MUSIC && !await page.evaluate(s => window.posts.includes(s), slug)) throw new Error('No scene for ' + slug + ' in posts.html');
   await page.evaluate(() => window.ready);
   const total = Math.round(await page.evaluate(() => window.seconds) * FPS);
-  const shot = t => page.evaluate(t => { window.frame(t); return document.getElementById('c').toDataURL('image/png').split(',')[1]; }, t).then(s => Buffer.from(s, 'base64'));
-  const out = path.join(ROOT, `conversations/img/og-${slug || 'conversations'}-${version}`);
-  await writeFile(out + '.png', await shot(0));
+  const shot = (t, type = 'image/png') => page.evaluate(([t, type]) => { window.frame(t); return document.getElementById('c').toDataURL(type, .92).split(',')[1]; }, [t, type]).then(s => Buffer.from(s, 'base64'));
+  const out = path.join(ROOT, MUSIC ? `music/og/${slug}-${version}` : `conversations/img/og-${slug || 'conversations'}-${version}`), still = MUSIC ? '.jpg' : '.png';
+  await writeFile(out + still, await shot(0, MUSIC ? 'image/jpeg' : 'image/png'));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = once(ff, 'close');
   for (let i = 0; i < total; i++) if (!ff.stdin.write(await shot(i / FPS))) await once(ff.stdin, 'drain');
   ff.stdin.end();
   if ((await done)[0] !== 0) throw new Error('ffmpeg failed');
-  console.log(`${total} frames, ${(total / FPS).toFixed(1)} s -> ${path.relative(ROOT, out)}.png and .mp4`);
+  console.log(`${total} frames, ${(total / FPS).toFixed(1)} s -> ${path.relative(ROOT, out)}${still} and .mp4`);
 } finally { await browser.close(); server.close(); }
