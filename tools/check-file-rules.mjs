@@ -3,7 +3,8 @@
      node tools/check-file-rules.mjs [base]     base = commit to compare with (default: where this branch left origin/main)
    1. Frozen:    a file or folder with .v<N> in its name can be added, never changed or removed.
    2. Generated: a generated file matches its source, or changes only together with its generator.
-   3. One source: a function with .v<N> snapshots has no unversioned copy that looks current. */
+   3. One source: a function with .v<N> snapshots has no unversioned copy that looks current.
+   4. Numbered:  Conversations run 01, 02, 03 with no gaps, and each post shows the same number everywhere. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -110,6 +111,32 @@ for (const file of files) {
   if (fn) {
     fail(file, `One source per function: ${fn} has versioned snapshots, so an unversioned copy looks current when it may not be.`,
       `if this is what is deployed, save it as ${SNAPSHOTS}${fn}.v<N>.ts and log it in VERSIONS.md. Otherwise delete it.`);
+  }
+}
+
+/* ---- 4. Conversations numbers: no gaps, and the same number on the card, the page and the share preview ---- */
+const HUB = 'conversations/index.html', SCENES = 'tools/og-motion/posts.html';
+const hub = read(HUB) || '', scenes = read(SCENES) || '';
+const pad = n => String(n).padStart(2, '0');
+const numbers = new Map([...hub.matchAll(/<article class="card[\s\S]*?<\/article>/g)].map(([c]) =>
+  [(c.match(/href="\/conversations\/([a-z0-9-]+)"/) || [])[1], (c.match(/<span>No\. (\d+)<\/span>/) || [])[1]]));
+const inOrder = [...numbers.values()].sort();
+if (!inOrder.length || inOrder.some((n, i) => n !== pad(i + 1))) {
+  fail(HUB, `Conversations are numbered 01, 02, 03 with no gaps or repeats. The cards have: ${inOrder.map(n => n || 'none').join(', ') || 'no numbers'}.`,
+    'renumber the cards. If a post became a guide, move the later posts down, on their pages, slides and share previews too.');
+}
+for (const file of files.filter(f => /^conversations\/[^/]+\/index\.html$/.test(f))) {
+  const slug = file.split('/')[1], page = read(file);
+  const shown = [...page.matchAll(/Conversations No\. (\d+)|<span>No\. (\d+)<\/span>/g)].map(m => m[1] || m[2]);
+  if (!shown.length && !numbers.has(slug)) continue; // the glossary has no number
+  const want = numbers.get(slug);
+  if (!shown.length || shown.some(n => n !== want)) {
+    fail(file, `Conversations number: the card on /conversations says ${want || 'nothing'}, this page says ${[...new Set(shown)].join(', ') || 'nothing'}.`, 'use the same number in both.');
+  }
+  const scene = (scenes.match(new RegExp(`'${slug}':\\{no:'(\\d+)'`)) || [])[1];
+  if (scene && scene !== want) {
+    fail(SCENES, `Conversations number: the share preview for ${slug} says ${scene}, its card says ${want || 'nothing'}.`,
+      `fix the number there, then run: node tools/og-motion/render.mjs <new version> ${slug}   and update the page's og tags.`);
   }
 }
 

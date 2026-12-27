@@ -46,7 +46,7 @@ const SCENES={
     }}},
 
   /* the subscription doesn't follow what you play: the coin empties the last line and leaves */
-  'where-your-spotify-money-goes':{no:'04',seconds:7.4,start:0,make(){
+  'where-your-spotify-money-goes':{no:'02',seconds:7.4,start:0,make(){
     const ls=block(['YOUR MONEY','DOESN’T FOLLOW','WHAT YOU PLAY.'],1030),cap=ls[0].cap,gap=cap*1.4,ys=[0,1,2].map(k=>272+k*gap),r=cap*.46;
     const rest={x:L+ls[0].width+r*1.75,y:ys[0]},SWEEP=2.5,END=3.9,right=L+ls[2].width,g0=ls[0].glyphs,IN=4.5,STEP=.17,land=i=>IN+i*STEP,top=ys[0]-cap/2-r,far=W+r*2;
     const path=[{t:1.3,...rest,r},{t:1.85,x:far-r*1.7,y:rest.y-20,r,h:60},{t:SWEEP,x:far-r*1.7,y:ys[2],r,h:0},{t:END,x:-r*2,y:ys[2],r,h:0},{t:END+.01,x:-r*2,y:top-30,r,h:0},...g0.map((g,i)=>({t:land(i),x:L+g.mid,y:top,r,h:i?cap*.34:0})),{t:land(g0.length-1)+.32,...rest,r,h:cap*.45}];
@@ -59,7 +59,7 @@ const SCENES={
     }}},
 
   /* tape drifts, samples rebuild exactly; the question stays open */
-  'analog-vs-digital-recording':{no:'05',seconds:6.4,start:0,make(){
+  'analog-vs-digital-recording':{no:'03',seconds:6.4,start:0,make(){
     const [a,d]=block(['ANALOG','DIGITAL'],800),q=line('WHICH ONE IS MORE ACCURATE?'),ya=212,yd=ya+a.cap*1.3,yq=560,r=a.cap*.2;
     const pad=document.createElement('canvas');pad.width=W;pad.height=H;const g=pad.getContext('2d',{willReadFrequently:true});
     const word=(l,y,c)=>{g.clearRect(0,0,W,H);M.letters(g,l,[],{x:L,y,ink:c})};
@@ -82,7 +82,7 @@ const SCENES={
     }}},
 
   /* each pixel measures one color, the other two are estimated */
-  'why-film-looks-different':{no:'06',seconds:7.2,start:.9,make(){
+  'why-film-looks-different':{no:'04',seconds:7.2,start:.9,make(){
     const [a,b]=block(['MOST CAMERAS GUESS','2 OF EVERY 3 COLORS.']),RGB=['#B4252F','#2F7D4B','#2B55A6'],r=92,cy=440,cx=[0,1,2].map(k=>W/2+(k-1)*360),STEP=1.8,seq=[1,0,1,2];
     return t=>{
       const n=Math.floor(t/STEP)%4,u=t-Math.floor(t/STEP)*STEP,shake=.3*Math.pow(1-clamp(u/.8),2)*clamp(u/.06);
@@ -98,7 +98,7 @@ const SCENES={
     }}},
 
   /* a screen photo is one capture, a film print is light crossing three times */
-  'film-vs-digital':{no:'07',seconds:8,start:0,make(){
+  'film-vs-digital':{no:'05',seconds:8,start:0,make(){
     const [d,f]=block(['DIGITAL','FILM'],720),one=line('1',200,d.size),nums=['1','2','3'].map(s=>line(s,200,d.size)),yd=208,yf=455,r=d.cap*.25,NX=W-L-one.width*2.45;
     const LIGHT='#F0A63C',CLEAR=1.1,GONE=1.5,A=2.2,B=3.4,LEN=.95,end=L+f.width+r*2.5,from=-r*2;
     const trips=[[A,from,L+d.width+r*2.5,yd],[B,from,end,yf],[B+LEN+.15,end,from,yf],[B+2*LEN+.3,from,end,yf]];
@@ -120,7 +120,7 @@ const SCENES={
     }}},
 
   /* the four sun heights in the post's table */
-  'sunbalance':{no:'08',seconds:8,start:0,make(){
+  'sunbalance':{no:'06',seconds:8,start:0,make(){
     const ls=block(['WHAT COLOR','IS THE LIGHT','RIGHT NOW?'],690),cap=ls[0].cap,gap=cap*1.4,ys=[0,1,2].map(k=>178+k*gap);
     const S=[{deg:5,k:2650,y:425,x:985,sky:[244,160,84],sun:[190,48,28]},{deg:10,k:3450,y:360,x:1000,sky:[245,192,132],sun:[226,96,40]},{deg:30,k:4600,y:268,x:1000,sky:[240,221,190],sun:[240,160,60]},{deg:90,k:5100,y:185,x:985,sky:[232,228,218],sun:[250,200,92]}];
     const stops=[0,1,2,3,2,1,0],move=.5,first=1,rgb=c=>`rgb(${c.map(Math.round)})`,hor=520;
@@ -129,7 +129,7 @@ const SCENES={
       let i=0;while(i<5&&t>=first+(i+1)*(8-first)/6)i++;const len=(8-first)/6,q=t<first?0:inOut((t-first-i*len)/move),a=S[stops[i]],b=S[stops[i+1]],m=k=>mix(a[k],b[k],q),mc=k=>a[k].map((v,j)=>mix(v,b[k][j],q));
       x.fillStyle=rgb(mc('sky'));x.fillRect(0,0,W,H);
       const sx=m('x'),sy=m('y'),g=x.createRadialGradient(sx,sy,60,sx,sy,420);g.addColorStop(0,'rgba(255,240,205,.75)');g.addColorStop(1,'rgba(255,240,205,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-      ball(sx,sy,88,rgb(mc('sun')));mast('08',INK,INK);
+      ball(sx,sy,88,rgb(mc('sun')));mast('06',INK,INK);
       ls.forEach((l,k)=>put(l,ys[k]));
       x.fillStyle=INK;x.fillRect(0,hor,W,H-hor);
       const n=nums[stops[i]],o=nums[stops[i+1]],kx=W-L-n.k.width;
@@ -139,7 +139,7 @@ const SCENES={
     }}},
 
   /* knock the IN off INDEPENDENT */
-  'independent-artist':{no:'09',seconds:7,start:2.35,make(){
+  'independent-artist':{no:'07',seconds:7,start:2.35,make(){
     const q=line('NEED A TEAM?',760),w=line('INDEPENDENT'),y=432,yq=205,cut=w.glyphs[2].mid-w.glyphs[2].w/2,r=w.cap*.24;
     const HIT=1.55,FALL=3.3,BACK=5.3,qx=L+w.width-cut+14,mark=line('?',400,w.size);
     return t=>{
@@ -158,7 +158,7 @@ const SCENES={
     }}},
 
   /* Please Please Me: tracks 3, 4, 5, 10, 12 and 14 are covers */
-  'cover-songs':{no:'10',seconds:8.7,start:4.6,make(){
+  'cover-songs':{no:'08',seconds:8.7,start:4.6,make(){
     const [a,b,q]=block(['THE BEATLES’ FIRST ALBUM:','6 OF 14 WERE COVERS.','WHERE DID COVERS GO?']),how=line('HOW MANY WERE COVERS?',9999,a.size),covers=[3,4,5,10,12,14];
     const n=14,gap=12,s=(WIDE-gap*(n-1))/n,y0=430,hh=150,IN=1.2,STEP=.19,land=i=>IN+i*STEP,r=24,lab=Array.from({length:14},(_,i)=>line(String(i+1),9999,40)),TELL=land(13)+.05,OUT=6,HOME=7.7;
     return t=>{
