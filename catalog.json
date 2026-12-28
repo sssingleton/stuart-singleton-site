@@ -11,9 +11,1930 @@
   "shop": "https://stuartsingleton.com/shop",
   "currency": "USD",
   "priceModel": "Set print prices plus shipping at cost, worked out at checkout for the destination country (37 countries). Unframed prints $17 to $97. Framed prints $110 to $275. Canvas $60 to $179, float framed canvas $110 to $279. Posters (170gsm satin) $21 to $30. A size is offered only when the photo has enough resolution to print it sharply without cropping (200 DPI for paper and framed, 150 DPI for canvas and posters).",
-  "generatedAt": "2026-12-27T22:24:34.714Z",
-  "count": 577,
+  "generatedAt": "2026-12-28T02:35:22.164Z",
+  "count": 613,
   "products": [
+    {
+      "id": 2097,
+      "title": "Pendant Lights in a Corner, Gatlinburg",
+      "description": "Three pendant lights hang where angled walls meet",
+      "url": "https://stuartsingleton.com/p?id=2097",
+      "printPage": "https://stuartsingleton.com/print/print-2097",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798318034729_xb3w.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2087,
+      "title": "Dried Wildflowers in Late Light",
+      "description": "Dried wildflowers glow gold in a field under a blue sky",
+      "url": "https://stuartsingleton.com/p?id=2087",
+      "printPage": "https://stuartsingleton.com/print/print-2087",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317942671_cjb2.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2074,
+      "title": "Pink Daisies Close Up, Cheekwood",
+      "description": "A pink daisy with a yellow center stands in front of a soft bank of flowers",
+      "url": "https://stuartsingleton.com/p?id=2074",
+      "printPage": "https://stuartsingleton.com/print/print-2074",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317820361_ph4j.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2073,
+      "title": "Round Seed Heads Against a Teal Sky, Cheekwood",
+      "description": "Round pale blooms rise from a field against a teal sky",
+      "url": "https://stuartsingleton.com/p?id=2073",
+      "printPage": "https://stuartsingleton.com/print/print-2073",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317811609_2eb9.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2064,
+      "title": "Columned Building at Night, Abingdon",
+      "description": "A columned building lit from below against a black sky",
+      "url": "https://stuartsingleton.com/p?id=2064",
+      "printPage": "https://stuartsingleton.com/print/print-2064",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317727733_1rpk.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2056,
+      "title": "Pile of Old Photographs, Abingdon",
+      "description": "Loose black and white snapshots lie piled on top of each other",
+      "url": "https://stuartsingleton.com/p?id=2056",
+      "printPage": "https://stuartsingleton.com/print/print-2056",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317651170_5py4.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2012,
+      "title": "Passing Train at Night, Abingdon",
+      "description": "Train cars blur past below a bright moon",
+      "url": "https://stuartsingleton.com/p?id=2012",
+      "printPage": "https://stuartsingleton.com/print/print-2012",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317221375_ccuq.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2011,
+      "title": "Light Down the Tracks, Abingdon",
+      "description": "A bright light flares above the tracks between dark trees",
+      "url": "https://stuartsingleton.com/p?id=2011",
+      "printPage": "https://stuartsingleton.com/print/print-2011",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317212597_dzan.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 2000,
+      "title": "Goldfish Over Blue Gravel",
+      "description": "An orange and white goldfish swims past driftwood and tall plants in a tank",
+      "url": "https://stuartsingleton.com/p?id=2000",
+      "printPage": "https://stuartsingleton.com/print/print-2000",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798317110137_y6ol.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1967,
+      "title": "Tilted Memorial Cross, Sewanee",
+      "description": "The cross leans across the frame against a clouded sky",
+      "url": "https://stuartsingleton.com/p?id=1967",
+      "printPage": "https://stuartsingleton.com/print/print-1967",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316800439_p4x8.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1930,
+      "title": "Old Brick Building in Silhouette, Nashville",
+      "description": "A row of brick buildings stands low under a white sky",
+      "url": "https://stuartsingleton.com/p?id=1930",
+      "printPage": "https://stuartsingleton.com/print/print-1930",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316445403_0clm.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1929,
+      "title": "Tower Under Construction, Nashville",
+      "description": "An unfinished tower rises beside power lines",
+      "url": "https://stuartsingleton.com/p?id=1929",
+      "printPage": "https://stuartsingleton.com/print/print-1929",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316435094_7v6y.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1927,
+      "title": "Downtown Towers Repeated, Nashville",
+      "description": "Lit towers stack above a downtown street at night",
+      "url": "https://stuartsingleton.com/p?id=1927",
+      "printPage": "https://stuartsingleton.com/print/print-1927",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316414690_apkd.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1912,
+      "title": "Lone Pine at Dusk, Breckenridge",
+      "description": "One pine stands above a dark ridge in the last light",
+      "url": "https://stuartsingleton.com/p?id=1912",
+      "printPage": "https://stuartsingleton.com/print/print-1912",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316269316_mrj0.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1911,
+      "title": "Glass Tube and Window Light, Breckenridge",
+      "description": "A glass tube crosses a blurred window in close detail",
+      "url": "https://stuartsingleton.com/p?id=1911",
+      "printPage": "https://stuartsingleton.com/print/print-1911",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316259501_box5.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1910,
+      "title": "Blue Light on the Night Bus, Breckenridge",
+      "description": "A strip of blue light runs along the ceiling of a bus at night",
+      "url": "https://stuartsingleton.com/p?id=1910",
+      "printPage": "https://stuartsingleton.com/print/print-1910",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316248043_u4hz.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 1905,
+      "title": "String Lights by the Roofline, Gatlinburg",
+      "description": "Bare bulbs trail past a wooden roofline",
+      "url": "https://stuartsingleton.com/p?id=1905",
+      "printPage": "https://stuartsingleton.com/print/print-1905",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1798316199569_5zfn.jpg?width=1200&quality=80&resize=contain",
+      "tags": [],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
     {
       "id": 1899,
       "title": "Colored Light Trails in Winter Motion Blur at Night, Nashville No. 3",
@@ -74304,313 +76225,144 @@
       ]
     },
     {
-      "id": 335,
-      "title": "Town Courtyard, Versailles",
-      "description": "A pale stone courtyard and mansard roofs in the town of Versailles. Classic French architecture photography",
-      "url": "https://stuartsingleton.com/p?id=335",
-      "printPage": "https://stuartsingleton.com/print/europe-france-versailles-335",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774800482968.jpg?width=1200&quality=80&resize=contain",
+      "id": 210,
+      "title": "Gare de Lyon Clock Tower, Paris",
+      "description": "The Gare de Lyon station and clock tower in Paris, in black and white. Classic Paris architecture photography",
+      "url": "https://stuartsingleton.com/p?id=210",
+      "printPage": "https://stuartsingleton.com/print/france-europe-paris-210",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837662818.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "travel",
+        "day",
+        "france",
+        "europe",
+        "black & white",
+        "paris",
+        "outdoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "title": "Window Grid and Palms, San Juan",
+      "description": "Palms reflected in tall hotel windows in San Juan, in black and white. Minimal architecture photography",
+      "url": "https://stuartsingleton.com/p?id=178",
+      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-178",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835914027.JPG?width=1200&quality=80&resize=contain",
       "tags": [
         "architecture",
-        "city",
-        "color",
-        "day",
-        "europe",
-        "france",
-        "versailles",
-        "travel",
-        "outdoor"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 44
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        },
-        {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 44
-        }
-      ]
-    },
-    {
-      "id": 207,
-      "title": "Cobblestone Lane, Versailles",
-      "description": "A cobblestone lane between pale buildings in Versailles, in black and white. Quiet French street photography",
-      "url": "https://stuartsingleton.com/p?id=207",
-      "printPage": "https://stuartsingleton.com/print/europe-france-hotel-207",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837448491.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
         "black & white",
-        "europe",
-        "france",
-        "day",
+        "city",
         "hotel",
-        "travel",
-        "outdoor"
-      ],
-      "camera": "nomo",
-      "aspectRatio": "2688:4032",
-      "aspectRatioDecimal": 1.5,
-      "pixelWidth": 2688,
-      "pixelHeight": 4032,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 17,
-        "max": 188
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 17
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-FAP-8X12",
-          "label": "8x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 31
-        },
-        {
-          "sku": "GLOBAL-CFPM-MOTH-8X12",
-          "label": "8x12in Framed",
-          "framed": true,
-          "material": "framed",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 60
-        },
-        {
-          "sku": "GLOBAL-CAN-12X18",
-          "label": "12x18in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 88
-        },
-        {
-          "sku": "GLOBAL-CAN-16X24",
-          "label": "16x24in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 118
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-12X18",
-          "label": "12x18in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 148
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-16X24",
-          "label": "16x24in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 188
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-BLP-12X18",
-          "label": "12x18in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 24
-        },
-        {
-          "sku": "GLOBAL-BLP-16X24",
-          "label": "16x24in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 30
-        }
-      ]
-    },
-    {
-      "id": 171,
-      "title": "Ryman Auditorium at Night, Nashville",
-      "description": "The Ryman Auditorium glowing at night in downtown Nashville, in black and white. Iconic Nashville architecture photography",
-      "url": "https://stuartsingleton.com/p?id=171",
-      "printPage": "https://stuartsingleton.com/print/nashville-171",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774803728816.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "city",
-        "nashville",
-        "black & white",
-        "outdoor",
-        "night"
-      ],
-      "camera": "nomo",
-      "aspectRatio": "2688:4032",
-      "aspectRatioDecimal": 1.5,
-      "pixelWidth": 2688,
-      "pixelHeight": 4032,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 17,
-        "max": 188
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 17
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-FAP-8X12",
-          "label": "8x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 31
-        },
-        {
-          "sku": "GLOBAL-CFPM-MOTH-8X12",
-          "label": "8x12in Framed",
-          "framed": true,
-          "material": "framed",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 60
-        },
-        {
-          "sku": "GLOBAL-CAN-12X18",
-          "label": "12x18in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 88
-        },
-        {
-          "sku": "GLOBAL-CAN-16X24",
-          "label": "16x24in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 118
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-12X18",
-          "label": "12x18in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 148
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-16X24",
-          "label": "16x24in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 188
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-BLP-12X18",
-          "label": "12x18in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 24
-        },
-        {
-          "sku": "GLOBAL-BLP-16X24",
-          "label": "16x24in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 30
-        }
-      ]
-    },
-    {
-      "id": 215,
-      "title": "Figure in the Streets at Night, Saint-Paul-de-Vence",
-      "description": "A figure walking the narrow stone streets of Saint-Paul-de-Vence at night, in black and white. French Riviera photography",
-      "url": "https://stuartsingleton.com/p?id=215",
-      "printPage": "https://stuartsingleton.com/print/france-europe-saint-paul-de-vence-215",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837953945.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "travel",
-        "black & white",
-        "outdoor",
         "night",
-        "france",
-        "europe",
-        "saint paul de vence"
+        "outdoor",
+        "travel",
+        "puerto rico",
+        "san juan",
+        "reflection"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -74841,17 +76593,18 @@
       ]
     },
     {
-      "id": 191,
-      "title": "Church Steeple on Main Street, Franklin, Tennessee",
-      "description": "A church steeple and storefronts on a Franklin, Tennessee street, in black and white. Small town street photography",
-      "url": "https://stuartsingleton.com/p?id=191",
-      "printPage": "https://stuartsingleton.com/print/franklin-191",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836459218.JPG?width=1200&quality=80&resize=contain",
+      "id": 171,
+      "title": "Ryman Auditorium at Night, Nashville",
+      "description": "The Ryman Auditorium glowing at night in downtown Nashville, in black and white. Iconic Nashville architecture photography",
+      "url": "https://stuartsingleton.com/p?id=171",
+      "printPage": "https://stuartsingleton.com/print/nashville-171",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774803728816.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "franklin",
-        "night",
+        "city",
+        "nashville",
+        "black & white",
         "outdoor",
-        "black & white"
+        "night"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -74959,23 +76712,974 @@
       ]
     },
     {
-      "id": 178,
-      "title": "Window Grid and Palms, San Juan",
-      "description": "Palms reflected in tall hotel windows in San Juan, in black and white. Minimal architecture photography",
-      "url": "https://stuartsingleton.com/p?id=178",
-      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-178",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835914027.JPG?width=1200&quality=80&resize=contain",
+      "id": 207,
+      "title": "Cobblestone Lane, Versailles",
+      "description": "A cobblestone lane between pale buildings in Versailles, in black and white. Quiet French street photography",
+      "url": "https://stuartsingleton.com/p?id=207",
+      "printPage": "https://stuartsingleton.com/print/europe-france-hotel-207",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837448491.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "architecture",
+        "black & white",
+        "europe",
+        "france",
+        "day",
+        "hotel",
+        "travel",
+        "outdoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "title": "Quiet Street Corner, Paris",
+      "description": "A quiet street corner and trees in Paris, in black and white. Minimal French street photography",
+      "url": "https://stuartsingleton.com/p?id=203",
+      "printPage": "https://stuartsingleton.com/print/france-versailles-203",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837209062.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
         "black & white",
         "city",
-        "hotel",
+        "france",
+        "versailles"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "title": "Figure in the Streets at Night, Saint-Paul-de-Vence",
+      "description": "A figure walking the narrow stone streets of Saint-Paul-de-Vence at night, in black and white. French Riviera photography",
+      "url": "https://stuartsingleton.com/p?id=215",
+      "printPage": "https://stuartsingleton.com/print/france-europe-saint-paul-de-vence-215",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837953945.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "travel",
+        "black & white",
+        "outdoor",
+        "night",
+        "france",
+        "europe",
+        "saint paul de vence"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 288,
+      "title": "Gulf Glimpse Between White Villas, 30A",
+      "description": "A sliver of the Gulf and a palm show between white stucco houses with red tile roofs, seen from a balcony on Florida's 30A, in Aerochrome style color",
+      "url": "https://stuartsingleton.com/p?id=288",
+      "printPage": "https://stuartsingleton.com/print/aerochrome-beach-30a-288",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775062677717.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "aerochrome",
+        "beach",
+        "30A",
+        "florida",
+        "color",
+        "day",
+        "outdoor",
+        "sky",
+        "travel"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 284,
+      "title": "Graffiti Tag Under a Yellow Arch, Nashville",
+      "description": "A graffiti tag scrawled on dark glass sits under a glowing yellow arch at night in Nashville. Gritty and bright at the same time",
+      "url": "https://stuartsingleton.com/p?id=284",
+      "printPage": "https://stuartsingleton.com/print/nashville-284",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775062361187.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "color",
+        "nashville",
+        "indoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 283,
+      "title": "Tunnel Arch to a Pink Path, Nashville",
+      "description": "Looking out from a dark arched tunnel onto a gravel path through pink tinted grass and trees, in Aerochrome style infrared color near Nashville",
+      "url": "https://stuartsingleton.com/p?id=283",
+      "printPage": "https://stuartsingleton.com/print/aerochrome-nashville-283",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775062323063.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "aerochrome",
+        "day",
+        "color",
+        "outdoor",
+        "nashville"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 279,
+      "title": "Warm Light Streaks Abstract, Nashville",
+      "description": "Streaks of warm red and pink light sweep across a dark frame in a long exposure abstract made in Nashville. Motion and color with no fixed subject",
+      "url": "https://stuartsingleton.com/p?id=279",
+      "printPage": "https://stuartsingleton.com/print/abstract-ethereal-nashville-279",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061585193.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "abstract",
+        "color",
+        "ethereal",
+        "nashville"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 278,
+      "title": "Dried Globe Amaranth Behind Glass",
+      "description": "Dried pink and white globe amaranth blooms press against glass, with reflections layered over the flowers. Soft, faded color like an old botanical print",
+      "url": "https://stuartsingleton.com/p?id=278",
+      "printPage": "https://stuartsingleton.com/print/flowers-278",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061553528.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "city",
+        "color",
+        "nature",
+        "flowers",
+        "day",
+        "indoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "title": "Church Steeple on Main Street, Franklin, Tennessee",
+      "description": "A church steeple and storefronts on a Franklin, Tennessee street, in black and white. Small town street photography",
+      "url": "https://stuartsingleton.com/p?id=191",
+      "printPage": "https://stuartsingleton.com/print/franklin-191",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836459218.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "franklin",
         "night",
         "outdoor",
-        "travel",
-        "puerto rico",
-        "san juan",
-        "reflection"
+        "black & white"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -75099,6 +77803,719 @@
         "outdoor",
         "europe",
         "france"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 277,
+      "title": "Red Room in Soft Focus, Nashville",
+      "description": "A blurred, glowing interior in warm red and peach tones, with a sliver of blue light at the top. A dreamy abstract made in Nashville",
+      "url": "https://stuartsingleton.com/p?id=277",
+      "printPage": "https://stuartsingleton.com/print/abstract-nashville-ethereal-277",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061507525.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "abstract",
+        "color",
+        "nashville",
+        "indoor",
+        "ethereal"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 275,
+      "title": "Bare Bulb Under a Lampshade, Nashville",
+      "description": "Looking straight up into a lampshade at a bare bulb, everything washed in deep red light in a Nashville interior. Simple geometry and heavy color",
+      "url": "https://stuartsingleton.com/p?id=275",
+      "printPage": "https://stuartsingleton.com/print/nashville-275",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061442353.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "color",
+        "indoor",
+        "nashville"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 274,
+      "title": "Fringe Shadows on Red, Nashville",
+      "description": "Dark fringe and its shadows hang against a glowing red wall in a Nashville interior. Saturated, moody and nearly abstract",
+      "url": "https://stuartsingleton.com/p?id=274",
+      "printPage": "https://stuartsingleton.com/print/abstract-nashville-274",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061412594.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "abstract",
+        "color",
+        "nashville",
+        "indoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 270,
+      "title": "Swirling Greenery with Glow, Nashville",
+      "description": "Leafy greenery swirls around a soft column of glowing light points in this in camera abstract made outdoors near Nashville. It feels like looking down into a hidden pool",
+      "url": "https://stuartsingleton.com/p?id=270",
+      "printPage": "https://stuartsingleton.com/print/abstract-nashville-270",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775061236894.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "abstract",
+        "outdoor",
+        "nashville",
+        "nature",
+        "color"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 267,
+      "title": "Creek Light Patterns Up Close, Nashville",
+      "description": "A tighter, higher contrast look at light dancing on a shallow Nashville creek, with pebbles and dark stones showing through the shimmering, rippled water",
+      "url": "https://stuartsingleton.com/p?id=267",
+      "printPage": "https://stuartsingleton.com/print/ethereal-nashville-abstract-267",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775060866370.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "ethereal",
+        "color",
+        "nature",
+        "nashville",
+        "outdoor",
+        "day",
+        "abstract"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 248,
+      "title": "Teal Lights in the Branches, Nashville",
+      "description": "Tiny teal lights sparkle through a tangle of branches under a blooming lamp flare at a holiday light display at night in Nashville. Cool and ethereal",
+      "url": "https://stuartsingleton.com/p?id=248",
+      "printPage": "https://stuartsingleton.com/print/nashville-ethereal-248",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774965692610.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "night",
+        "nashville",
+        "ethereal",
+        "outdoor",
+        "color"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -75448,20 +78865,23 @@
       ]
     },
     {
-      "id": 210,
-      "title": "Gare de Lyon Clock Tower, Paris",
-      "description": "The Gare de Lyon station and clock tower in Paris, in black and white. Classic Paris architecture photography",
-      "url": "https://stuartsingleton.com/p?id=210",
-      "printPage": "https://stuartsingleton.com/print/france-europe-paris-210",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837662818.JPG?width=1200&quality=80&resize=contain",
+      "id": 196,
+      "title": "Neon Purple Palm Trees, French Riviera",
+      "description": "Palm trees glowing purple against the night sky on the French Riviera. Dreamy film style night photography",
+      "url": "https://stuartsingleton.com/p?id=196",
+      "printPage": "https://stuartsingleton.com/print/sky-trees-france-196",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836765947.JPG?width=1200&quality=80&resize=contain",
       "tags": [
+        "color",
+        "sky",
+        "trees",
         "travel",
-        "day",
         "france",
-        "europe",
-        "black & white",
-        "paris",
-        "outdoor"
+        "beaulieu sur mer",
+        "outdoor",
+        "night",
+        "hotel",
+        "europe"
       ],
       "camera": "nomo",
       "aspectRatio": "4032:2688",
@@ -76172,6 +79592,124 @@
       ]
     },
     {
+      "id": 285,
+      "title": "Skylight from a Dark Room, Franklin",
+      "description": "A bright blue square of sky glows through a skylight framed in warm wood, the rest of the room in deep shadow, in Franklin",
+      "url": "https://stuartsingleton.com/p?id=285",
+      "printPage": "https://stuartsingleton.com/print/franklin-285",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775062408591.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "franklin",
+        "color",
+        "indoor",
+        "day"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
       "id": 216,
       "title": "Lantern Lit Alley, Saint-Paul-de-Vence",
       "description": "A narrow stone alley glows under lanterns at night in the hilltop village of Saint-Paul-de-Vence, in black and white. Old Provence at its quietest",
@@ -76293,265 +79831,254 @@
       ]
     },
     {
-      "id": 196,
-      "title": "Neon Purple Palm Trees, French Riviera",
-      "description": "Palm trees glowing purple against the night sky on the French Riviera. Dreamy film style night photography",
-      "url": "https://stuartsingleton.com/p?id=196",
-      "printPage": "https://stuartsingleton.com/print/sky-trees-france-196",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774836765947.JPG?width=1200&quality=80&resize=contain",
+      "id": 242,
+      "title": "Snow on the Window at Night",
+      "description": "Snow clings to a night window as blurred lights glow through the frost and droplets. Soft, cold and quietly beautiful",
+      "url": "https://stuartsingleton.com/p?id=242",
+      "printPage": "https://stuartsingleton.com/print/snow-242",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774924502732.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "snow",
+        "color",
+        "outdoor",
+        "night"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 240,
+      "title": "Pink Orchids in a Blue Vase, Franklin",
+      "description": "Pink orchid sprays rise from a pale blue glass vase on a wooden stump table against a soft pink wall in Franklin. Gentle, pastel and still",
+      "url": "https://stuartsingleton.com/p?id=240",
+      "printPage": "https://stuartsingleton.com/print/flowers-franklin-240",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774924444435.JPG?width=1200&quality=80&resize=contain",
       "tags": [
         "color",
-        "sky",
-        "trees",
-        "travel",
-        "france",
-        "beaulieu sur mer",
-        "outdoor",
-        "night",
-        "hotel",
-        "europe"
-      ],
-      "camera": "nomo",
-      "aspectRatio": "4032:2688",
-      "aspectRatioDecimal": 1.5,
-      "pixelWidth": 4032,
-      "pixelHeight": 2688,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 17,
-        "max": 188
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 17
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-FAP-8X12",
-          "label": "8x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 31
-        },
-        {
-          "sku": "GLOBAL-CFPM-MOTH-8X12",
-          "label": "8x12in Framed",
-          "framed": true,
-          "material": "framed",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 60
-        },
-        {
-          "sku": "GLOBAL-CAN-12X18",
-          "label": "12x18in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 88
-        },
-        {
-          "sku": "GLOBAL-CAN-16X24",
-          "label": "16x24in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 118
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-12X18",
-          "label": "12x18in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 148
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-16X24",
-          "label": "16x24in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 188
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-BLP-12X18",
-          "label": "12x18in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 24
-        },
-        {
-          "sku": "GLOBAL-BLP-16X24",
-          "label": "16x24in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 30
-        }
-      ]
-    },
-    {
-      "id": 179,
-      "title": "Palm Reflections in Hotel Windows, San Juan",
-      "description": "Palm trees reflected in a grid of hotel windows in San Juan, in black and white. Architecture photography",
-      "url": "https://stuartsingleton.com/p?id=179",
-      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-179",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835940660.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "architecture",
-        "black & white",
-        "city",
-        "hotel",
-        "night",
-        "outdoor",
-        "travel",
-        "puerto rico",
-        "san juan",
-        "reflection"
-      ],
-      "camera": "nomo",
-      "aspectRatio": "4032:2688",
-      "aspectRatioDecimal": 1.5,
-      "pixelWidth": 4032,
-      "pixelHeight": 2688,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 17,
-        "max": 188
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-4X6",
-          "label": "4x6in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 17
-        },
-        {
-          "sku": "GLOBAL-FAP-6X9",
-          "label": "6x9in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-FAP-8X12",
-          "label": "8x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 31
-        },
-        {
-          "sku": "GLOBAL-CFPM-MOTH-8X12",
-          "label": "8x12in Framed",
-          "framed": true,
-          "material": "framed",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-CAN-8X12",
-          "label": "8x12in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 60
-        },
-        {
-          "sku": "GLOBAL-CAN-12X18",
-          "label": "12x18in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 88
-        },
-        {
-          "sku": "GLOBAL-CAN-16X24",
-          "label": "16x24in Canvas",
-          "framed": false,
-          "material": "canvas",
-          "priceUSD": 118
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-8X12",
-          "label": "8x12in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 110
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-12X18",
-          "label": "12x18in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 148
-        },
-        {
-          "sku": "GLOBAL-FRA-CAN-16X24",
-          "label": "16x24in Float Canvas",
-          "framed": false,
-          "material": "float",
-          "priceUSD": 188
-        },
-        {
-          "sku": "GLOBAL-BLP-8X12",
-          "label": "8x12in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 21
-        },
-        {
-          "sku": "GLOBAL-BLP-12X18",
-          "label": "12x18in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 24
-        },
-        {
-          "sku": "GLOBAL-BLP-16X24",
-          "label": "16x24in Poster",
-          "framed": false,
-          "material": "poster",
-          "priceUSD": 30
-        }
-      ]
-    },
-    {
-      "id": 172,
-      "title": "Light and Shadow Window Abstract, Nashville",
-      "description": "A street light seen through a bright window in Nashville, in black and white. Minimal abstract photography",
-      "url": "https://stuartsingleton.com/p?id=172",
-      "printPage": "https://stuartsingleton.com/print/nashville-172",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774803755860.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "city",
+        "flowers",
         "day",
-        "black & white",
+        "indoor",
+        "franklin"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 241,
+      "title": "Construction Cranes Through Steel Beams, Nashville",
+      "description": "Tower cranes cross a deep teal sky seen through crossed steel beams and string lights in Nashville. A portrait of the city still building",
+      "url": "https://stuartsingleton.com/p?id=241",
+      "printPage": "https://stuartsingleton.com/print/nashville-sky-241",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774924471752.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "city",
+        "color",
         "nashville",
+        "sky",
         "outdoor"
       ],
       "camera": "nomo",
@@ -76660,272 +80187,17 @@
       ]
     },
     {
-      "id": 324,
-      "title": "Palm Trees Against the Sky, French Riviera",
-      "description": "Tall palm trees silhouetted against a pale sky on the Cote d'Azur. Classic French Riviera photography",
-      "url": "https://stuartsingleton.com/p?id=324",
-      "printPage": "https://stuartsingleton.com/print/france-europe-324",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798711730.jpg?width=1200&quality=80&resize=contain",
+      "id": 239,
+      "title": "Red Palm Fronds by the Pool, Franklin",
+      "description": "Palm fronds turn red against a turquoise pool and sky in surreal false color in Franklin. Bold, graphic and summery",
+      "url": "https://stuartsingleton.com/p?id=239",
+      "printPage": "https://stuartsingleton.com/print/franklin-239",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774924361741.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "france",
-        "europe",
-        "day",
-        "nature",
-        "outdoor",
-        "travel"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 44
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        },
-        {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 44
-        }
-      ]
-    },
-    {
-      "id": 332,
-      "title": "Cobblestone Lane to the Palace, Versailles",
-      "description": "A cobblestone lane leading toward the Palace of Versailles. Historic France travel photography",
-      "url": "https://stuartsingleton.com/p?id=332",
-      "printPage": "https://stuartsingleton.com/print/versailles-europe-france-332",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799246256.jpg?width=1200&quality=80&resize=contain",
-      "tags": [
-        "architecture",
-        "city",
-        "versailles",
-        "day",
-        "europe",
-        "france",
-        "garden",
-        "hotel",
-        "outdoor",
-        "travel"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 44
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        },
-        {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 44
-        }
-      ]
-    },
-    {
-      "id": 333,
-      "title": "Street Corner and Crosswalk, Versailles",
-      "description": "A quiet street corner and crosswalk in Versailles, France. Everyday French street photography",
-      "url": "https://stuartsingleton.com/p?id=333",
-      "printPage": "https://stuartsingleton.com/print/versailles-france-hotel-333",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799271935.jpg?width=1200&quality=80&resize=contain",
-      "tags": [
-        "architecture",
-        "city",
         "color",
-        "versailles",
-        "travel",
-        "france",
-        "hotel",
-        "garden",
-        "outdoor"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2345:3127",
-      "aspectRatioDecimal": 1.3335,
-      "pixelWidth": 2345,
-      "pixelHeight": 3127,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 33
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        }
-      ]
-    },
-    {
-      "id": 334,
-      "title": "Rooftops and Terraces, Versailles",
-      "description": "Rooftops, terraces and chimneys in the town of Versailles. Quiet French architecture photography",
-      "url": "https://stuartsingleton.com/p?id=334",
-      "printPage": "https://stuartsingleton.com/print/europe-france-versailles-334",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799484683.jpg?width=1200&quality=80&resize=contain",
-      "tags": [
-        "architecture",
-        "city",
-        "color",
-        "day",
-        "europe",
-        "france",
-        "versailles",
-        "travel",
-        "outdoor"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 44
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        },
-        {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 44
-        }
-      ]
-    },
-    {
-      "id": 325,
-      "title": "Round Window View, Cannes",
-      "description": "A white building framed through a round opening in Cannes. Playful French Riviera architecture photography",
-      "url": "https://stuartsingleton.com/p?id=325",
-      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-325",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798738177.jpg?width=1200&quality=80&resize=contain",
-      "tags": [
-        "cannes",
-        "color",
-        "day",
-        "europe",
-        "france",
+        "franklin",
         "outdoor",
-        "city",
-        "hotel"
-      ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
-      "availability": "InStock",
-      "printReady": true,
-      "priceRangeUSD": {
-        "min": 20,
-        "max": 44
-      },
-      "sizes": [
-        {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 20
-        },
-        {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 33
-        },
-        {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
-          "framed": false,
-          "material": "paper",
-          "priceUSD": 44
-        }
-      ]
-    },
-    {
-      "id": 203,
-      "title": "Quiet Street Corner, Paris",
-      "description": "A quiet street corner and trees in Paris, in black and white. Minimal French street photography",
-      "url": "https://stuartsingleton.com/p?id=203",
-      "printPage": "https://stuartsingleton.com/print/france-versailles-203",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774837209062.JPG?width=1200&quality=80&resize=contain",
-      "tags": [
-        "black & white",
-        "city",
-        "france",
-        "versailles"
+        "day"
       ],
       "camera": "nomo",
       "aspectRatio": "2688:4032",
@@ -77033,110 +80305,241 @@
       ]
     },
     {
-      "id": 326,
-      "title": "Croisette Apartment Buildings, Cannes",
-      "description": "Curved white apartment buildings on a sunny street in Cannes. French Riviera architecture photography",
-      "url": "https://stuartsingleton.com/p?id=326",
-      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-326",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1798228620185_f3fe6c.jpg?width=1200&quality=80&resize=contain",
+      "id": 259,
+      "title": "Office Tower in Warm Haze, Nashville",
+      "description": "The top of a glass office building glows amber in hazy night air, seen from street level in Nashville. Quiet and cinematic",
+      "url": "https://stuartsingleton.com/p?id=259",
+      "printPage": "https://stuartsingleton.com/print/nashville-259",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775057416066.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "cannes",
+        "nashville",
+        "night",
+        "architecture",
         "city",
         "color",
-        "day",
-        "europe",
-        "france",
-        "hotel",
-        "outdoor",
-        "travel",
-        "architecture"
+        "outdoor"
       ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
-        "min": 20,
-        "max": 44
+        "min": 17,
+        "max": 188
       },
       "sizes": [
         {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 20
+          "priceUSD": 17
         },
         {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 33
+          "priceUSD": 21
         },
         {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 44
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
     {
-      "id": 327,
-      "title": "Carlton Hotel Domes, Cannes",
-      "description": "The famous domed Carlton hotel on the Croisette in Cannes. Iconic French Riviera architecture photography",
-      "url": "https://stuartsingleton.com/p?id=327",
-      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-327",
-      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798810119.jpg?width=1200&quality=80&resize=contain",
+      "id": 268,
+      "title": "Violet Prism Abstract, Nashville",
+      "description": "Streaks of violet, magenta and blue light bend through glass into a dreamy abstract made in Nashville. Color and shape with no clear subject, just glow",
+      "url": "https://stuartsingleton.com/p?id=268",
+      "printPage": "https://stuartsingleton.com/print/ethereal-abstract-nashville-268",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775060959545.JPG?width=1200&quality=80&resize=contain",
       "tags": [
-        "architecture",
-        "cannes",
-        "city",
-        "color",
-        "day",
-        "europe",
-        "france",
-        "hotel",
         "outdoor",
-        "travel"
+        "ethereal",
+        "abstract",
+        "color",
+        "nashville"
       ],
-      "camera": "campsnap",
-      "aspectRatio": "2448:3264",
-      "aspectRatioDecimal": 1.3333,
-      "pixelWidth": 2448,
-      "pixelHeight": 3264,
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
       "availability": "InStock",
       "printReady": true,
       "priceRangeUSD": {
-        "min": 20,
-        "max": 44
+        "min": 17,
+        "max": 188
       },
       "sizes": [
         {
-          "sku": "GLOBAL-FAP-6X8",
-          "label": "6x8in",
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 20
+          "priceUSD": 17
         },
         {
-          "sku": "GLOBAL-FAP-9X12",
-          "label": "9x12in",
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 33
+          "priceUSD": 21
         },
         {
-          "sku": "GLOBAL-FAP-12X16",
-          "label": "12x16in",
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
           "framed": false,
           "material": "paper",
-          "priceUSD": 44
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
         }
       ]
     },
@@ -77500,6 +80903,785 @@
           "framed": false,
           "material": "poster",
           "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "title": "Palm Reflections in Hotel Windows, San Juan",
+      "description": "Palm trees reflected in a grid of hotel windows in San Juan, in black and white. Architecture photography",
+      "url": "https://stuartsingleton.com/p?id=179",
+      "printPage": "https://stuartsingleton.com/print/hotel-puerto-rico-san-juan-179",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774835940660.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "black & white",
+        "city",
+        "hotel",
+        "night",
+        "outdoor",
+        "travel",
+        "puerto rico",
+        "san juan",
+        "reflection"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "4032:2688",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 4032,
+      "pixelHeight": 2688,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "title": "Light and Shadow Window Abstract, Nashville",
+      "description": "A street light seen through a bright window in Nashville, in black and white. Minimal abstract photography",
+      "url": "https://stuartsingleton.com/p?id=172",
+      "printPage": "https://stuartsingleton.com/print/nashville-172",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1774803755860.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "city",
+        "day",
+        "black & white",
+        "nashville",
+        "outdoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 264,
+      "title": "White Mums Up Close, Franklin",
+      "description": "A dense cluster of white chrysanthemums fills the whole frame in soft, cool light near Franklin. The petals layer so tightly the picture reads almost like a pattern",
+      "url": "https://stuartsingleton.com/p?id=264",
+      "printPage": "https://stuartsingleton.com/print/flowers-franklin-264",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-nomo/photo_1775059401229.JPG?width=1200&quality=80&resize=contain",
+      "tags": [
+        "color",
+        "flowers",
+        "day",
+        "franklin",
+        "nature",
+        "outdoor"
+      ],
+      "camera": "nomo",
+      "aspectRatio": "2688:4032",
+      "aspectRatioDecimal": 1.5,
+      "pixelWidth": 2688,
+      "pixelHeight": 4032,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 17,
+        "max": 188
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-4X6",
+          "label": "4x6in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 17
+        },
+        {
+          "sku": "GLOBAL-FAP-6X9",
+          "label": "6x9in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-FAP-8X12",
+          "label": "8x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 31
+        },
+        {
+          "sku": "GLOBAL-CFPM-MOTH-8X12",
+          "label": "8x12in Framed",
+          "framed": true,
+          "material": "framed",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-CAN-8X12",
+          "label": "8x12in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 60
+        },
+        {
+          "sku": "GLOBAL-CAN-12X18",
+          "label": "12x18in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 88
+        },
+        {
+          "sku": "GLOBAL-CAN-16X24",
+          "label": "16x24in Canvas",
+          "framed": false,
+          "material": "canvas",
+          "priceUSD": 118
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-8X12",
+          "label": "8x12in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 110
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-12X18",
+          "label": "12x18in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 148
+        },
+        {
+          "sku": "GLOBAL-FRA-CAN-16X24",
+          "label": "16x24in Float Canvas",
+          "framed": false,
+          "material": "float",
+          "priceUSD": 188
+        },
+        {
+          "sku": "GLOBAL-BLP-8X12",
+          "label": "8x12in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 21
+        },
+        {
+          "sku": "GLOBAL-BLP-12X18",
+          "label": "12x18in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 24
+        },
+        {
+          "sku": "GLOBAL-BLP-16X24",
+          "label": "16x24in Poster",
+          "framed": false,
+          "material": "poster",
+          "priceUSD": 30
+        }
+      ]
+    },
+    {
+      "id": 324,
+      "title": "Palm Trees Against the Sky, French Riviera",
+      "description": "Tall palm trees silhouetted against a pale sky on the Cote d'Azur. Classic French Riviera photography",
+      "url": "https://stuartsingleton.com/p?id=324",
+      "printPage": "https://stuartsingleton.com/print/france-europe-324",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798711730.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "france",
+        "europe",
+        "day",
+        "nature",
+        "outdoor",
+        "travel"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 332,
+      "title": "Cobblestone Lane to the Palace, Versailles",
+      "description": "A cobblestone lane leading toward the Palace of Versailles. Historic France travel photography",
+      "url": "https://stuartsingleton.com/p?id=332",
+      "printPage": "https://stuartsingleton.com/print/versailles-europe-france-332",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799246256.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "city",
+        "versailles",
+        "day",
+        "europe",
+        "france",
+        "garden",
+        "hotel",
+        "outdoor",
+        "travel"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 333,
+      "title": "Street Corner and Crosswalk, Versailles",
+      "description": "A quiet street corner and crosswalk in Versailles, France. Everyday French street photography",
+      "url": "https://stuartsingleton.com/p?id=333",
+      "printPage": "https://stuartsingleton.com/print/versailles-france-hotel-333",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799271935.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "city",
+        "color",
+        "versailles",
+        "travel",
+        "france",
+        "hotel",
+        "garden",
+        "outdoor"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2345:3127",
+      "aspectRatioDecimal": 1.3335,
+      "pixelWidth": 2345,
+      "pixelHeight": 3127,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 33
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        }
+      ]
+    },
+    {
+      "id": 334,
+      "title": "Rooftops and Terraces, Versailles",
+      "description": "Rooftops, terraces and chimneys in the town of Versailles. Quiet French architecture photography",
+      "url": "https://stuartsingleton.com/p?id=334",
+      "printPage": "https://stuartsingleton.com/print/europe-france-versailles-334",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774799484683.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "city",
+        "color",
+        "day",
+        "europe",
+        "france",
+        "versailles",
+        "travel",
+        "outdoor"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 325,
+      "title": "Round Window View, Cannes",
+      "description": "A white building framed through a round opening in Cannes. Playful French Riviera architecture photography",
+      "url": "https://stuartsingleton.com/p?id=325",
+      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-325",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798738177.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "cannes",
+        "color",
+        "day",
+        "europe",
+        "france",
+        "outdoor",
+        "city",
+        "hotel"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 335,
+      "title": "Town Courtyard, Versailles",
+      "description": "A pale stone courtyard and mansard roofs in the town of Versailles. Classic French architecture photography",
+      "url": "https://stuartsingleton.com/p?id=335",
+      "printPage": "https://stuartsingleton.com/print/europe-france-versailles-335",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774800482968.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "city",
+        "color",
+        "day",
+        "europe",
+        "france",
+        "versailles",
+        "travel",
+        "outdoor"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 326,
+      "title": "Croisette Apartment Buildings, Cannes",
+      "description": "Curved white apartment buildings on a sunny street in Cannes. French Riviera architecture photography",
+      "url": "https://stuartsingleton.com/p?id=326",
+      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-326",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1798228620185_f3fe6c.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "cannes",
+        "city",
+        "color",
+        "day",
+        "europe",
+        "france",
+        "hotel",
+        "outdoor",
+        "travel",
+        "architecture"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
+        }
+      ]
+    },
+    {
+      "id": 327,
+      "title": "Carlton Hotel Domes, Cannes",
+      "description": "The famous domed Carlton hotel on the Croisette in Cannes. Iconic French Riviera architecture photography",
+      "url": "https://stuartsingleton.com/p?id=327",
+      "printPage": "https://stuartsingleton.com/print/cannes-europe-france-327",
+      "image": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/render/image/public/photos-campsnap/photo_1774798810119.jpg?width=1200&quality=80&resize=contain",
+      "tags": [
+        "architecture",
+        "cannes",
+        "city",
+        "color",
+        "day",
+        "europe",
+        "france",
+        "hotel",
+        "outdoor",
+        "travel"
+      ],
+      "camera": "campsnap",
+      "aspectRatio": "2448:3264",
+      "aspectRatioDecimal": 1.3333,
+      "pixelWidth": 2448,
+      "pixelHeight": 3264,
+      "availability": "InStock",
+      "printReady": true,
+      "priceRangeUSD": {
+        "min": 20,
+        "max": 44
+      },
+      "sizes": [
+        {
+          "sku": "GLOBAL-FAP-6X8",
+          "label": "6x8in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 20
+        },
+        {
+          "sku": "GLOBAL-FAP-9X12",
+          "label": "9x12in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 33
+        },
+        {
+          "sku": "GLOBAL-FAP-12X16",
+          "label": "12x16in",
+          "framed": false,
+          "material": "paper",
+          "priceUSD": 44
         }
       ]
     },
