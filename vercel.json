@@ -48,6 +48,7 @@
     { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
     { "source": "/music", "destination": "/music/index.html" },
     { "source": "/music/beats", "destination": "/music/beats/index.html" },
+    { "source": "/music/beats/list", "destination": "/music/beats/list/index.html" },
     { "source": "/photos/web", "destination": "/labs/photo-web/index.html" },
     { "source": "/fonts", "destination": "/labs/type-library/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
