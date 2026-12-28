@@ -107,11 +107,11 @@ body{--room:#f6efe3;--ink:#2a1712;--cream:#fbf3e6;background:#cbbfab;color:var(-
 
 /* Every record as real buttons: what the keyboard and screen readers use, and the page itself when 3D is not available */
 body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.flat{overflow:auto;height:auto}.flat #room,.flat #marks,.flat #hint,.flat #tag{display:none}
-.flat{background:linear-gradient(#f4f7f1 0,#f4f7f1 70px,#cbbfab 71px)}
+.flat{overflow:visible;height:auto}.flat #room,.flat #marks,.flat #hint,.flat #tag{display:none}
+html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7f1,#f4f7f1) 0 0/100% 70px no-repeat #cbbfab}
 .flat #sign{position:static;padding-top:100px}
-.flat #tools{position:static;background:#8b1016;padding-block:18px;margin-top:20px}
-.flat #wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px;padding:18px var(--side) calc(var(--foot) + 24px)}
+.flat #tools{bottom:var(--foot);background:#8b1016;padding-block:12px}
+.flat #wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px;padding:18px var(--side) calc(var(--foot) + 200px)}
 .flat #wall img{width:100%;height:auto;aspect-ratio:1;box-shadow:-9px 0 0 #e6e4de,0 8px 14px -4px #0007}
 .flat #wall button{width:100%}.flat #wall [data-dim]{opacity:.25}
 .flat #card,.flat.open::before{background:#241410}.flat #card{width:100%;padding-inline:8vw;padding-top:80px;justify-content:flex-start}
@@ -194,11 +194,11 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
   var SPLICE = 'https://splice.sjv.io/c/8485855/3810236/49453?subId1=beats&u=https%3A%2F%2Fsplice.com%2Fplans&partnerpropertyid=9344813';
   var used = {};
   R.forEach(function (r, i) {
-    var s = r.t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(r.id);
+    var s = r.t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(r.id);
     r.slug = used[s] ? s + '-' + r.id : s; used[s] = 1; r.i = i;
     r.tr = r.k.map(function (k) { var t = T[k]; return { id: t[0], t: t[1], ms: t[2], u: t[3], a: t[4] || r.a, img: r.id, rec: r }; });
     r.key = plain(r.t); r.play = r.tr.findIndex(function (t) { return t.u; });
-    r.words = [r.key, plain(r.a), r.d.slice(0, 4)].concat(r.m, r.tr.map(function (t) { return plain(t.t + ' ' + t.a); })).join(' | ');
+    r.words = [r.key, plain(r.a), r.d.slice(0, 4)].concat(r.m, r.tr.map(function (t) { return plain(t.t + ' ' + t.a); })).join('\n');
   });
 
   /* ── Ways to look at the wall ── */
@@ -226,7 +226,7 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
   cv.addEventListener('webglcontextlost', function () { noRoom(); });
 
   var at = R.map(function (r, i) { return { x: 0, y: 0, z: 0, s: 0, fx: 0, fy: 0, fs: 0, tx: 0, ty: 0, ts: 0, t0: 0, wait: 0, dur: 1, col: 0, lift: 0, dim: 0, sx: 0, sy: 0, m: 1, c: [0, 2, 4].map(function (k) { return parseInt(r.c[0].slice(k, k + 2), 16) / 255; }) }; });
-  var cam = { x: 0, v: 0, to: null, max: 0 }, eye = { x: 0, y: 0, tx: 0, ty: 0 }, on = 0, born = 0, stutter = [0, 0, 0], tintNow = [1, 1, 1];
+  var cam = { x: 0, v: 0, to: null, max: 0 }, eye = { x: 0, y: 0, tx: 0, ty: 0 }, on = 0, born = 0, stutter = [0, 0, 0, 0], tintNow = [1, 1, 1];
   var hover = -1, held = false, near = { x: 0, y: 0 }, open = -1, pick = 0, big = null;
 
   /* ── Placing every CD ── */
@@ -313,7 +313,7 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
   $('clear').onclick = function () { endSearch(); set = {}; chips(); lay('home'); count(); refocus('#by [data-by=' + by + ']'); };
 
   /* ── Search: the wall stays put, the misses go dark, and you are flown to the closest name ── */
-  function endSearch() { if (!hits && !$('find').value) return; $('find').value = ''; query = ''; hits = bestHit = null; }
+  function endSearch() { if (!hits && !$('find').value) return; $('find').value = ''; query = ''; hits = bestHit = null; tag(); }
   function rank(q) {
     var top = [99, -1, null];
     hits.forEach(function (i) {
@@ -324,7 +324,7 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
   }
   $('find').oninput = function () {
     var was = !!hits; query = plain(this.value.trim());
-    if (!query) { hits = bestHit = null; if (was) lay(); count(); return; }
+    if (!query) { hits = bestHit = null; tag(); if (was) lay(); count(); return; }
     hits = R.filter(function (r) { return r.words.indexOf(query) >= 0; }).map(function (r) { return r.i; });
     if (Object.keys(set).some(function (k) { return set[k]; })) { set = {}; chips(); }
     if (!was) lay(); else list();
@@ -433,18 +433,22 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
       img.src = '/music/covers/' + r.id + '-m.webp'; img.decode().then(function () { if (id === faces) { room.face(img); wake(); } }).catch(function () {}).then(function () {
         var best = new Image(); best.src = '/music/covers/' + r.id + '.webp'; best.decode().then(function () { if (id === faces) { room.face(best); wake(); } }).catch(function () {}); });
       print(r); if (shown.indexOf(i) >= 0) follow(i);
-      var g = goal(), turnedOne = false; try { turnedOne = !!localStorage.getItem('ss_cd_turned'); } catch (e) {}
-      $('hint').hidden = turnedOne || W <= 820; $('hint').style.left = g.x + 'px'; $('hint').style.top = Math.min(H - 34, g.y + g.w * .56) + 'px';
+      document.fonts.load('500 30px "Inter Tight"').then(function () { if (id === faces) { print(r); wake(); } }).catch(function () {});
+      hint();
     }
-    body.classList.add('open'); $('nav').hidden = false; $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false; $('card').scrollTop = 0; words(); $('list').scrollTop = 0;
+    body.classList.add('open'); $('wall').inert = true; $('nav').hidden = false; $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false; $('card').scrollTop = 0; words(); $('list').scrollTop = 0;
     if (!quiet) $('title').focus({ preventScroll: true });
     try { history.replaceState(null, '', '#' + r.slug); } catch (e) {}
     tag(); wake();
   }
+  function hint() {
+    var g = goal(), done = false; try { done = !!localStorage.getItem('ss_cd_turned'); } catch (e) {}
+    $('hint').hidden = done || W <= 820; $('hint').style.left = g.x + 'px'; $('hint').style.top = Math.min(H - 34, g.y + g.w * .56) + 'px';
+  }
   function close() {
     if (open < 0) return; var i = open; open = -1;
     if (big) { big.gone = performance.now(); big.w = [0, 0]; }
-    body.classList.remove('open'); $('card').hidden = $('nav').hidden = $('hint').hidden = true; cv.classList.remove('tilt', 'tilting');
+    body.classList.remove('open'); $('wall').inert = false; $('card').hidden = $('nav').hidden = $('hint').hidden = true; cv.classList.remove('tilt', 'tilting');
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (lastFocus && document.contains(lastFocus) && lastFocus !== body && !lastFocus.closest('[hidden]')) lastFocus.focus({ preventScroll: true }); else if (stop >= 0) btns[stop].focus({ preventScroll: true });
     if (hits) { endSearch(); lay(); count(); } point(-1); sync(); wake(); return i;
@@ -523,7 +527,7 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
     var age = t - born, want = open >= 0 ? .15 : 1;
     if (!still && age < 520) on = age < 90 ? .04 : age < 170 ? .55 : age < 300 ? .10 : .75; else on += (want - on) * damp(.007);
     if (Math.abs(on - want) > .004) busy = true;
-    if (!still && age > 3000) { if (!stutter[2]) stutter[2] = t + 5000 + Math.random() * 9000; var q = t - stutter[2]; if (q > 0) { stutter[1] = q < 60 ? .16 : q < 130 ? .02 : q < 200 ? .12 : 0; if (q > 260) { stutter[2] = 0; stutter[1] = 0; stutter[0] = Math.round((cam.x + (Math.random() - .5) * W) / (H * .695)); } else busy = true; } }
+    if (!still && age > 3000) { if (!stutter[2]) stutter[2] = t + 5000 + Math.random() * 9000; var q = t - stutter[2]; if (q > 0 && !stutter[3]) { stutter[3] = 1; stutter[2] = t; q = 0; } if (q > 0) { stutter[1] = q < 60 ? .16 : q < 130 ? .02 : q < 200 ? .12 : 0; if (q > 260) { stutter[2] = stutter[3] = 0; stutter[1] = 0; stutter[0] = Math.round((cam.x + (Math.random() - .5) * W) / (H * .695)); } else busy = true; } }
 
     /* the camera */
     if (cam.to != null) { cam.x += (cam.to - cam.x) * damp(.009); if (Math.abs(cam.to - cam.x) < .4) { cam.x = cam.to; cam.to = null; } busy = true; }
@@ -585,12 +589,12 @@ body:not(.flat) #wall{position:fixed;left:0;top:0;width:1px;height:1px;overflow:
     /* a slow phone gets fewer pixels before it gets fewer frames */
     if (busy && t - born > 2500) { slow += t - lastT > 34 && t - lastT < 200 ? 1 : slow > 0 ? -.5 : 0; if (slow > 24 && sharp > 1) { sharp = sharp > 1.5 ? 1.5 : 1; slow = 0; room.resize(W, H, Math.min(sharp, devicePixelRatio || 1)); } } lastT = t;
     if (busy || hand) raf = requestAnimationFrame(frame);
-    else if (!still && !document.hidden) idle = setTimeout(function () { if (!raf) { was = performance.now(); raf = requestAnimationFrame(frame); } }, 55);   // only the hum of the light left to draw
+    else if (!still && !document.hidden) idle = setTimeout(function () { if (!raf) { was = performance.now(); raf = requestAnimationFrame(frame); } }, t - busyUntil > 30000 ? 1000 : 55);   // only the hum of the light left to draw; after half a minute alone, just its stutters
   }
   var late = 0, lastT = 0;
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   if (Music.calm.addEventListener) Music.calm.addEventListener('change', wake);
-  function refit() { lay(body.classList.contains('ready') ? 'still' : 'first'); if (big && open >= 0) goal(); }
+  function refit() { lay(body.classList.contains('ready') ? 'still' : 'first'); if (big && open >= 0) hint(); }
   addEventListener('resize', refit);
 
   /* Covers: what is on screen first, a few at a time */
