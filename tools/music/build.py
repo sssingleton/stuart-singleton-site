@@ -181,6 +181,11 @@ def main():
     missing = [s['title'] for s in songs if s['apple'] not in by or 'previewUrl' not in by[s['apple']]]
     if missing:
         sys.exit(f'No Apple preview for: {missing}')
+    # Singles are often reissued as the B-side of the next one, and that copy carries the next one's cover
+    borrowed = [f"{s['title']} (its Apple id is the copy on {by[s['apple']]['collectionName']})" for s in songs
+                if clean(by[s['apple']]['collectionName']).lower() != s['title'].lower() and not s.get('note')]
+    if borrowed:
+        sys.exit(f'Wrong cover, use the id from the song\'s own release: {borrowed}')
     pals = list(pool.map(lambda s: cover(by[s['apple']]['collectionId'], by[s['apple']]['artworkUrl100'], s.get('spine')), songs))
     rows = []
     for s, pal in zip(songs, pals):
