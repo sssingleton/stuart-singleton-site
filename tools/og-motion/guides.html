@@ -37,7 +37,7 @@ const photo=(name,px,py,w,h,r=0,zoom=1,sx=0)=>{const im=pics[name],s=Math.max(w/
 
 const SCENES={
   /* a blank page fills with photos, one opens large, then it closes again */
-  'build-your-photo-site':{seconds:7.6,start:3,make(){
+  'build-your-photo-site':{seconds:7.6,start:2.5,make(){
     const ls=block(['BUILD YOUR','PHOTO SITE'],470),X=590,G=12,w=305,names=['teal','stairs','mums','red','pines','palms'];
     const T=[[0,-20,206],[0,198,250],[0,460,200],[1,-20,290],[1,282,176],[1,470,190]].map(([c,y,h])=>({x:X+c*(w+G),y,h}));
     const order=[1,3,4,0,2,5],OPEN=3.6,SHUT=5.3,CLEAR=6.3;
@@ -69,7 +69,7 @@ const SCENES={
     const a=line('BACK UP YOUR PHOTOS',WIDE),[s3,s2,s1,ok]=block(['3 COPIES','2 KINDS OF STORAGE','1 SOMEWHERE ELSE','STILL HERE'],700),w=290,h=194,y=364,home=[L,L+w+24],far=W-L-w,near=L+2*(w+24);
     const B=[2.1,4.3,6.3,8.4];
     return t=>{put(a,134);
-      const k=t<B[0]?0:t<B[1]?1:t<B[2]?2:3,all=[s3,s2,s1,ok];
+      const k=B.slice(0,3).filter(b=>t>=b+.5).length,all=[s3,s2,s1,ok];
       flip(all[k],all[(k+1)%4],270,clamp((t-B[k])/.5),{color:WARM});
       const lost=seg(t,6.35,.4)*(1-seg(t,8.05,.45)),away=seg(t,4.4,.6)*(1-seg(t,8.05,.6));
       const third=mix(near,far,away);
@@ -77,8 +77,7 @@ const SCENES={
         const base=i<2?home[i]:third,cx=i<2&&t>7.9?mix(third,base,seg(t,8.05,.5)):base,al=i<2&&t<8.05?1-lost:1;
         if(i<2&&lost>0&&t<8.05){x.strokeStyle=DIM;x.lineWidth=3;x.setLineDash([10,9]);x.strokeRect(base+2,y+2,w-4,h-4);x.setLineDash([])}
         fade(al,()=>{photo('blossom',cx,y+(i<2&&t<8.05?lost*50:0),w,h)});
-        const lit=(t>B[0]+.2&&t<B[1])?i<2:(t>B[1]+.2&&t<B[2]+.2)?i===2:true;
-        if(lit&&t>B[0]&&t<B[2]){x.strokeStyle=WARM;x.lineWidth=6;x.strokeRect(base-3,y-3,w+6,h+6)}
+        if(i<2?t>B[0]+.2&&t<B[1]+.2:t>B[1]+.2&&t<B[2]){x.strokeStyle=WARM;x.lineWidth=6;x.strokeRect(base-3,y-3,w+6,h+6)}
         mono(n,base,y+h+44,{size:34,color:i<2&&lost>.5?DIM:CREAM})});
     }}},
 
@@ -134,7 +133,7 @@ const SCENES={
     const ls=block(['CONNECT CLAUDE','TO INSTAGRAM'],520),words=block(['BUILD','POST','MEASURE'],330),X=640,cw=156,ch=277,G=22,y=180,score=[.34,.86,.5],B=[2.1,3.7,7.35];
     const card=(cx,cy,w,h,i)=>photo('rings',cx,cy,w,h,16,[1,1.12,1.9][i],[-.12,.27,.12][i]);
     return t=>{title(ls,150);
-      const k=t<B[0]?0:t<B[1]?1:2;flip(words[k],words[(k+1)%3],452,clamp((t-B[k])/.42),{color:WARM});
+      const k=B.slice(0,2).filter(b=>t>=b+.42).length;flip(words[k],words[(k+1)%3],452,clamp((t-B[k])/.42),{color:WARM});
       x.strokeStyle=DIM;x.lineWidth=2;x.setLineDash([7,8]);for(let i=0;i<3;i++){box(X+i*(cw+G)+1,y+1,cw-2,ch-2,16);x.stroke()}x.setLineDash([]);
       for(let i=0;i<3;i++){const cx=X+i*(cw+G),made=out((t-.25-i*.45)/.45),sent=seg(t,B[0]+.15+i*.16,.5),m=out((t-B[1]-.25-i*.12)/.9),win=i===1,drop=win?0:Math.pow(clamp((t-5.5-i*.06)/.6),2),big=win?seg(t,5.6,.6):0,shut=win?seg(t,7.2,.5):0;
         if(made<=0)continue;const w=cw*(1+.36*big),h=ch*(1+.36*big),hop=-Math.sin(Math.PI*sent)*52;
