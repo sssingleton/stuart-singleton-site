@@ -13,7 +13,7 @@ const SITE = "https://stuartsingleton.com";
 const PAGE = `${SITE}/music/beats/list`;
 const FROM = "Casein <casein@stuartsingleton.com>";
 const REPLY_TO = "hello@stuartsingleton.com";
-const DAILY_CONFIRMS = 200;
+const DAILY_TRIES = 200;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -81,6 +81,10 @@ Deno.serve(async (req) => {
         if (e2) throw e2;
         const skip = new Set((had ?? []).map((h) => h.subscriber_id)), todo = subs.filter((s) => !skip.has(s.id));
         if (!todo.length) continue;
+        // Marked first: a crash in between costs someone one email instead of sending it twice.
+        const marks = todo.map((s) => ({ record_id: n.record_id, subscriber_id: s.id }));
+        const { error: e3 } = await sb.from("casein_sends").insert(marks);
+        if (e3) throw e3;
         const ok = await resend("emails/batch", todo.map((s) => {
           const stop = `${PAGE}?a=unsubscribe&t=${s.token}`;
           return { from: FROM, reply_to: REPLY_TO, to: [s.email], subject: `New on the wall: ${n.title}`,
@@ -89,9 +93,10 @@ Deno.serve(async (req) => {
             text: `${n.title} by ${n.artist}\n\n${n.line}\n\nPlay it: ${url}\n\nYou asked for this at stuartsingleton.com/music/beats. Unsubscribe: ${stop}`,
             headers: { "List-Unsubscribe": `<${Deno.env.get("SUPABASE_URL")}/functions/v1/casein-list?u=${s.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
         }), `casein-${n.record_id}-${todo[0].id}-${todo.length}`);
-        if (!ok) return json({ error: "Some emails didn't send. Run it again: nobody gets it twice.", sent }, 502);
-        const { error: e3 } = await sb.from("casein_sends").upsert(todo.map((s) => ({ record_id: n.record_id, subscriber_id: s.id })), { onConflict: "record_id,subscriber_id", ignoreDuplicates: true });
-        if (e3) throw e3;
+        if (!ok) {
+          await sb.from("casein_sends").delete().eq("record_id", n.record_id).in("subscriber_id", todo.map((s) => s.id));
+          return json({ error: "Some emails didn't send. Run it again: nobody gets it twice.", sent }, 502);
+        }
         sent += todo.length;
       }
       const { error: e4 } = await sb.from("casein_notices").update({ sent_at: now() }).eq("record_id", n.record_id);
@@ -103,18 +108,17 @@ Deno.serve(async (req) => {
     if (body.website) return json({ ok: true }); // honeypot
     const email = String(body.email ?? "").trim().toLowerCase();
     if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(email) || email.length > 254) return json({ error: "Enter a valid email address." }, 400);
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "none";
-    const { data: fine } = await sb.rpc("rate_hit", { p_key: `casein-list:${ip}`, p_max: 10, p_secs: 3600 });
-    if (fine === false) return json({ error: "Too many tries. Wait an hour and try again." }, 429);
+    // The first x-forwarded-for entry is whatever the caller typed, so it is never the key.
+    const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") ?? "").split(",").pop()!.trim() || "none";
+    const over = async (key: string, max: number, secs: number) => (await sb.rpc("rate_hit", { p_key: `casein-list:${key}`, p_max: max, p_secs: secs })).data === false;
+    if (await over(ip, 10, 3600)) return json({ error: "Too many tries. Wait an hour and try again." }, 429);
+    if (await over("all", DAILY_TRIES, 86400)) return json({ error: "Too many sign-ups today. Try again tomorrow." }, 429);
+    if (await over(`to:${email}`, 3, 86400)) return json({ ok: true }); // one address gets three confirm emails a day at most
     const { data: row, error: e0 } = await sb.from("casein_subscribers").select("*").eq("email", email).maybeSingle();
     if (e0) throw e0;
     const live = row && !row.unsubscribed_at;
     if (live && row.confirmed_at) return json({ ok: true });
     const recent = row?.confirm_sent_at && Date.now() - Date.parse(row.confirm_sent_at) < 600_000;
-    if (!recent) {
-      const { count } = await sb.from("casein_subscribers").select("id", { count: "exact", head: true }).gte("confirm_sent_at", new Date(Date.now() - 86400_000).toISOString());
-      if ((count ?? 0) >= DAILY_CONFIRMS) return json({ error: "Too many sign-ups today. Try again tomorrow." }, 429);
-    }
     const { data: saved, error } = await sb.from("casein_subscribers").upsert({ email, unsubscribed_at: null, confirmed_at: null }, { onConflict: "email" }).select("id,token").single();
     if (error) throw error;
     if (recent) return json({ ok: true });

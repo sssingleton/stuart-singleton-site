@@ -676,7 +676,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
     fetch('https://zbcdeglxwrappriwpxwt.supabase.co/functions/v1/casein-list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'subscribe', email: form.elements.email.value, website: form.elements.website.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { said: j.error }; }); })
       .then(function () { form.reset(); msg.textContent = 'Check your email and tap the link to confirm. If you already confirmed, you\'re set.'; try { gtag('event', 'casein_subscribe'); } catch (x) {} })
-      .catch(function (x) { msg.textContent = x && x.said || 'That didn\'t work. Check your connection and try again.'; }).then(function () { b.disabled = false; });
+      .catch(function (x) { msg.textContent = x && x.said || 'That didn\'t work. Check your connection and try again.'; }).then(function () { b.disabled = false; if (mail.open && (document.activeElement === document.body || document.activeElement === mail)) b.focus(); });
   });
   /* For tests and the console */
   window.__room = { at: at, cam: cam, get open() { return open; }, get big() { return big; }, get shown() { return shown; }, get rows() { return rows; }, get pitch() { return pitch; } };
