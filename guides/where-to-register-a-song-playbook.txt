@@ -63,7 +63,7 @@ writers + splits + IPIs, publishers, ISRC(s), UPC, release date, duration, artis
    ISRC. This produces the ISWC. If self-published, check whether I should register a publisher
    entity at my PRO so the publisher share is collected. Mention live-show set list submissions
    (BMI Live, ASCAP OnStage).
-3. THE MLC (song): free for self-administered songwriters. Collects US streaming and download
+3. THE MLC (song): free to join; a publishing administrator usually registers for me. Collects US streaming and download
    mechanicals, which my PRO and distributor do NOT collect. Register the song and connect the
    recording by ISRC. Mention that unclaimed money is scheduled to start being paid out by market
    share in April 2027, so registering matters.
