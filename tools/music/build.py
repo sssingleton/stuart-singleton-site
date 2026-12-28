@@ -5,8 +5,10 @@
 
 Songs    tools/music/songs.json, edited by hand: each has its Apple track id and its credit.
 Beats    every released Casein record on Apple Music, minus the vocal records that are songs.
-Writes   music/songs.js, music/beats.js       titles, credits, colors, links
-         music/covers/<id>.webp, <id>-s.webp  600 px cover and 144 px strip thumbnail
+         tools/music/beats.json, edited by hand: moods and BPM by title, and which photo a cover came from.
+Writes   music/songs.js, music/beats.js       titles, credits, colors, moods, links
+         music/covers/<id>.webp, <id>-s.webp  600 px cover and 144 px thumbnail
+         music/covers/<id>-m.webp             256 px cover for the wall of CDs (beats only)
          music/index.html, beats/index.html   the lists between the generated: marks
          music/levels/<trackId>.txt           20 frequency bands of the preview, 15 times a second
 
@@ -15,6 +17,7 @@ The 30-second previews are never copied: the pages stream them from Apple. Files
 exist are kept, so a rerun after a new release only fetches what is new.
 """
 import colorsys, html, io, json, re, subprocess, sys, time, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -68,6 +71,31 @@ def cover(cid, art, spine=None):
         im.save(big, quality=80, method=6)
         im.resize((144, 144), Image.LANCZOS).save(small, quality=76, method=6)
     return palette(Image.open(big).convert('RGB'), spine)
+
+
+def medium(cid):
+    f = OUT / 'covers' / f'{cid}-m.webp'
+    if not f.exists():
+        Image.open(OUT / 'covers' / f'{cid}.webp').convert('RGB').resize((256, 256), Image.LANCZOS).save(f, quality=72, method=6)
+
+
+HUES = [('red', 14), ('orange', 40), ('yellow', 68), ('green', 158), ('teal', 200), ('blue', 246), ('purple', 288), ('pink', 344), ('red', 361)]
+
+
+def color(cid):
+    """[name, place]: the color a person would file this cover under, and where it sits among its neighbors."""
+    im = np.asarray(Image.open(OUT / 'covers' / f'{cid}.webp').convert('RGB').resize((64, 64), Image.LANCZOS)).reshape(-1, 3) / 255
+    top, low = im.max(1), im.min(1)
+    chroma = top - low
+    if np.percentile(chroma, 88) < .13:
+        return ['mono', round(float(top.mean()), 3)]
+    hue = np.array([colorsys.rgb_to_hsv(*c)[0] * 360 for c in im])
+    weight = chroma ** 1.5
+    hist = np.histogram(hue, 72, (0, 360), weights=weight)[0]
+    soft = sum(np.roll(hist, k) * w for k, w in ((-3, .3), (-2, .6), (-1, .9), (0, 1), (1, .9), (2, .6), (3, .3)))
+    h = int(soft.argmax()) * 5 + 2.5
+    name = next(n for n, end in HUES if h < end)
+    return [name, round(((h + 16) % 360) + float(top.mean()), 2)]
 
 
 def lum(c):
@@ -178,6 +206,8 @@ def main():
             continue
         seen.add(key); recs.append(a)
     pals = list(pool.map(lambda a: cover(a['collectionId'], a['artworkUrl100'], ROOM.get(clean(a['collectionName']))), recs))
+    list(pool.map(lambda a: medium(a['collectionId']), recs))
+    known = json.loads((Path(__file__).parent / 'beats.json').read_text())['beats']
     canon, order, beats = {}, [], []                 # one entry per piece of music, however many records carry it
     for a, pal in zip(recs, pals):
         ids = []
@@ -190,8 +220,11 @@ def main():
                 if play:
                     prev.append((t['trackId'], AUDIO + play))
             ids.append(canon[k])
+        tags = [known[t] for t in dict.fromkeys(order[i][1].lower() for i in ids) if t in known]
+        moods = [m for m, n in Counter(m for t in tags for m in t[1]).most_common() if n * 3 >= len(tags)]   # on a third of its tracks or more
         beats.append(dict(id=a['collectionId'], t=clean(a['collectionName']), a=a['artistName'], d=a['releaseDate'][:10], c=pal,
-                          l=link(a['collectionViewUrl']).replace('https://music.apple.com/us/album/', ''), k=ids))
+                          l=link(a['collectionViewUrl']).replace('https://music.apple.com/us/album/', ''), k=ids,
+                          h=color(a['collectionId']), m=moods, b=next((t[0] for t in tags if t[0]), 0)))
     list(pool.map(lambda p: levels(*p), prev))
 
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
@@ -212,7 +245,7 @@ def main():
         [{'@type': 'MusicAlbum', 'name': b['t'], 'byArtist': {'@type': 'MusicGroup', 'name': b['a']}, 'datePublished': b['d'], 'url': album + b['l']} for b in beats]),
         list='<ol>' + ''.join(f'<li><a href="{e(album + b["l"])}">{e(b["t"])}</a>, {e(b["a"])}. {b["d"][:4]}</li>' for b in beats) + '</ol>')
 
-    keep = {f'{x}{s}.webp' for x in [r['img'] for r in rows] + [b['id'] for b in beats] for s in ('', '-s')}
+    keep = {f'{x}{s}.webp' for x in [r['img'] for r in rows] + [b['id'] for b in beats] for s in ('', '-s')} | {f'{b["id"]}-m.webp' for b in beats}
     for f in (OUT / 'covers').iterdir():
         if f.name not in keep:
             f.unlink()

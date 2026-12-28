@@ -88,6 +88,7 @@ const FROM_PHOTOS = [
   { out: /^(print\/.*|prints\.html)$/, by: ['generate-print-pages.js', 'catalog-data.js'] },
   { out: /^(collections\/.*|collections\.html)$/, by: ['generate-collection-pages.js', 'generate-print-pages.js', 'catalog-data.js'] },
   { out: /^catalog\.json$/, by: ['generate-catalog.js', 'catalog-data.js'] },
+  { out: /^music\/prints\.js$/, by: ['generate-music-prints.js', 'tools/music/beats.json', 'catalog-data.js'] },
   { out: /^gallery\.json$/, by: ['generate-gallery.js', 'catalog-data.js'] },
   { out: /^labs\/photo-web\/web\.json$/, by: ['generate-photo-web.js', 'tools/photo-web/build.py', 'catalog-data.js'] },
   { out: /^(sitemap\.xml|robots\.txt)$/, by: ['generate-sitemap.js'] },
