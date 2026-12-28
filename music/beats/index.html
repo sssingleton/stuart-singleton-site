@@ -114,7 +114,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
 .flat #wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px;padding:18px var(--side) calc(var(--foot) + 200px)}
 .flat #wall img{width:100%;height:auto;aspect-ratio:1;box-shadow:-9px 0 0 #e6e4de,0 8px 14px -4px #0007}
 .flat #wall button{width:100%}.flat #wall [data-dim]{opacity:.25}
-.flat #card,.flat.open::before{background:#241410}.flat #card{width:100%;padding-inline:8vw;padding-top:80px;justify-content:flex-start}
+.flat #card,.flat.open::before{background:#241410}.flat #card{left:0;top:0;bottom:auto;width:100%;height:calc(100% - var(--foot));padding-inline:8vw;padding-top:80px;justify-content:flex-start}
 
 @media(hover:hover){.extra a:hover{background:#fbf3e633}.act button:hover{background:#000}#by button:hover{opacity:1}#chips button:hover{border-color:var(--cream)}#chips .dot:hover i{transform:scale(1.14)}#list button:hover{background:#fbf3e614}}
 :root{--side:4vw}
@@ -135,6 +135,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
   .extra a{grid-template-columns:52px 1fr;padding-right:12px}.extra em{grid-column:2;margin-top:-8px}
   #nav{top:calc(6px + var(--st))}
 }
+@media(orientation:portrait){.flat #card{top:0;bottom:var(--foot);padding-top:80px}}
 @media(max-height:480px) and (orientation:landscape){#tools{grid-template-columns:150px auto minmax(0,1fr) auto;gap:10px;bottom:calc(var(--foot) + 10px)}#chips{grid-column:3;grid-row:1}#by button{padding:0 7px;font-size:15px}#shuffle{display:none}.act button{padding:0 14px}#sign h1{font-size:22px}#hint{display:none}}
 @media(orientation:landscape) and (max-height:640px){#card{justify-content:flex-start}#title{font-size:clamp(32px,4vw,48px)}}
 </style>
@@ -527,7 +528,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
     var age = t - born, want = open >= 0 ? .15 : 1;
     if (!still && age < 520) on = age < 90 ? .04 : age < 170 ? .55 : age < 300 ? .10 : .75; else on += (want - on) * damp(.007);
     if (Math.abs(on - want) > .004) busy = true;
-    if (!still && age > 3000) { if (!stutter[2]) stutter[2] = t + 5000 + Math.random() * 9000; var q = t - stutter[2]; if (q > 0 && !stutter[3]) { stutter[3] = 1; stutter[2] = t; q = 0; } if (q > 0) { stutter[1] = q < 60 ? .16 : q < 130 ? .02 : q < 200 ? .12 : 0; if (q > 260) { stutter[2] = stutter[3] = 0; stutter[1] = 0; stutter[0] = Math.round((cam.x + (Math.random() - .5) * W) / (H * .695)); } else busy = true; } }
+    if (!still && age > 3000) { if (!stutter[2]) stutter[2] = t + 5000 + Math.random() * 9000; var q = t - stutter[2]; if (q > 0 && !stutter[3]) { stutter[3] = 1; stutter[2] = t; q = 0; busy = true; } if (q > 0) { stutter[1] = q < 60 ? .16 : q < 130 ? .02 : q < 200 ? .12 : 0; if (q > 260) { stutter[2] = stutter[3] = 0; stutter[1] = 0; stutter[0] = Math.round((cam.x + (Math.random() - .5) * W) / (H * .695)); } else busy = true; } }
 
     /* the camera */
     if (cam.to != null) { cam.x += (cam.to - cam.x) * damp(.009); if (Math.abs(cam.to - cam.x) < .4) { cam.x = cam.to; cam.to = null; } busy = true; }
