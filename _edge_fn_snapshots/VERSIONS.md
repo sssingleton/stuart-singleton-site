@@ -127,3 +127,13 @@ Shares come out of net instead of the price. Net = price after discounts, less t
 `prodigi_quotes`), less that item's part of Stripe's real fee. Shipping isn't counted. Database half: `_sql/2026-12-26-payouts-net.sql`,
 applied first. It replaces `payout_record()`, and v1 can't call the new one.
 - Undo: rerun the `payout_record` part of `_sql/2026-12-26-payouts.sql` and redeploy v1.
+
+## 2026-12-28: print check. print-check v1, stripe-webhook v34 (both `verify_jwt: false`)
+A photo is only for sale while the file that prints shows the same picture. Database half: `_sql/2026-12-28-print-check.sql`, then
+`_sql/2026-12-28-print-check-on.sql` in one go, before stripe-webhook v34 (it calls `print_order_check()`).
+- **print-check v1** (`print-check.v1/`): compares two small copies in plain code when `photos.src` or a print file changes. Needs the
+  `print-check` token in `app_job_tokens`. No repeating job. Never changes a photo or a print file.
+- **stripe-webhook v34**: v33 plus one look before the lab. A pair that isn't cleared = order saved as `held`, email to Stuart, nothing sent.
+  Once fixed, resend the event from Stripe.
+- Test: `npx deno@2 run -A tools/print-check-test/run.ts`.
+- Undo: redeploy v33, drop the four `trg_print_*` triggers, put the ids in `print_holds` back on sale.

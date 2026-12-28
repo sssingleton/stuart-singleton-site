@@ -1,0 +1,41 @@
+[
+  {
+    "id": 2,
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-2.jpg",
+    "title": "Fixture 2",
+    "tags": "",
+    "span": "",
+    "camera": "fujifilm-xt5",
+    "for_sale": false,
+    "hidden": false,
+    "sort_order": 2,
+    "img_w": 2048,
+    "img_h": 1365
+  },
+  {
+    "id": 4,
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-4.jpg",
+    "title": "Fixture 4",
+    "tags": "",
+    "span": "",
+    "camera": "fujifilm-xt5",
+    "for_sale": true,
+    "hidden": false,
+    "sort_order": 4,
+    "img_w": 2048,
+    "img_h": 1365
+  },
+  {
+    "id": 5,
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-5.jpg",
+    "title": "Fixture 5",
+    "tags": "",
+    "span": "",
+    "camera": "fujifilm-xt5",
+    "for_sale": false,
+    "hidden": false,
+    "sort_order": 5,
+    "img_w": 2048,
+    "img_h": 1365
+  }
+]

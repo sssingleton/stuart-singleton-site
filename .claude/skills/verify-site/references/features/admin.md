@@ -12,6 +12,13 @@
 node tools/verify-site/verify.mjs --tab review --fixtures tools/verify-site/fixtures/master-review \
   --expect "#mr-row-101" --click "#mr-row-101 .mr-actions button:nth-child(2)" \
   --expect-write "master_reviews=>status:prefer_master"
+# Print check: only a color, crop or look-alike difference has an approve button, and it names the exact files
+node tools/verify-site/verify.mjs --tab review --fixtures tools/verify-site/fixtures/print-check \
+  --expect "#pc-row-9001" --expect-gone "#pc-row-9001 .admin-btn" --click "#pc-row-9002 .admin-btn" \
+  --expect-write "rpc.print_check_approve=>p_files:files-2" --expect-gone "#pc-row-9002"
+# A photo held by the print check: its for-sale button turns the wait off
+node tools/verify-site/verify.mjs --tab photos --fixtures tools/verify-site/fixtures/print-check \
+  --expect-text "print file not matched" --click '.admin-photo-row[data-id="2"] [data-action="forsale"]' --expect-write "photos=>for_sale:false"
 # Photos tab
 node tools/verify-site/verify.mjs --tab photos --expect '.admin-tabpane[data-pane="photos"]'
 # Analytics tab
