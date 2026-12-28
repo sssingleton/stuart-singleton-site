@@ -6,10 +6,10 @@
 @font-face{font-family:"Inter Tight";src:url(/conversations/fonts/inter-tight-latin-500-normal.woff2);font-weight:500}
 body{margin:0;background:#888}canvas{display:block;width:1200px;height:630px}
 </style><canvas id="c" width="1200" height="630"></canvas>
-<script src="/music/songs.js"></script><script src="/music/beats.js"></script>
+<script src="/music/songs.js"></script><script src="/music/beats.js"></script><script src="/music/beats/room.js"></script>
 <script>
 const W=1200,H=630,scene=new URLSearchParams(location.search).get('scene')||'music',x=document.getElementById('c').getContext('2d');
-const SONG_PICKS=['summertime','icing','chocolate'],BEAT_PICKS=['Blackberry Rhino','Flower of Life','chameleon'],HOLD=2.5;
+const SONG_PICKS=['summertime','happy-for-you','chocolate'],BEAT_PICKS=['Country Club','Lounge','Flower of Life'],HOLD=2.5;
 window.scenes=['music','beats'];window.seconds=3*HOLD;
 const clamp=v=>Math.max(0,Math.min(1,v)),io=v=>(v=clamp(v),v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2),hex=c=>[0,2,4].map(i=>parseInt(c.slice(i,i+2),16));
 const mix=(a,b,k)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()})`};
@@ -51,32 +51,27 @@ async function music(){
   };
 }
 
+/* The page's own room (music/beats/room.js) in the preview's frame: the camera travels the wall, a CD comes off, turns over and goes back. */
 async function beats(){
-  const R=BEAT_PICKS.map(n=>RECORDS.find(r=>r.t===n));if(R.some(r=>!r))throw Error('Missing record');
-  const big=await Promise.all(R.map(r=>pic(r.id))),lev=await Promise.all(R.map(r=>levels(TRACKS[r.k[0]][0]))),strip=await Promise.all(RECORDS.slice(0,24).map(r=>pic(r.id,'-s')));
-  const q=430,L=64,T=52,cy=T+q/2;
-  const record=(n,cx,ang)=>{
-    const r=q*.48;x.save();x.shadowColor='#0009';x.shadowBlur=44;x.shadowOffsetY=22;x.fillStyle='#0b0b0d';ring(cx,cy,r,()=>x.fill());x.restore();
-    x.lineWidth=1.1;x.strokeStyle='#232328';for(let g=r*.4;g<r-4;g+=3.4)ring(cx,cy,g,()=>x.stroke());
-    const c=x.createConicGradient(1.05,cx,cy);[[0,0],[.05,.25],[.12,0],[.48,0],[.54,.17],[.61,0],[1,0]].forEach(([p,o])=>c.addColorStop(p,`rgba(255,255,255,${o})`));x.fillStyle=c;ring(cx,cy,r,()=>x.fill());
-    x.save();x.translate(cx,cy);x.rotate(ang);ring(0,0,r*.34,()=>x.clip());x.drawImage(big[n],-r*.34,-r*.34,r*.68,r*.68);x.restore();
-  };
+  const HUES=['red','orange','yellow','green','teal','blue','purple','pink','mono'],hue=r=>HUES.indexOf(r.h[0])*1000+r.h[1],R=[...RECORDS].sort((a,b)=>hue(a)-hue(b));
+  const gl=document.createElement('canvas'),room=Room(gl,R.length,R.map(r=>r.c[0]));if(!room)throw Error('No WebGL2');
+  room.resize(W,H,1);(await Promise.all(R.map(r=>pic(r.id,'-m')))).forEach((im,i)=>room.cover(i,im));room.settle();
+  const picks=BEAT_PICKS.map(n=>R.findIndex(r=>r.t===n));if(picks.includes(-1))throw Error('Missing record');
+  const big=await Promise.all(picks.map(i=>pic(R[i].id))),lev=await Promise.all(picks.map(i=>levels(TRACKS[R[i].k[0]][0])));
+  const rows=4,p=116,cw=p*.87,ch=cw*.88,D=H*1.05,top=H/2-74,floor=-(H/2-92),mid=(top+floor)/2,rgb=R.map(r=>hex(r.c[0]).map(v=>v/255));
+  const spot=i=>[(Math.floor(i/rows)-(R.length/rows-1)/2)*p,mid+((rows-1)/2-i%rows)*p*.9];
+  const card=n=>{const r=R[picks[n]],c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#'+r.c[0];g.fillRect(0,0,1024,1024);g.fillStyle='#'+r.c[1];
+    let px=130;do g.font=`700 ${px}px "Inter Tight"`;while(g.measureText(r.t).width>880&&(px-=2));g.fillText(r.t,70,190);g.font='500 46px "Inter Tight"';g.fillText('Casein',72,260);g.textBaseline='middle';g.font='700 66px "Inter Tight"';g.fillText(r.t,60,958);g.textAlign='right';g.font='500 40px "Inter Tight"';g.fillText('Casein',964,958);return c},cards=picks.map((_,n)=>card(n));
+  const rot=(a,b)=>{const s=Math.sin(a),c=Math.cos(a),S=Math.sin(b),C=Math.cos(b);return[c,0,-s,s*S,C,c*S,s*C,-S,c*C]};let shown=-1;
   return t=>{
-    const{k,u,e,loud}=at(t),K=(k+1)%3,A=R[k],B=R[K],ink=mix(A.c[3],B.c[3],e);
-    x.fillStyle=mix(A.c[2],B.c[2],e);x.fillRect(0,0,W,H);
-    const slide=.6-.57*io((u-HOLD+.72)/.3)+0,back=io((u-HOLD+.32)/.32),out=u>HOLD-.32?.03+.57*back:slide,cx=L+q*.48+q*out;
-    x.strokeStyle=ink;x.lineWidth=1.6;let n=0;
-    for(let g=q*.48+28;g<1150;g+=30,n++){const v=lev[k](u+3,n%20)*loud,amp=v*v*40;x.globalAlpha=Math.max(.07,.24-n*.007)+v*.14;x.beginPath();
-      for(let s=0;s<=160;s++){const th=s/160*Math.PI*2,rr=g+amp*Math.sin(th*(3+n%5)+t*Math.PI*2/seconds*(n%2?2:-2)+n);x[s?'lineTo':'moveTo'](cx+Math.cos(th)*rr,cy+Math.sin(th)*rr)}x.stroke()}
-    x.globalAlpha=1;const now=u>HOLD-.32?K:k;
-    record(now,cx,t/seconds*Math.PI*2*4);
-    x.save();x.shadowColor='#0008';x.shadowBlur=48;x.shadowOffsetY=26;x.fillStyle='#000';x.fillRect(L,T,q,q);x.restore();
-    x.drawImage(big[k],L,T,q,q);x.globalAlpha=e;x.drawImage(big[K],L,T,q,q);x.globalAlpha=1;
-    const words=(r,o)=>{if(o<=0)return;x.globalAlpha=o;x.fillStyle='#'+r.c[3];x.textBaseline='alphabetic';const X=790,ws=r.t.split(' '),lines=ws.length>2?[ws.slice(0,-1).join(' '),ws[ws.length-1]]:ws;
-      const px=Math.min(...lines.map(l=>fitType(l,700,96,W-X-44,-.05)));type(700,px,-.05);lines.forEach((l,i)=>x.fillText(l,X,250+(i-(lines.length-1)/2)*px*.95));
-      type(500,30);x.fillText(r.a.replace(' & ',' and '),X+3,250+(lines.length-1)/2*px*.95+52)};
-    words(A,1-clamp(e*2.2));words(B,clamp(e*2.2-1.2));
-    strip.forEach((im,i)=>{const v=lev[k](u+3,i%20)*loud,y=H-46-v*18;x.globalAlpha=1;x.drawImage(im,i*64,y,64.5,64.5)});
+    const{k,u,loud}=at(t),K=(k+1)%3,late=u>2,n=late?K:k,i=picks[n],e=io((u-1.55)/.95),q=late?io((u-2)/.5):1-io((u-1.55)/.45);
+    const cam=spot(picks[k])[0]*(1-e)+spot(picks[K])[0]*e;
+    if(n!==shown){room.face(big[n]);room.paper(cards[n]);shown=n}
+    R.forEach((r,j)=>{const[X,Y]=spot(j),v=lev[k](u+3,Math.floor(j/rows)%20)*loud;room.data.set([X,Y,6+v*v*70,j===i?.0001:1,0,0,0,0,0,j,0,...rgb[j],1],j*room.STRIDE)});
+    const s=spot(i),w=cw*(1-q)+430*q,bx=s[0]*(1-q)+cam*q,by=s[1]*(1-q)+8*q,yaw=late?Math.PI*2-(Math.PI*2-.56)*q:q*(.56*Math.cos(Math.PI*clamp(u/1.5))),out=late?0:clamp(u/.35)*q;
+    room.draw({x:cam,ex:0,ey:0,D,top,floor,on:1,time:0,stutter:[99,0],size:[cw,ch,cw*.085],tint:[1,1,1],
+      big:{x:bx,y:by,z:0,size:[w,w*.88,w*.075],eye:{ex:(bx-cam)*q,ey:by*q,D:D*(1+.7*q)},rot:rot(yaw,.15*q),color:rgb[i],card:true,slide:io(out),spin:-t*3.4}});
+    x.drawImage(gl,0,0);
   };
 }
 window.ready=Promise.all([document.fonts.load('700 90px "Inter Tight"'),document.fonts.load('500 30px "Inter Tight"')]).then(()=>({music,beats})[scene]()).then(f=>{window.frame=f;f(0);

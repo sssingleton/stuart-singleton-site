@@ -29,7 +29,7 @@ New post pages need `<script src="/conversations/visits.js" defer></script>` bef
 
 ## Generated files are rebuilt by CI
 `.github/workflows/rebuild-shop-feeds.yml` rebuilds the shop feeds, print and collection pages, catalogs,
-gallery.json, sitemap.xml and robots.txt every 6 hours (and on demand from the Actions tab) and commits to
+gallery.json, music/prints.js, sitemap.xml and robots.txt every 6 hours (and on demand from the Actions tab) and commits to
 `main` when photos changed. So `git pull` before working on main.
 gallery.json is the saved copy the gallery and shop draw from before the live database answers
 (`applySavedGallery` in index.html). A photo column the first draw needs must be added there too.
