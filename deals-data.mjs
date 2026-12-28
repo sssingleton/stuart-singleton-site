@@ -7,12 +7,10 @@
 // terms that say nothing about sharing, limit it to friends or personal use, or can't be read mean leave it off. Everything in it is
 // shown to the agent except match, the words that make a search fit. offer = only what the program's own page says (offer_source).
 // Don't add Uber: its referral rules bar making a code public, on this page or anywhere else.
+// Don't add Grubhub or Robinhood either: both limit referral links to personal sharing.
 export const DEALS = [
   { group:'Rides', items:[
     { slug:'lyft', title:'Lyft', code:'STUART62386', where:'New riders enter it in the Lyft app.' },
-  ]},
-  { group:'Food', items:[
-    { slug:'grubhub', title:'Grubhub', link:'https://www.grubhub.com/referral/6205c640-dd83-11e8-824e-af6bc47b2ded', cta:'Sign up ↗', where:'My referral link for new Grubhub customers. Grubhub shows the offer on the page.' },
   ]},
   { group:'Groceries', items:[
     { slug:'instacart', title:'Instacart', code:'SSINGLETON2C5E3', link:'https://inst.cr/t/ac7603df3', cta:'Sign up ↗', where:'New customers get credit toward their first orders; Instacart shows the amount when you sign up.' },
@@ -38,9 +36,6 @@ export const DEALS = [
   ]},
   { group:'Money', items:[
     { slug:'cashapp', title:'Cash App', link:'https://cash.app/refer/GCQSLPJ', cta:'Sign up ↗', where:'Send and get paid. My invite link; Cash App shows the current offer for invited sign-ups.' },
-  ]},
-  { group:'Investing', items:[
-    { slug:'robinhood', title:'Robinhood', link:'https://join.robinhood.com/stuarts128', cta:'Sign up ↗', where:'Investing app. My referral link; Robinhood shows the current offer for referred sign-ups.' },
   ]},
   { group:'Crypto', items:[
     { slug:'gemini', title:'Gemini', link:'https://exchange.gemini.com/register?referral=knwxaqmtr&type=referral&unified=true', cta:'Sign up ↗', where:'Crypto exchange. Referred sign-ups get bonus crypto after a qualifying first step; Gemini lists the current terms.',
