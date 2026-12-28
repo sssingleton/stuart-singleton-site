@@ -361,26 +361,6 @@ Deno.serve(async (req: Request) => {
     }];
   }
 
-  // ── PRINT CHECK ── the last look before the lab. No answer counts as a no: a late print beats a wrong one.
-  const { data: wrong, error: checkErr } = await supabase.rpc("print_order_check", { p_items: items });
-  if (checkErr || !Array.isArray(wrong) || wrong.length) {
-    const why: Record<string, string> = {
-      picture: "the print file shows a different picture", sideways: "the print file is turned sideways", crop: "the print file is cropped differently",
-      close: "the print file may be another frame of the same scene", color: "the print file has different color or light", unreadable: "the two pictures could not be compared",
-      unchecked: "the files changed and haven't been compared yet", missing: "a file is missing from storage",
-    };
-    const lines = Array.isArray(wrong) && wrong.length
-      ? wrong.map((w: { photo_id: number; title: string | null; why: string }) => `${(w.title ?? "Photo").replace(/[<>&]/g, "")} (#${w.photo_id}): ${why[w.why] ?? w.why}`)
-      : ["The check itself didn't answer: " + String(checkErr?.message ?? "no result").replace(/[<>&]/g, "").slice(0, 200)];
-    console.error("order held by print check", sessionId, JSON.stringify(lines));
-    await supabase.from("print_orders").update({ status: "held", error_detail: ("print check: " + lines.join("; ")).slice(0, 2000) }).eq("stripe_session_id", sessionId);
-    await sendEmail(OWNER_EMAIL, "⚠️ Print order HELD: the print file doesn't match the photo",
-      `<p>This order is paid, but nothing was sent to the lab.</p><ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul>
-       <p>Total: ${totalLabel}. Reference: <b>${sessionId}</b></p>
-       <p>Compare the two at <a href="https://stuartsingleton.com/mr.manager">/mr.manager</a>, Master Review. Put the right file in, or approve the difference if it is on purpose, then resend this event from Stripe and the order goes out.</p>`);
-    return ok({ held: true });
-  }
-
   const prodigiItems: Array<Record<string, unknown>> = [];
   const emailItems: Array<OrderItem & { usedVariant: string }> = [];
   let heroSrc = "";
@@ -403,6 +383,28 @@ Deno.serve(async (req: Request) => {
       assets: [{ printArea: "default", url: printUrl }],
     });
     emailItems.push({ ...it, usedVariant });
+  }
+
+  // ── PRINT CHECK ── the last look before the lab, at the files picked just above. No answer counts as a no: a late
+  // print beats a wrong one. Client gallery lines print their own files and are left out.
+  const toCheck = emailItems.filter((it) => !it.gallery_photo_id).map((it) => ({ photo_id: it.photo_id, variant: it.usedVariant }));
+  const { data: wrong, error: checkErr } = toCheck.length ? await supabase.rpc("print_order_check", { p_items: toCheck }) : { data: [], error: null };
+  if (checkErr || !Array.isArray(wrong) || wrong.length) {
+    const why: Record<string, string> = {
+      picture: "the print file shows a different picture", sideways: "the print file is turned sideways", crop: "the print file is cropped differently",
+      close: "the print file may be another frame of the same scene", color: "the print file has different color or light", unreadable: "the two pictures could not be compared",
+      unchecked: "the files changed and haven't been compared yet", missing: "a file is missing from storage",
+    };
+    const lines = Array.isArray(wrong) && wrong.length
+      ? wrong.map((w: { photo_id: number; title: string | null; why: string }) => `${(w.title ?? "Photo").replace(/[<>&]/g, "")} (#${w.photo_id}): ${why[w.why] ?? w.why}`)
+      : ["The check itself didn't answer: " + String(checkErr?.message ?? "no result").replace(/[<>&]/g, "").slice(0, 200)];
+    console.error("order held by print check", sessionId, JSON.stringify(lines));
+    await supabase.from("print_orders").update({ status: "held", error_detail: ("print check: " + lines.join("; ")).slice(0, 2000) }).eq("stripe_session_id", sessionId);
+    await sendEmail(OWNER_EMAIL, "⚠️ Print order HELD: the print file doesn't match the photo",
+      `<p>This order is paid, but nothing was sent to the lab.</p><ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul>
+       <p>Total: ${totalLabel}. Reference: <b>${sessionId}</b></p>
+       <p>Compare the two at <a href="https://stuartsingleton.com/mr.manager">/mr.manager</a>, Master Review. Put the right file in, or approve the difference if it is on purpose, then resend this event from Stripe and the order goes out.</p>`);
+    return ok({ held: true });
   }
 
   const address: Record<string, string> = {

@@ -6598,7 +6598,7 @@ function masterReviewHTML() {
 var _pcRows = [];
 var PC_WHY = {
   color: 'different color or light', crop: 'cropped differently', close: 'same scene, but maybe another frame or a straightened version',
-  sideways: 'turned sideways', picture: 'a different picture', unreadable: 'could not be compared', unchecked: 'not compared yet', missing: 'a file is missing'
+  sideways: 'turned sideways', picture: 'a different picture', unreadable: 'could not be compared (print files need to be JPEG)', unchecked: 'not compared yet', missing: 'a file is missing'
 };
 async function loadPrintCheck() {
   var sec = document.getElementById('pc-section'), list = document.getElementById('pc-list'); if (!sec) return;
