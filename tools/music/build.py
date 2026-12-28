@@ -229,6 +229,7 @@ def main():
         moods = [m for m, n in Counter(m for t in tags for m in t[1]).most_common() if n * 3 >= len(tags)]   # on a third of its tracks or more
         beats.append(dict(id=a['collectionId'], t=clean(a['collectionName']), a=a['artistName'], d=a['releaseDate'][:10], c=pal,
                           l=link(a['collectionViewUrl']).replace('https://music.apple.com/us/album/', ''), k=ids,
+                          art=re.sub(r'^https://[^/]+/image/thumb/|/\d+x\d+bb\.\w+$', '', a['artworkUrl100']),
                           h=color(a['collectionId']), m=moods, b=next((t[0] for t in tags if t[0]), 0)))
     list(pool.map(lambda p: levels(*p), prev))
 

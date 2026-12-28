@@ -33,7 +33,7 @@ try {
   const out = path.join(ROOT, GUIDE ? `guides/og/${slug}-${version}` : MUSIC ? `music/og/${slug}-${version}` : `conversations/img/og-${slug || 'conversations'}-${version}`), JPG = GUIDE || MUSIC, still = JPG ? '.jpg' : '.png';
   await writeFile(out + still, await shot(0, JPG ? 'image/jpeg' : 'image/png'));
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', slug === 'beats' ? '27' : '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-an', out + '.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = once(ff, 'close');
   for (let i = 0; i < total; i++) if (!ff.stdin.write(await shot(i / FPS))) await once(ff.stdin, 'drain');
   ff.stdin.end();

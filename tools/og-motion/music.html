@@ -58,19 +58,22 @@ async function beats(){
   room.resize(W,H,1);(await Promise.all(R.map(r=>pic(r.id,'-m')))).forEach((im,i)=>room.cover(i,im));room.settle();
   const picks=BEAT_PICKS.map(n=>R.findIndex(r=>r.t===n));if(picks.includes(-1))throw Error('Missing record');
   const big=await Promise.all(picks.map(i=>pic(R[i].id))),lev=await Promise.all(picks.map(i=>levels(TRACKS[R[i].k[0]][0])));
-  const rows=4,p=116,cw=p*.87,ch=cw*.88,D=H*1.05,top=H/2-74,floor=-(H/2-92),mid=(top+floor)/2,rgb=R.map(r=>hex(r.c[0]).map(v=>v/255));
+  const rows=4,p=116,cw=p*.9,ch=cw*.86,D=H*1.05,top=H/2-74,floor=-(H/2-92),mid=(top+floor)/2,rgb=R.map(r=>hex(r.c[0]).map(v=>v/255));
   const spot=i=>[(Math.floor(i/rows)-(R.length/rows-1)/2)*p,mid+((rows-1)/2-i%rows)*p*.9];
-  const card=n=>{const r=R[picks[n]],c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#'+r.c[0];g.fillRect(0,0,1024,1024);g.fillStyle='#'+r.c[1];
-    let px=130;do g.font=`700 ${px}px "Inter Tight"`;while(g.measureText(r.t).width>880&&(px-=2));g.fillText(r.t,70,190);g.font='500 46px "Inter Tight"';g.fillText('Casein',72,260);g.textBaseline='middle';g.font='700 66px "Inter Tight"';g.fillText(r.t,60,958);g.textAlign='right';g.font='500 40px "Inter Tight"';g.fillText('Casein',964,958);return c},cards=picks.map((_,n)=>card(n));
+  /* what the page prints on the disc and the sticker, near enough at this size */
+  const press=n=>{const r=R[picks[n]],c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d');g.drawImage(big[n],0,0,600,600);g.translate(300,300);g.rotate(-.9);g.fillStyle='#ffffffdd';g.font='700 13px "Inter Tight"';g.textBaseline='middle';
+    const line=(r.t+'   Casein     ').toUpperCase(),w=[...line].reduce((s,ch)=>s+g.measureText(ch).width+1,0),k=Math.floor(Math.PI*2*279/w),u=Math.PI*2/(k*w);for(let j=0;j<k;j++)for(const ch of line){g.fillText(ch,0,-279);g.rotate((g.measureText(ch).width+1)*u)}return c},faces=picks.map((_,n)=>press(n));
+  const card=n=>{const r=R[picks[n]],c=document.createElement('canvas');c.width=c.height=768;const g=c.getContext('2d');g.fillStyle='#e2e4e4d6';g.fillRect(0,0,768,768);g.fillStyle='#787c7e57';g.beginPath();g.arc(384,384,350,0,7);g.fill();g.fillStyle='#101112';g.textAlign='center';
+    let px=120;do g.font=`700 ${px}px "Inter Tight"`;while(g.measureText(r.t).width>580&&(px-=2));g.fillText(r.t,384,260);g.font='700 58px "Inter Tight"';g.fillText('Casein',384,336);g.fillRect(84,376,600,6);for(let j=0,q=264,z=r.id%9973;q<504;j++){z=(z*137+29)%9973;const w=3+z%4*3;j%2||g.fillRect(q,480,w,110);q+=w}g.fillText(r.d.slice(0,4),384,664);return c},cards=picks.map((_,n)=>card(n));
   const rot=(a,b)=>{const s=Math.sin(a),c=Math.cos(a),S=Math.sin(b),C=Math.cos(b);return[c,0,-s,s*S,C,c*S,s*C,-S,c*C]};let shown=-1;
   return t=>{
     const{k,u,loud}=at(t),K=(k+1)%3,late=u>2,n=late?K:k,i=picks[n],e=io((u-1.55)/.95),q=late?io((u-2)/.5):1-io((u-1.55)/.45);
     const cam=spot(picks[k])[0]*(1-e)+spot(picks[K])[0]*e;
-    if(n!==shown){room.face(big[n]);room.paper(cards[n]);shown=n}
+    if(n!==shown){room.face(faces[n]);room.paper(cards[n]);shown=n}
     R.forEach((r,j)=>{const[X,Y]=spot(j),v=lev[k](u+3,Math.floor(j/rows)%20)*loud;room.data.set([X,Y,6+v*v*70,j===i?.0001:1,0,0,0,0,0,j,0,...rgb[j],1],j*room.STRIDE)});
-    const s=spot(i),w=cw*(1-q)+430*q,bx=s[0]*(1-q)+cam*q,by=s[1]*(1-q)+8*q,yaw=late?Math.PI*2-(Math.PI*2-.56)*q:q*(.56*Math.cos(Math.PI*clamp(u/1.5))),out=late?0:clamp(u/.35)*q;
-    room.draw({x:cam,ex:0,ey:0,D,top,floor,on:1,time:0,stutter:[99,0],size:[cw,ch,cw*.085],tint:[1,1,1],
-      big:{x:bx,y:by,z:0,size:[w,w*.88,w*.075],eye:{ex:(bx-cam)*q,ey:by*q,D:D*(1+.7*q)},rot:rot(yaw,.15*q),color:rgb[i],card:true,slide:io(out),spin:-t*3.4}});
+    const s=spot(i),w=cw*(1-q)+540*q,bx=s[0]*(1-q)+cam*q,by=s[1]*(1-q)+8*q,yaw=late?Math.PI*2-(Math.PI*2-.56)*q:q*(.56*Math.cos(Math.PI*clamp(u/1.5)));
+    room.draw({x:cam,ex:0,ey:0,D,top,floor,on:1-.72*q,time:0,grain:Math.floor(t*12),stutter:[99,0],size:[cw,ch,cw*.085],tint:[1,1,1],
+      big:{x:bx,y:by,z:0,size:[w,w*.86,w*.075],eye:{ex:(bx-cam)*q,ey:by*q,D:D*(1+.7*q)},rot:rot(yaw,.15*q),color:rgb[i],spin:0}});
     x.drawImage(gl,0,0);
   };
 }
