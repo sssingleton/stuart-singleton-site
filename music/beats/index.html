@@ -412,7 +412,9 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
   function press(r, img) {
     var S = Math.min(1400, img.naturalWidth), x, k, n, unit; dc.width = dc.height = S; x = dc.getContext('2d'); x.drawImage(img, 0, 0, S, S);
     if (S >= 600) {
-      k = S / 1400; x.translate(S / 2, S / 2); x.font = '700 ' + 25 * k + 'px ' + INTER; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.shadowColor = '#0009'; x.shadowBlur = 5 * k; x.globalAlpha = .86;
+      var tiny = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), light = 0; tiny.drawImage(img, 0, 0, 16, 16);
+      for (var c = 0; c < 12; c++) { var d = tiny.getImageData(Math.round(7.5 + 6.6 * Math.cos(c * .5236)), Math.round(7.5 + 6.6 * Math.sin(c * .5236)), 1, 1).data; light += (d[0] * .3 + d[1] * .59 + d[2] * .11) / 3060; }
+      k = S / 1400; x.translate(S / 2, S / 2); x.font = '700 ' + 25 * k + 'px ' + INTER; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = light > .7 ? '#15181a' : '#fff'; x.shadowColor = light > .7 ? '#fff9' : '#0009'; x.shadowBlur = 5 * k;   // dark type on a pale cover x.globalAlpha = .86;
       var line = (r.t + '   ' + r.a).toUpperCase() + '     ', R_ = 652 * k, round = Math.PI * 2 * R_, w = 0, i; for (i = 0; i < line.length; i++) w += x.measureText(line[i]).width + 2 * k;
       n = Math.max(1, Math.floor(round / w)); unit = round / (n * w); x.rotate(-.9);
       for (var g = 0; g < n; g++) for (i = 0; i < line.length; i++) { var a = (x.measureText(line[i]).width + 2 * k) * unit / R_; x.rotate(a / 2); x.fillText(line[i], 0, -R_); x.rotate(a / 2); }
@@ -602,7 +604,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
     if (late && t - late > 160) { room.settle(); late = 0; }
     room.draw(S);
     /* a slow phone gets fewer pixels before it gets fewer frames */
-    if (busy && t - born > 2500) { slow += t - lastT > 34 && t - lastT < 200 ? 1 : slow > 0 ? -.5 : 0; if (slow > 24 && sharp > 1) { sharp = sharp > 1.5 ? 1.5 : 1; slow = 0; room.resize(W, H, Math.min(sharp, devicePixelRatio || 1)); } } lastT = t;
+    if (busy && t - born > 2500) { slow += t - lastT > 34 && t - lastT < 200 ? 1 : slow > 0 ? -.5 : 0; if (slow > 24 && sharp > 1.25) { sharp = sharp > 1.6 ? 1.6 : 1.25; slow = 0; room.resize(W, H, Math.min(sharp, devicePixelRatio || 1)); } } lastT = t;
     if (busy || hand) raf = requestAnimationFrame(frame);
     else if (!still && !document.hidden) idle = setTimeout(function () { if (!raf) { was = performance.now(); raf = requestAnimationFrame(frame); } }, t - busyUntil > 30000 ? 1000 : 55);   // only the hum of the light left to draw; after half a minute alone, just its stutters
   }
