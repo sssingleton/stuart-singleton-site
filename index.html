@@ -8654,9 +8654,9 @@ function openPrintModal(photoId) {
   };
 
   // Seed the preview with the bare photo (paper mode) until a size is chosen
-  document.getElementById('print-preview-img').src = _printPhotoSrc;
-  document.getElementById('print-preview-frame').className = 'pv-frame paper';
-  document.getElementById('print-preview-frame').style.removeProperty('--ar');
+  // Rebuilt every time: a wall mockup replaces the frame, so the last photo may have left none here.
+  document.getElementById('print-preview-stage').innerHTML =
+    `<div id="print-preview-frame" class="pv-frame paper"><img id="print-preview-img" src="${_printPhotoSrc}" alt=""></div>`;
   document.getElementById('print-preview-caption').textContent = 'select a size to preview your print';
   document.getElementById('print-error').textContent = '';
   document.getElementById('print-copies').value = 1;
