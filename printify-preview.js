@@ -20,7 +20,6 @@
   if (realBeacon) navigator.sendBeacon = function (url, data) { return blocked(url, '') ? true : realBeacon.call(navigator, url, data); };
   function off(id) { document.getElementById(id).textContent = 'This is a preview, so checkout is off.'; }
   submitPrintOrder = function () { off('print-error'); };
-  addToCart = function () { off('print-error'); };
   checkoutCart = function () { off('cart-error'); };
 
   // Printify Choice, satin poster (blueprint 1697), read 2026-12-26: cost to make, US shipping.
@@ -28,11 +27,19 @@
   // Prices keep 50% of what the buyer pays, after shipping and Stripe's 2.9% + 30c.
   var PRICES = { 'GLOBAL-BLP-8X12': 2300, 'GLOBAL-BLP-12X18': 2500, 'GLOBAL-BLP-16X24': 2700, 'GLOBAL-BLP-24X36': 4900,
     'PF-POSTCARD-10': 3200, 'PF-POSTCARD-30': 4200, 'PF-POSTCARD-50': 5600 };
-  // US shipping for postcards: 10 $10.73+$6.99, 30 $14.27+$10.09, 50 $19.23+$12.79. US only.
+  // Printify shipping, used in the cart only. [first item, each extra] in cents. null = no rate listed.
+  var SMALL = { US: [699, 99], CA: [1209, 299], ROW: [1219, 299] };
+  var LARGE = { US: [1319, 99], CA: null, ROW: [1319, 499] };
+  // Postcards (blueprint 1073, 4.25x5.5, one photo per pack): $10.73+$6.99, $14.27+$10.09, $19.23+$12.79.
+  // US only. A second pack is charged as a full one until Printify's extra-pack rate is checked.
+  var CARDS = { 'PF-POSTCARD-10': 699, 'PF-POSTCARD-30': 1009, 'PF-POSTCARD-50': 1279 };
   var MOCKUPS = { '347': 1, '370': 1, '425': 1, '554': 1 };
 
   function isPoster(sku) { return String(sku || '').indexOf('GLOBAL-BLP') === 0; }
-  function isPrintify(sku) { return isPoster(sku) || String(sku || '').indexOf('PF-POSTCARD') === 0; }
+  function isPrintify(sku) { return isPoster(sku) || !!CARDS[sku]; }
+  // Postcards are not paper prints, so they never count toward the paper discount.
+  var materialOf = skuMaterial;
+  skuMaterial = function (sku) { return CARDS[sku] ? 'postcard' : materialOf(sku); };
 
   PRINT_SIZES.push({ sku: 'GLOBAL-BLP-24X36', label: '24×36" Poster', price: 4900, framed: false, material: 'poster', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 });
   var cards = [10, 30, 50].map(function (n) {
@@ -95,6 +102,143 @@
     document.getElementById('print-total-row').innerHTML = 'Total: <strong>' + cartMoney(_printPriceCents * n) + '</strong> &middot; shipping added at checkout';
   };
 
+  // Cart shipping: Printify items from the rates above, everything else from the live quote.
+  var liveFetch = setShipFetch;
+  setShipFetch = function (cc, items, done) {
+    var mine = items.filter(function (it) { return isPrintify(it.sku); });
+    var rest = items.filter(function (it) { return !isPrintify(it.sku); });
+    if (!mine.length) return liveFetch(cc, items, done);
+    var first = 0, extra = 0, sub = 0, noRate = SHIP_PAPER.indexOf(cc) === -1, key = setShipKey(cc, items);
+    mine.forEach(function (it) {
+      sub += PRICES[it.sku] * it.copies;
+      if (CARDS[it.sku]) { if (cc !== 'US') noRate = true; extra += CARDS[it.sku] * it.copies; return; }
+      var r = (it.sku === 'GLOBAL-BLP-24X36' ? LARGE : SMALL)[cc === 'US' || cc === 'CA' ? cc : 'ROW'];
+      if (!r) { noRate = true; return; }
+      first = Math.max(first, r[0] - r[1]);
+      extra += r[1] * it.copies;
+    });
+    var ship = Math.ceil((first + extra) / 100) * 100;
+    function finish(q) {
+      SET_SHIP[key] = noRate ? { state: 'blocked', msg: '' } : q.state !== 'ok' ? q
+        : { state: 'ok', cents: q.cents + ship, total: q.total + sub + ship, subtotal: q.subtotal + sub };
+      if (done) done(SET_SHIP[key]);
+    }
+    SET_SHIP[key] = { state: 'loading' };
+    // Later, like the real quote, so the panel is not redrawn from inside its own drawing.
+    if (noRate || !rest.length) { setTimeout(function () { finish({ state: 'ok', cents: 0, total: 0, subtotal: 0 }); }, 0); return; }
+    var restKey = setShipKey(cc, rest);
+    if (SET_SHIP[restKey] && SET_SHIP[restKey].state === 'loading') delete SET_SHIP[restKey];
+    liveFetch(cc, rest, finish);
+  };
+
+  // Say what each cart line really is; the live cart calls everything without a frame "fine-art paper".
+  var drawCart = renderCart, KINDS = { poster: 'satin poster', postcard: 'postcards, 4.25×5.5"', canvas: 'canvas, no frame' };
+  renderCart = function () {
+    drawCart();
+    var metas = document.querySelectorAll('#cart-lines .cart-line-meta');
+    CART.forEach(function (it, i) { var k = KINDS[skuMaterial(it.sku)]; if (k && metas[i]) metas[i].textContent = k; });
+    var note = document.querySelector('#cart-foot .print-note');
+    if (note && CART.some(function (it) { return isPrintify(it.sku); })) {
+      note.innerHTML = note.innerHTML.replace('via Prodigi', CART.every(function (it) { return isPrintify(it.sku); }) ? 'via Printify' : 'via Prodigi and Printify');
+    }
+  };
+
+  // ?cart=1 on a preview with an empty cart: start with two things in it, so the cart can be reviewed.
+  if (/[?&]cart=1/.test(location.search)) { try {
+    if (!JSON.parse(localStorage.getItem(CART_KEY) || '[]').length) {
+      var src = 'https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/photo_1784144295478.jpg';
+      localStorage.setItem(CART_KEY, JSON.stringify([
+        { photoId: 370, sku: 'GLOBAL-BLP-12X18', frameColor: null, variant: 'print-master', copies: 1, priceCents: 2500, sizeLabel: '12×18" Poster', thumb: src },
+        { photoId: 370, sku: 'PF-POSTCARD-10', frameColor: null, variant: 'print-master', copies: 2, priceCents: 3200, sizeLabel: 'Pack of 10', thumb: src }]));
+    }
+  } catch (e) {} }
+
+  // The cart's country menu, drawn in the site's own style instead of the browser's.
+  // The shop redraws this line whenever a quote arrives, so each redraw is dressed again.
+  var shipBox = document.getElementById('cart-ship-status'), menuOpen = false, refocus = false;
+  function dressShipMenu() {
+    var sel = shipBox.querySelector('select.ship-pick');
+    if (!sel) return;
+    var opts = [].slice.call(sel.options).filter(function (o) { return o.value; });
+    var at = Math.max(0, opts.findIndex(function (o) { return o.value === sel.value; })), typed = '', typedAt = 0;
+    var rest = document.createElement('div'); rest.className = 'pf-ship-note';
+    while (sel.nextSibling) rest.appendChild(sel.nextSibling);
+    if (rest.firstChild && rest.firstChild.nodeType === 3) rest.firstChild.nodeValue = rest.firstChild.nodeValue.replace(/^\s*·\s*/, '');
+    var wrap = document.createElement('div'); wrap.className = 'pf-ship';
+    wrap.innerHTML = '<span class="pf-ship-label" id="pf-ship-label">Ship to</span><div class="pf-ship-field">'
+      + '<button type="button" class="pf-ship-btn" id="pf-ship-btn" role="combobox" aria-haspopup="listbox" aria-controls="pf-ship-list" aria-labelledby="pf-ship-label pf-ship-now"><span id="pf-ship-now"></span><i aria-hidden="true"></i></button>'
+      + '<ul class="pf-ship-list" id="pf-ship-list" role="listbox" aria-labelledby="pf-ship-label"></ul></div>';
+    var btn = wrap.querySelector('button'), list = wrap.querySelector('ul');
+    wrap.querySelector('#pf-ship-now').textContent = sel.value ? sel.options[sel.selectedIndex].text : 'Choose a country';
+    opts.forEach(function (o, i) {
+      var li = document.createElement('li');
+      li.id = 'pf-ship-' + i; li.textContent = o.text; li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(!!sel.value && o.value === sel.value));
+      if (o.value === '__other') li.className = 'other';
+      li.addEventListener('click', function () { pick(i); });
+      li.addEventListener('mousemove', function () { if (at !== i) mark(i, true); });
+      list.appendChild(li);
+    });
+    function mark(i, still) {
+      if (list.children[at]) list.children[at].classList.remove('at');
+      at = Math.max(0, Math.min(opts.length - 1, i));
+      var li = list.children[at]; li.classList.add('at');
+      btn.setAttribute('aria-activedescendant', li.id);
+      if (still) return;
+      if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop;
+      else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight;
+    }
+    function show(on) {
+      menuOpen = on;
+      wrap.classList.toggle('open', on);
+      btn.setAttribute('aria-expanded', String(on));
+      if (!on) { btn.removeAttribute('aria-activedescendant'); return; }
+      var r = btn.getBoundingClientRect(), up = r.top - 12, down = innerHeight - r.bottom - 12;
+      wrap.classList.toggle('down', down > up);
+      list.style.maxHeight = Math.min(286, Math.max(up, down)) + 'px';
+      mark(at);
+      list.scrollTop = list.children[at].offsetTop - (list.clientHeight - list.children[at].offsetHeight) / 2;
+    }
+    function pick(i) { show(false); refocus = opts[i].value !== '__other'; pickShipDest(opts[i].value); }
+    btn.addEventListener('click', function () { show(!menuOpen); });
+    btn.addEventListener('focus', function () { refocus = true; }); // a redraw must not drop the keyboard's place
+    btn.addEventListener('blur', function () { setTimeout(function () { if (menuOpen && btn.isConnected && document.activeElement !== btn) show(false); }, 0); });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (!menuOpen) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); show(true); } return; }
+      if (k === 'Escape') { e.stopPropagation(); show(false); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); pick(at); }
+      else if (k === 'ArrowDown') { e.preventDefault(); mark(at + 1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); mark(at - 1); }
+      else if (k === 'Home') { e.preventDefault(); mark(0); }
+      else if (k === 'End') { e.preventDefault(); mark(opts.length - 1); }
+      else if (k.length === 1 && !e.metaKey && !e.ctrlKey) {
+        typed = (Date.now() - typedAt < 900 ? typed : '') + k.toLowerCase(); typedAt = Date.now();
+        var hit = opts.findIndex(function (o) { return o.text.toLowerCase().indexOf(typed) === 0; });
+        if (hit !== -1) mark(hit);
+      }
+    });
+    var hadFocus = refocus || menuOpen;
+    shipBox.textContent = '';
+    shipBox.appendChild(wrap);
+    if (rest.textContent.trim()) shipBox.appendChild(rest);
+    if (hadFocus) btn.focus({ preventScroll: true });
+    show(menuOpen);
+    try { addHover('#cart-ship-status button, #cart-ship-status li'); } catch (e) {}
+  }
+  new MutationObserver(dressShipMenu).observe(shipBox, { childList: true });
+  document.addEventListener('focusin', function (e) { if (e.target.id !== 'pf-ship-btn') refocus = false; });
+  // iPhones do not focus a tapped button, so a tap elsewhere has to close the menu too.
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.pf-ship-field')) return;
+    refocus = false;
+    if (menuOpen) {
+      menuOpen = false;
+      var w = shipBox.querySelector('.pf-ship'); if (w) { w.classList.remove('open'); w.querySelector('button').setAttribute('aria-expanded', 'false'); }
+    }
+  });
+
   // Poster picked on a photo that has a Printify mockup: show the mockup.
   var drawPreview = renderPrintPreview, noteHtml = '';
   renderPrintPreview = function () {
@@ -147,6 +291,20 @@
     + '.pf-type{font-family:var(--mono);font-size:11px;min-height:44px;padding:0 16px;border:1px solid #d8d5cd;background:#fff;color:#3a362f;cursor:none}'
     + '#print-size-grid span.ps-size{font-size:12px}#print-size-grid span.ps-price{font-size:11px;color:#6a655c}'
     + '.pv-frame.postcard{border:1px solid #e2dfd7;background:#fff}'
+    + '#cart-ship-status{margin:0}.pf-ship-label{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#6a655c;margin-bottom:8px}'
+    + '.pf-ship-field{position:relative}'
+    + '#cart-ship-status .pf-ship-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 14px;border:1px solid #d8d5cd;background:#fff;color:#1a1a1a;font-size:12px;letter-spacing:.06em;text-align:left;transition:border-color .2s}'
+    + '#cart-ship-status .pf-ship-btn::after{content:none}#cart-ship-status .pf-ship-btn:hover{border-color:#b3aea3}'
+    + '#cart-ship-status .pf-ship.open .pf-ship-btn,#cart-ship-status .pf-ship-btn:focus-visible{border-color:#1a1a1a;outline:none;box-shadow:inset 0 0 0 1px #1a1a1a}'
+    + '.pf-ship-btn i{width:7px;height:7px;border:solid #1a1a1a;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);flex:0 0 auto;margin:0 3px 0 12px}'
+    + '.pf-ship.open .pf-ship-btn i{transform:translateY(2px) rotate(225deg)}'
+    + '.pf-ship-list{display:none;position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:5;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #1a1a1a;box-shadow:0 12px 34px rgba(20,18,15,.16);scrollbar-width:thin;scrollbar-color:#c9c4ba transparent}'
+    + '.pf-ship.open .pf-ship-list{display:block}.pf-ship.down .pf-ship-list{bottom:auto;top:calc(100% + 4px)}'
+    + '.pf-ship-list li{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.06em;line-height:1.3;color:#3a362f;border-bottom:1px solid #f0eee8;cursor:none}'
+    + '.pf-ship-list li:last-child{border-bottom:none}.pf-ship-list li.at{background:#f6f5f2;color:#1a1a1a}'
+    + '.pf-ship-list li[aria-selected=true]{color:#1a1a1a}.pf-ship-list li[aria-selected=true]::after{content:"✓"}'
+    + '.pf-ship-list li.other{color:#6a655c}'
+    + '.pf-ship-note{margin-top:9px;font-size:11px;letter-spacing:.04em;line-height:1.6}#cart-ship-status .pf-ship-note button,#cart-ship-status .pf-ship-note a{font-size:11px;letter-spacing:.04em}'
     + '.pf-mockup{max-width:100%!important;max-height:100%!important;box-shadow:none}'
     + '#pf-badge{position:fixed;left:12px;bottom:12px;z-index:990;background:#1a1a1a;color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:8px 12px;pointer-events:none}'
     + '@media(max-width:700px){#pf-badge{display:none}#print-material-section .print-mat-row{grid-template-columns:repeat(3,1fr)}}';
