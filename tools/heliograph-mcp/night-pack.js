@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const S = require('../../labs/heliograph/core.js');
 const ROOT = path.resolve(__dirname, '../..');
 const GROUP = 'Sunbalance Night';
-/* How far toward neutral comes from core.js: all the way, except sodium. */
+/* How far toward neutral comes from core.js: all the way, except sodium and candle. */
 const lr = (k, id) => Math.max(2000, Math.round((5500 + S.nightNeutral(id) * (k - 5500)) / 50) * 50);
 const L = S.LAMPS;
 
@@ -28,8 +28,9 @@ const presets = [
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const alt = v => `\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${v}</rdf:li>\n    </rdf:Alt>\n   `;
-/* v2: new ids with the cooler values, so Lightroom doesn't take them for the Dec 18 presets */
-const uuidFor = s => crypto.createHash('md5').update('sunbalance-night/v2/' + s).digest('hex').toUpperCase();
+/* v2: new ids with the cooler values, so Lightroom doesn't take them for the Dec 18 presets.
+   Candlelight changed again on Dec 29 2026 (2000K to 2850K), so it alone has a v3 id. */
+const uuidFor = s => crypto.createHash('md5').update(`sunbalance-night/${s === '01Candlelight' ? 'v3' : 'v2'}/` + s).digest('hex').toUpperCase();
 function xmp(p) {
   const ts = (p.tint >= 0 ? '+' : '') + p.tint;
   const how = p.source === 'moon_blue' ? `Set cooler than neutral on purpose (moonlight ≈ ${p.lightK}K).`
@@ -74,11 +75,12 @@ if (process.argv[2]) {
 `${GROUP}: ${out.length} Lightroom / Camera Raw white balance presets for after dark.
 Install: Lightroom > File > Import Develop Profiles and Presets, pick the .xmp files. They land in the group "${GROUP}".
 They only set Temp and Tint. Kelvin is exact on raw files (RAF, DNG, CR2); on JPEG/HEIC treat it as a direction.
-They take the orange out: set to neutral for each light, except sodium (70% of the way) and Moonlit Blue (cool on purpose). For more glow, raise Temp a little. Tint takes the green out of fluorescent, LED and sodium light.
+They take the orange out: set to neutral for each light, except sodium (70% of the way), Candlelight (73%, so flames stay amber) and Moonlit Blue (cool on purpose). For more glow, raise Temp a little. Tint takes the green out of fluorescent, LED and sodium light.
 
 ${out.map(p => `${p.id} ${p.name} (Temp ${p.lightroomTemp}, Tint ${p.tint >= 0 ? '+' : ''}${p.tint}): ${p.when}.`).join('\n')}
 
 If you imported the first version (Dec 18 2026), delete that group in Lightroom before importing these.
+If you have "01 Candlelight · 2000K", delete it too: it turned flames white, and 2850K replaces it.
 Sodium street lights are nearly one colour (589 nm), so no white balance makes them neutral; 06 makes them amber instead of orange.
 For a photo with a known time and place, the Sunbalance tool works the moon out exactly: stuartsingleton.com/sunbalance
 `);

@@ -188,7 +188,7 @@
      so these are the usual starting points, not exact).
      neutral = how far toward neutral by default, when it isn't NIGHT_NEUTRAL. */
   const LAMPS = {
-    candle:      { k: 1850, tint: 0,  name: 'Candlelight',       when: 'Candles, fire, oil lamps' },
+    candle:      { k: 1850, tint: 0,  neutral: 0.73, name: 'Candlelight',       when: 'Candles, fire, oil lamps' },
     tungsten:    { k: 2850, tint: 10, name: 'Tungsten',          when: 'Incandescent bulbs, older house lamps, halogen spots' },
     warm_led:    { k: 2700, tint: 10, name: 'Warm LED',          when: 'Warm white LED bulbs, string lights, most homes and bars now' },
     cool_led:    { k: 5000, tint: 6,  name: 'Cool LED',          when: 'Daylight/cool white LED panels, shops, offices, phone torches' },
@@ -198,7 +198,8 @@
   };
   /* After dark goes all the way to neutral. Stopping at 70% like daylight leaves far more orange in
      the warmer the lamp is, and looked too warm (Stuart, Dec 26 2026). Sodium stays at 70%: any
-     cooler and the sky turns bright blue. Values checked against his own night edits. */
+     cooler and the sky turns bright blue. Candle stays at 73% (Temp 2850): at neutral, real flames turn
+     white and grey; 2850 is what his own fire photo was exported at. Checked against his night edits. */
   const NIGHT_NEUTRAL = 1, MIX_TINT = 14;
   const nightNeutral = id => (LAMPS[id] && LAMPS[id].neutral !== undefined ? LAMPS[id].neutral : NIGHT_NEUTRAL);
   /* Two lights at once (e.g. blue-hour sky and warm lamps): meet in the middle in mired. */
