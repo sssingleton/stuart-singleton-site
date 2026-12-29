@@ -46,6 +46,7 @@ ok(r.result.structuredContent.presets[0].name==='Golden Hour' && r.result.conten
 const nwb = async args => (await call({jsonrpc:'2.0', id:20, method:'tools/call', params:{name:'night_white_balance', arguments:args}}))[1].result;
 let n = await nwb({source:'tungsten', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2850 && n.structuredContent.lightroom.tint===10 && n.structuredContent.nearest_night_preset.id==='02', 'tungsten → 2850, preset 02');
 n = await nwb({source:'fluorescent'}); ok(n.structuredContent.lightroom.tint===18 && /Sunbalance Night/.test(n.structuredContent.xmp) && /crs:Tint="\+18"/.test(n.structuredContent.xmp), 'fluorescent tint +18, xmp group Sunbalance Night');
+n = await nwb({source:'candle', include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2850 && n.structuredContent.nearest_night_preset.id==='01', 'candle → 2850, preset 01 (flames stay amber)');
 n = await nwb({source:'candle', neutral:1, include_xmp:false}); ok(n.structuredContent.lightroom.temperature===2000, 'candle fully neutral clamps to 2000');
 n = await nwb({source:'sodium', include_xmp:false}); ok(/one colour/.test(n.content[0].text), 'sodium warns it cannot go neutral');
 n = await nwb({source:'mixed', include_xmp:false}); ok(n.structuredContent.mix.sky_k===9000 && n.structuredContent.light_k===4329, 'mixed default = 9000K sky + tungsten');

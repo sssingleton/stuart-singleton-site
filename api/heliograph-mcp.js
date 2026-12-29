@@ -17,7 +17,7 @@ const ICONS = [
   { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
 ];
 const SERVER = {
-  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.3.1',
+  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.3.2',
   websiteUrl: 'https://stuartsingleton.com/sunbalance', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -99,7 +99,7 @@ const TOOLS = [
         place: { type: 'string', description: 'Place name, used only when latitude/longitude are not given.' },
         altitude_m: { type: 'number', minimum: -500, maximum: 9000 },
         haze: { type: 'number', minimum: 0, maximum: 1, default: 0.3, description: 'Moon only: 0 = clear air, 1 = heavy haze.' },
-        neutral: { type: 'number', minimum: 0, maximum: 1, description: 'How far toward neutral to correct the warmth or coolness. Default 1 (fully neutral) for everything except sodium, which defaults to 0.7. Go lower to keep more of the glow. Tint is always corrected in full.' },
+        neutral: { type: 'number', minimum: 0, maximum: 1, description: 'How far toward neutral to correct the warmth or coolness. Default 1 (fully neutral) for everything except sodium (0.7) and candle (0.73, so flames stay amber). Go lower to keep more of the glow. Tint is always corrected in full.' },
         tint: { type: 'integer', minimum: -150, maximum: 150, description: 'Override the Lightroom tint.' },
         include_xmp: { type: 'boolean', default: true },
       },
@@ -436,7 +436,7 @@ function nightPack(a) {
     list = [hit];
   }
   const withXmp = !!a.preset || a.include_xmp === true;
-  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (set to neutral for each light, except sodium, and Moonlit Blue, which is cool on purpose; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
+  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (set to neutral for each light, except sodium and Candlelight, which keep some glow, and Moonlit Blue, which is cool on purpose; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
     list.map(p => `${p.id} ${p.name}: Temp ${p.lightroomTemp}, Tint ${p.tint >= 0 ? '+' : ''}${p.tint}. ${p.when}.`).join('\n') +
     '\nKelvin is exact on raw files only.' +
     (withXmp ? '' : '\nAsk for one preset by number or name, or set include_xmp to get the .xmp files. For the moon on a given night, night_white_balance works it out from time and place.');
