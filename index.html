@@ -1008,7 +1008,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      Height-driven so a portrait aspect-ratio can never exceed the stage and overlap the
      controls below — the frame's height is capped, width follows from aspect-ratio. */
   .pv-frame {
-    box-sizing: border-box; height: 100%; width: auto; max-width: 78%;
+    box-sizing: border-box; height: 100%; width: auto; max-width: 78%; aspect-ratio: var(--ar, auto);
     box-shadow: 0 8px 22px rgba(0,0,0,.14);
     transition: border-color .25s, background .25s, padding .25s;
     display: block; line-height: 0;
@@ -1037,6 +1037,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .print-mat-btn:hover { border-color: #b3aea3; color: #1a1a1a; }
   .print-mat-desc { font-size: 9px; color: #908b82; letter-spacing: .04em; line-height: 1.6; margin-top: 8px; }
   .pv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* The photo area keeps the print's exact shape (--ar, set in renderPrintPreview) and shrinks to
+     fit whichever runs out first, width or height. Capping only the frame's width used to crop
+     landscape photos to a square on phones. --chrome = frame border + mat, both sides. */
+  .pv-frame:not([style*="--ar"]) img { object-fit: contain; }
+  @supports (width: 1cqw) {
+    #print-preview-stage { container-type: size; }
+    .pv-frame[style*="--ar"] { --chrome: 2px; height: auto; max-width: none; aspect-ratio: auto; flex: none; }
+    .pv-frame[style*="--ar"].framed { --chrome: 60px; }
+    .pv-frame[style*="--ar"].canvas { --chrome: 0px; }
+    .pv-frame[style*="--ar"].float { --chrome: 28px; }
+    .pv-frame[style*="--ar"] img {
+      width: min(var(--pv-w, 78cqw) - var(--chrome), (100cqh - var(--chrome)) * var(--ar));
+      height: auto; aspect-ratio: var(--ar);
+    }
+  }
   .pv-caption { font-family: var(--mono); font-size: 8px; letter-spacing: .14em; color: #b0aaa0; text-transform: uppercase; text-align: center; margin-top: 12px; }
   .pv-mockup-img { max-width: 88%; max-height: 300px; display: block; box-shadow: 0 8px 22px rgba(0,0,0,.14); }
   .print-modal-body { padding: 22px; display: flex; flex-direction: column; gap: 20px; }
@@ -1579,7 +1594,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .print-modal-inner { width: 100vw; max-height: 100dvh; border-radius: 0; border-left: none; border-right: none; -webkit-overflow-scrolling: touch; }
     .print-modal-header { padding: 16px 18px; }
     #print-preview-stage { padding: 20px 16px; height: 44vh; overflow: hidden; }
-    .pv-frame { height: 100%; width: auto; max-width: 70%; }
+    .pv-frame { max-width: 70%; --pv-w: 86cqw; }
     .print-modal-body { padding: 18px 18px 26px; gap: 18px; }
     .print-size-grid { gap: 7px; }
     .print-size-btn { padding: 11px 4px; }        /* bigger tap targets */
@@ -8641,7 +8656,7 @@ function openPrintModal(photoId) {
   // Seed the preview with the bare photo (paper mode) until a size is chosen
   document.getElementById('print-preview-img').src = _printPhotoSrc;
   document.getElementById('print-preview-frame').className = 'pv-frame paper';
-  document.getElementById('print-preview-frame').style.aspectRatio = '';
+  document.getElementById('print-preview-frame').style.removeProperty('--ar');
   document.getElementById('print-preview-caption').textContent = 'select a size to preview your print';
   document.getElementById('print-error').textContent = '';
   document.getElementById('print-copies').value = 1;
@@ -8860,9 +8875,9 @@ function renderPrintPreview() {
   // the border in the preview. ~5% padding mirrors the 4%-of-long-edge print border.
   const bordered = mat === 'paper' && _printVariant === 'bordered';
   const imgStyle = bordered
-    ? 'style="display:block;width:100%;height:100%;padding:5%;background:#fff;object-fit:contain"'
+    ? 'style="padding:5%;background:#fff;object-fit:contain"'
     : '';
-  stage.innerHTML = `<div id="print-preview-frame" class="pv-frame ${mat}${fc}" style="aspect-ratio:${arW}/${arH}">
+  stage.innerHTML = `<div id="print-preview-frame" class="pv-frame ${mat}${fc}" style="--ar:${arW}/${arH}">
       <img id="print-preview-img" src="${_printPhotoSrc}" alt="" ${imgStyle}>
     </div>`;
   const finishLabel = mat === 'framed'
