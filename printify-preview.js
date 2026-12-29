@@ -1,7 +1,7 @@
 /* PRIVATE PREVIEW ONLY (2026-12-26): the buy window as "pick a product, then its type and size",
    with Printify satin posters and postcards added.
-   Does nothing on stuartsingleton.com. On a preview address it shows the proposed sizes, prices,
-   shipping and Printify mockups, and turns every checkout off.
+   Does nothing on stuartsingleton.com. On a preview address it shows the proposed sizes, prices
+   and Printify mockups, and turns every checkout off.
    Going live for real means changing print_products, create-checkout-session and the order webhook,
    not loading this file. */
 (function () {
@@ -28,16 +28,11 @@
   // Prices keep 50% of what the buyer pays, after shipping and Stripe's 2.9% + 30c.
   var PRICES = { 'GLOBAL-BLP-8X12': 2300, 'GLOBAL-BLP-12X18': 2500, 'GLOBAL-BLP-16X24': 2700, 'GLOBAL-BLP-24X36': 4900,
     'PF-POSTCARD-10': 3200, 'PF-POSTCARD-30': 4200, 'PF-POSTCARD-50': 5600 };
-  // [first item, each extra] in cents: US, Canada, everywhere else. null = no rate listed.
-  var SMALL = { US: [699, 99], CA: [1209, 299], ROW: [1219, 299] };
-  var LARGE = { US: [1319, 99], CA: null, ROW: [1319, 499] };
-  // Postcards (blueprint 1073, 4.25x5.5, one photo per pack): $10.73+$6.99 · $14.27+$10.09 · $19.23+$12.79.
-  // US only. A second pack is charged as a full one until Printify's extra-pack rate is checked.
-  var CARDS = { 'PF-POSTCARD-10': 699, 'PF-POSTCARD-30': 1009, 'PF-POSTCARD-50': 1279 };
+  // US shipping for postcards: 10 $10.73+$6.99, 30 $14.27+$10.09, 50 $19.23+$12.79. US only.
   var MOCKUPS = { '347': 1, '370': 1, '425': 1, '554': 1 };
 
   function isPoster(sku) { return String(sku || '').indexOf('GLOBAL-BLP') === 0; }
-  function isPrintify(sku) { return isPoster(sku) || !!CARDS[sku]; }
+  function isPrintify(sku) { return isPoster(sku) || String(sku || '').indexOf('PF-POSTCARD') === 0; }
 
   PRINT_SIZES.push({ sku: 'GLOBAL-BLP-24X36', label: '24×36" Poster', price: 4900, framed: false, material: 'poster', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 });
   var cards = [10, 30, 50].map(function (n) {
@@ -90,30 +85,18 @@
   };
   _printMaterial = 'poster';
 
-  // Poster shipping comes from Printify's list; every other print still asks the live quote.
-  var liveFetch = setShipFetch;
-  setShipFetch = function (cc, items, done) {
-    if (!items.length || !items.every(function (it) { return isPrintify(it.sku); })) return liveFetch(cc, items, done);
-    var first = 0, extra = 0, sub = 0, noRate = SHIP_PAPER.indexOf(cc) === -1;
-    items.forEach(function (it) {
-      if (CARDS[it.sku]) {
-        if (cc !== 'US') { noRate = true; return; }
-        extra += CARDS[it.sku] * it.copies; sub += PRICES[it.sku] * it.copies; return;
-      }
-      var r = (it.sku === 'GLOBAL-BLP-24X36' ? LARGE : SMALL)[cc === 'US' || cc === 'CA' ? cc : 'ROW'];
-      if (!r) { noRate = true; return; }
-      first = Math.max(first, r[0] - r[1]);
-      extra += r[1] * it.copies;
-      sub += PRICES[it.sku] * it.copies;
-    });
-    var ship = Math.ceil((first + extra) / 100) * 100;
-    SET_SHIP[setShipKey(cc, items)] = noRate ? { state: 'blocked', msg: '' } : { state: 'ok', cents: ship, total: sub + ship, subtotal: sub };
-    // Later, like the real quote, so the panel is not redrawn from inside its own drawing.
-    if (done) setTimeout(function () { done(SET_SHIP[setShipKey(cc, items)]); }, 0);
+  // No country question and no shipping amount in here (Stuart, 2026-12-28). Shipping belongs to checkout.
+  // The cart keeps its country choice, for anyone sending a print to another country.
+  var shipLine = renderShipStatus;
+  renderShipStatus = function (id) { if (id !== 'print-ship-status') return shipLine.apply(null, arguments); var el = document.getElementById(id); if (el) { el.innerHTML = ''; el.style.display = 'none'; } };
+  shipPrintTotal = updatePrintTotal = function () {
+    if (!_printSku) return;
+    var n = parseInt(document.getElementById('print-copies').value || 1, 10) || 1;
+    document.getElementById('print-total-row').innerHTML = 'Total: <strong>' + cartMoney(_printPriceCents * n) + '</strong> &middot; shipping added at checkout';
   };
 
   // Poster picked on a photo that has a Printify mockup: show the mockup.
-  var drawPreview = renderPrintPreview;
+  var drawPreview = renderPrintPreview, noteHtml = '';
   renderPrintPreview = function () {
     drawPreview();
     var frame = document.getElementById('print-preview-frame');
@@ -121,7 +104,11 @@
     if (frame && !_printPhotoIsPortrait) { frame.style.height = 'auto'; frame.style.width = frame.style.maxWidth = '78%'; }
     var on = isPoster(_printSku) && MOCKUPS[String(_printPhotoId)];
     var note = document.querySelector('#print-modal .print-note');
-    if (note) note.innerHTML = note.innerHTML.replace(/via (Prodigi|Printify)/, isPrintify(_printSku) ? 'via Printify' : 'via Prodigi');
+    if (note) {
+      noteHtml = noteHtml || note.innerHTML;
+      note.innerHTML = !isPrintify(_printSku) ? noteHtml : isPoster(_printSku) ? noteHtml.replace('via Prodigi', 'via Printify')
+        : 'Printed on demand via Printify · Ships within the US only · Secure checkout via Stripe';
+    }
     var cap = document.getElementById('print-preview-caption');
     var size = PRINT_SIZES.find(function (s) { return s.sku === _printSku; });
     if (size && size.material === 'postcard') cap.textContent = 'postcard · ' + size.label + ' · all this photo';
