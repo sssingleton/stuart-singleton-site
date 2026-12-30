@@ -2,8 +2,8 @@
 
 ## Sub-features
 - Shop grid with subject, place and color filters.
-- Buy window: material, size, frame, border, copies, ship-to country, live shipping quote, Buy It Now, Add to Cart.
-- Cart: quantities, bulk discount on paper prints, checkout handed to Stripe.
+- Buy window: product, type (canvas only), size, frame, border, copies, Buy It Now, Add to Cart. It asks for no country: Buy It Now ships to where the visitor is.
+- Cart: ship-to country menu, live shipping quote, quantities, bulk discount on paper prints, checkout handed to Stripe.
 
 ## How a visitor gets there
 - Home, then Shop. `/shop`. "Buy a print" in the photo view.
@@ -16,13 +16,14 @@
 # Shop to cart to Stripe
 node tools/verify-site/verify.mjs --route /shop --fixtures tools/verify-site/fixtures/shop \
   --click "#shop-grid .shop-card-buy" --click '.print-mat-btn[data-material="paper"]' \
-  --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --expect-text "shipping to United States" \
+  --click '.print-size-btn[data-sku="GLOBAL-FAP-8X12"]' --expect-text "shipping added at checkout" \
   --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect ".cart-line" \
   --click "#cart-checkout-btn" --expect-write "create-checkout-session=>sku:GLOBAL-FAP-8X12=>copies:1}=>pricing:set=>successUrl:http"
-# Shipping to another country
-node tools/verify-site/verify.mjs --route /shop --fixtures tools/verify-site/fixtures/shop \
-  --click "#shop-grid .shop-card-buy" --select "#print-ship-status select=>GB" --expect-text "shipping to United Kingdom" \
-  --expect-write "create-checkout-session=>destination:GB"
+# Shipping to another country, from the cart's menu
+node tools/verify-site/verify.mjs --route /shop --phone --fixtures tools/verify-site/fixtures/shop \
+  --click "#shop-grid .shop-card-buy" --click "#print-addcart-btn" --expect-gone "#print-modal.open" --click "#cart-fab" --expect-text "$7 shipping" \
+  --click "#cart-ship-status .ship-menu-btn" --click '#cart-ship-status li[data-value="GB"]' --expect-text "shipping to United Kingdom" \
+  --expect-tappable "#cart-modal" --expect-write "create-checkout-session=>destination:GB"
 # Filters
 node tools/verify-site/verify.mjs --route /shop --click ".sf-pill" --expect ".sf-clear"
 # Buy window on a phone
@@ -46,6 +47,7 @@ node tools/verify-site/verify.mjs --route "/shop?buy=1899" --phone --stuck-db --
 - Prices live in three places: `SET_PRICES` in `index.html`, the `print_products` table, and the `create-checkout-session` edge function, which charges the card. This tool proves only the first. A price or discount change needs the other two compared by hand.
 - The fixture quote is always $31 + $7 = $38. A total that ignores the size or quantity you picked is the fixture, not a bug. Check the write's body instead.
 - Shipping quotes and real checkouts both call `create-checkout-session`. Quotes carry `quoteOnly: true`; from the shop, only a real checkout has a `successUrl` starting with `http`. On `/checkout` both do, so the Meta command matches the real checkout's ending, `/shop,destination:US`.
+- Posters and postcards made by Printify, with the money and the order behind them: `npx deno@2 run -A tools/printify-test/run.ts`.
 - With `--stuck-db` the shipping amount never appears: it needs the database, here and on the live site. Picking a size and adding to the cart still work.
 - The checkout click stays on the page here, because Stripe is never contacted.
 - Added to Cart closes the buy window after about a second. Expect it gone before clicking the cart.
