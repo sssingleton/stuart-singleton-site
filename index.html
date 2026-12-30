@@ -8344,6 +8344,7 @@ function printedVia(skus) {
 }
 function shipsToWords(skus) {
   return skus.some(function (k) { return skuMaterial(k) === 'postcard'; }) ? 'Postcards ship within the US only'
+    : skus.some(function (k) { return k === 'GLOBAL-BLP-24X36'; }) ? 'Ships to <button type="button" onclick="openShipModal()">36 countries</button> (this poster size can\'t go to Canada), shipping at cost'
     : 'Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost';
 }
 // What a cart line is made of, in words (paper lines say their finish instead).
@@ -8672,7 +8673,7 @@ function dressShipMenu(box) {
     li.setAttribute('aria-selected', String(!!sel.value && o.value === sel.value));
     if (o.value === '__other') li.className = 'other';
     li.addEventListener('click', function () { pick(i); });
-    li.addEventListener('mousemove', function () { if (at !== i) mark(i, true); });
+    li.addEventListener('mousemove', function () { if (at !== i) { box._typed = ''; mark(i, true); } });
     list.appendChild(li);
   });
   function mark(i, still) {
@@ -8710,6 +8711,7 @@ function dressShipMenu(box) {
   btn.addEventListener('keydown', function (e) {
     var k = e.key, typing = box._typed && Date.now() - box._typedAt < 900;
     if (!box._menuOpen) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); show(true); } return; }
+    if (/^(Arrow|Home|End)/.test(k)) box._typed = ''; // moved by hand, so the typed letters no longer count
     if (k === 'Escape') { e.stopPropagation(); show(false); }
     else if (k === 'Enter' || (k === ' ' && !typing)) { e.preventDefault(); pick(at); }
     else if (k === 'ArrowDown') { e.preventDefault(); mark(at + 1); }
@@ -9192,6 +9194,7 @@ function selectSize(btn) {
   document.querySelectorAll('.print-size-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
   _printSku = btn.dataset.sku;
+  document.getElementById('print-error').textContent = ''; // it was about the last choice
   _printPriceCents = parseInt(btn.dataset.price, 10);
   const isFramed = btn.dataset.framed === 'true';
   const mat = btn.dataset.material || skuMaterial(_printSku);
