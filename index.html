@@ -9180,7 +9180,7 @@ async function submitRequest() {
 
     btn.textContent = 'Request sent ✓';
     const body = document.querySelector('#request-modal .print-modal-body');
-    body.innerHTML = `<p class="print-note" style="text-align:center;line-height:1.8;color:#888;">Thanks — your request is in.<br>Stuart will review this photo for sale and email you at <span style="color:#aaa;">${email}</span> if it's listed.</p>
+    body.innerHTML = `<p class="print-note" style="text-align:center;line-height:1.8;color:#888;">Thanks — your request is in.<br>Stuart will review this photo for sale and email you at <span style="color:#aaa;">${email.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}</span> if it's listed.</p>
       <button class="print-checkout-btn" onclick="closeRequestModal()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Close</button>`;
     addHover('.print-checkout-btn');
   } catch (err) {

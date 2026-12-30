@@ -78,6 +78,8 @@
     if (parent) parent.appendChild(n);
     return n;
   }
+  // File names, camera names and place names come from outside: escape them before they go in the status line.
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   function status(html) { const n = $('status'); n.innerHTML = html; n.classList.toggle('warnbox', /class="warn"/.test(html)); }
   const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 
@@ -497,7 +499,7 @@
   const PICK = ['DateTimeOriginal', 'CreateDate', 'OffsetTimeOriginal', 'OffsetTime', 'GPSLatitude', 'GPSLatitudeRef', 'GPSLongitude', 'GPSLongitudeRef', 'GPSAltitude', 'GPSAltitudeRef', 'GPSDateStamp', 'GPSTimeStamp', 'Make', 'Model'];
   const num = v => (v && typeof v === 'object' && 0 in v) ? +v[0] : +v;
   async function readFile(file) {
-    status('reading ' + file.name + '…');
+    status('reading ' + esc(file.name) + '…');
     const buf = await file.arrayBuffer();
     let src = buf, preview = null;
     const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(16, buf.byteLength)));
@@ -549,7 +551,7 @@
     } else if (gpsUTC != null) { st.offMin = Math.round(st.lon / 15) * 60; st.offSrc = 'guess'; st.local = localOf(new Date(gpsUTC)); }
     else notes.push('<span class="warn">no capture time</span>, set it in 02');
     if (!hasGPS) st.place = 'No GPS · set a place';
-    status([(camera || st.fileName) + (hasGPS ? ' · GPS read on your device' : ''), ...notes].join(' · '));
+    status([esc(camera || st.fileName) + (hasGPS ? ' · GPS read on your device' : ''), ...notes].join(' · '));
     syncInputs(); if (!quiet) render();
   }
 
@@ -609,7 +611,7 @@
       bits.push(`${st.tz.replace(/_/g, ' ')} · UTC${fmtOff(st.offMin)} that day`);
     } catch (e) { bits.push('<span class="warn">time zone unknown</span>, check the UTC offset'); }
     syncInputs(); think();
-    status(`${name || 'Coordinates'} · ${bits.join(' · ')} · elevation…`);
+    status(`${esc(name || 'Coordinates')} · ${bits.join(' · ')} · elevation…`);
     /* elevation: best effort from Open-Meteo */
     try {
       const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}`);
@@ -620,7 +622,7 @@
       bits.push(`elevation ${Math.round(ev)} m`);
       syncInputs(); render();
     } catch (e) { bits.push('<span class="warn">elevation lookup busy</span>, set altitude if it matters'); }
-    status(`${name || 'Coordinates'} · ${bits.join(' · ')}`);
+    status(`${esc(name || 'Coordinates')} · ${bits.join(' · ')}`);
   }
 
   /* ---------- inputs ---------- */
@@ -661,7 +663,7 @@
     navigator.geolocation.getCurrentPosition(pos => setPlace(pos.coords.latitude, pos.coords.longitude, 'Your location'),
       () => status('<span class="warn">location permission denied</span>, search or paste a place instead'), { timeout: 10000 });
   });
-  $('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readFile(f).catch(err => status('<span class="warn">could not read that file</span> (' + err.message + ')')); });
+  $('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readFile(f).catch(err => status('<span class="warn">could not read that file</span> (' + esc(err.message) + ')')); });
 
   let dragDepth = 0;
   window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; $('panel').classList.add('dragging'); });
@@ -670,7 +672,7 @@
   window.addEventListener('drop', e => {
     e.preventDefault(); dragDepth = 0; $('panel').classList.remove('dragging');
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) readFile(f).catch(err => status('<span class="warn">could not read that file</span> (' + err.message + ')'));
+    if (f) readFile(f).catch(err => status('<span class="warn">could not read that file</span> (' + esc(err.message) + ')'));
   });
 
   /* ---------- export ---------- */
