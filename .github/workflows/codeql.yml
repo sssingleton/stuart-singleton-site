@@ -1,0 +1,43 @@
+# GitHub's free security scan (CodeQL). Reads the code for security bugs on every pull request,
+# every push to main and once a week. Findings show under Security > Code scanning.
+name: Security scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: # the 6-hourly rebuild only touches generated files
+      - "print/**"
+      - "feed-img/**"
+      - "**.csv"
+      - "gallery.json"
+      - "sitemap.xml"
+  schedule:
+    - cron: "17 9 * * 1" # Mondays, 3:17 AM Central (4:17 in summer)
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          config: |
+            paths-ignore:
+              - print
+              - feed-img
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
