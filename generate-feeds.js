@@ -22,7 +22,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { fetchCatalog, fetchActiveSets } = require('./catalog-data.js');
+const { POSTERS, fetchCatalog, fetchActiveSets } = require('./catalog-data.js');
 const IMG_DIR = 'feed-img';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Meta/Pinterest fetch every image in one burst; Supabase Storage answers that with 429s.
@@ -97,7 +97,7 @@ async function main() {
     // Paper + framed rows keep the exact pre-canvas wording, so adding canvas doesn't rewrite
     // (and send back to Meta review) every approved item. Canvas rows get their own line.
     const printLine = `Fine art photograph by Nashville photographer Stuart Singleton. Giclée print on archival paper${range ? `, ${range}` : ''}${anyFramed ? ', framed options available' : ''}. Printed on demand, shipping added at checkout.`;
-    const posterLine = 'Fine art photograph by Nashville photographer Stuart Singleton. Poster print on 170gsm satin poster paper, unframed. Printed on demand, shipping added at checkout.';
+    const posterLine = `Fine art photograph by Nashville photographer Stuart Singleton. Poster print on ${POSTERS.paper} poster paper, unframed. Printed on demand, shipping added at checkout.`;
     const canvasLine = m => `Fine art photograph by Nashville photographer Stuart Singleton. ${m === 'float' ? 'Gallery-wrapped canvas in a wood float frame' : 'Gallery-wrapped canvas on a 1.5 inch stretcher bar'}, mirrored edges, ready to hang. Printed on demand, shipping added at checkout.`;
     const tags = it.tags.map(t => t.trim().toLowerCase());
     const bw = tags.some(t => t.includes('black'));

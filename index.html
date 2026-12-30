@@ -1017,7 +1017,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .pv-frame.framed.fc-black   { border-color: #15161a; }
   .pv-frame.framed.fc-white   { border-color: #f3f1ec; }
   .pv-frame.framed.fc-natural { border-color: #b8966a; }
-  .pv-frame.paper, .pv-frame.poster { border: 1px solid #e2dfd7; background: #fff; padding: 0; }
+  .pv-frame.paper, .pv-frame.poster, .pv-frame.postcard { border: 1px solid #e2dfd7; background: #fff; padding: 0; }
   /* canvas: no frame, the print wraps a 1.5" bar, so show depth instead of a border */
   .pv-frame.canvas { border: 0; padding: 0; background: #fff; box-shadow: 5px 6px 0 rgba(0,0,0,.16), 0 10px 24px rgba(0,0,0,.22); }
   /* float canvas: thin frame, dark gap, canvas floating inside it */
@@ -1048,7 +1048,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .print-type-btn { font-family: var(--mono); font-size: 11px; min-height: 44px; padding: 0 16px; border: 1px solid #d8d5cd; background: #fff; color: #3a362f; cursor: none; }
   #print-size-grid span.ps-size { font-size: 12px; }
   #print-size-grid span.ps-price { font-size: 11px; color: #6a655c; }
-  @media (max-width: 700px) { #print-material-section .print-mat-row { grid-template-columns: repeat(2, 1fr); } }
+  #print-material-section .print-mat-row.five { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 700px) { #print-material-section .print-mat-row { grid-template-columns: repeat(2, 1fr); } #print-material-section .print-mat-row.five { grid-template-columns: repeat(3, 1fr); } }
   .pv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* The photo area keeps the print's exact shape (--ar, set in renderPrintPreview) and shrinks to
      fit whichever runs out first, width or height. Capping only the frame's width used to crop
@@ -2099,7 +2100,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <!-- size selector -->
       <div>
-        <span class="print-label">Size</span>
+        <span class="print-label" id="print-size-label">Size</span>
         <div id="print-size-grid" class="print-size-grid"></div>
       </div>
       <!-- frame color (hidden for FAP) -->
@@ -2146,7 +2147,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="print-checkout-btn" id="print-checkout-btn" onclick="submitPrintOrder()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">
         Buy It Now →
       </button>
-      <p class="print-note">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
+      <p class="print-note" id="print-note">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
     </div>
   </div>
 </div>
@@ -7890,7 +7891,7 @@ function applyProductSeo(photo) {
   var w = photo.masterW || null, h = photo.masterH || null;
   var longestPx = (w && h) ? Math.max(w, h) : null;
   var ratio = (w && h) ? (Math.max(w, h) / Math.min(w, h)) : null;
-  var offered = (typeof sizesForPhoto === 'function') ? sizesForPhoto(longestPx, ratio) : [];
+  var offered = (typeof sizesForPhoto === 'function') ? sizesForPhoto(longestPx, ratio).filter(function (s) { return s.material !== 'postcard'; }) : [];
   var prices = offered.map(function (s) { return s.price; });
   var lo = prices.length ? Math.min.apply(null, prices) : null;
   var hi = prices.length ? Math.max.apply(null, prices) : null;
@@ -8302,6 +8303,18 @@ var SET_PRICES = {
   'GLOBAL-FRA-CAN-8X12': 11000, 'GLOBAL-FRA-CAN-12X18': 14800, 'GLOBAL-FRA-CAN-16X24': 18800, 'GLOBAL-FRA-CAN-24X36': 27900,
   'GLOBAL-CFPM-MOTH-8X12': 11000, 'GLOBAL-CFPM-8X10': 10000, 'GLOBAL-CFPM-MOTH-16X24': 27500,
 };
+// 🔴 Printify posters and postcards. Stays false until Stuart says they can go on sale. Turning it on is the last step, after the
+// functions and _sql/2026-12-30-printify-on.sql are live (order in _edge_fn_snapshots/VERSIONS.md). Same switch in catalog-data.js.
+var PRINTIFY_ON = false;
+if (PRINTIFY_ON) {
+  Object.assign(SET_PRICES, { 'GLOBAL-BLP-8X12': 2300, 'GLOBAL-BLP-12X18': 2500, 'GLOBAL-BLP-16X24': 2700, 'GLOBAL-BLP-24X36': 4900,
+    'PF-POSTCARD-10': 3200, 'PF-POSTCARD-30': 4200, 'PF-POSTCARD-50': 5600 });
+  PRINT_SIZES.push({ sku: 'GLOBAL-BLP-24X36', label: '24×36" Poster', price: 4900, framed: false, material: 'poster', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 });
+  // Cards are trimmed to fit, so they take photos of other shapes (`trim`, same as print_products.printify).
+  [10, 30, 50].forEach(function (n) {
+    PRINT_SIZES.push({ sku: 'PF-POSTCARD-' + n, label: 'Pack of ' + n, price: SET_PRICES['PF-POSTCARD-' + n], framed: false, material: 'postcard', shortIn: 4.25, longIn: 5.5, ratio: 5.5 / 4.25, trim: .27, minDpi: 150 });
+  });
+}
 if (SET_PRICING) PRINT_SIZES.forEach(function (s) { if (SET_PRICES[s.sku]) s.price = SET_PRICES[s.sku]; });
 function setPriceFor(sku, fallback) { var u = String(sku || '').toUpperCase(); return (SET_PRICING && SET_PRICES[u]) ? SET_PRICES[u] : fallback; }
 
@@ -8312,6 +8325,7 @@ function skuMaterial(sku) {
   var u = String(sku || '').toUpperCase();
   return u.indexOf('GLOBAL-FRA-CAN') === 0 ? 'float' : u.indexOf('GLOBAL-CAN') === 0 ? 'canvas'
     : u.indexOf('GLOBAL-BLP') === 0 ? 'poster'
+    : u.indexOf('PF-POSTCARD') === 0 ? 'postcard'
     : u.indexOf('GLOBAL-CFPM') === 0 ? 'framed' : 'paper';
 }
 function materialTakesColor(m) { return m === 'framed' || m === 'float'; }
@@ -8321,9 +8335,20 @@ var PRINT_PRODUCTS = [
   { name: 'Framed print', desc: 'Framed in wood with a white mat. Arrives ready to hang.', types: [['framed', '']] },
   { name: 'Canvas',       desc: 'Stretched on a 1.5" deep wood bar. Arrives ready to hang.', types: [['canvas', 'No frame'], ['float', 'Thin wood frame']] },
   { name: 'Poster',       desc: 'Lighter satin paper with a soft sheen, unframed. The cheapest way to go big.', types: [['poster', '']] },
+  { name: 'Postcards',    desc: '4.25×5.5" cards, all with this photo. The photo is trimmed a little to fit.', types: [['postcard', '']] }, // only with PRINTIFY_ON
 ];
+// Who prints it, for the small print under the buttons.
+function printedVia(skus) {
+  var pf = skus.filter(function (k) { return PRINTIFY_ON && /^(poster|postcard)$/.test(skuMaterial(k)); }).length;
+  return !pf ? 'Prodigi' : pf === skus.length ? 'Printify' : 'Prodigi and Printify';
+}
+function shipsToWords(skus) {
+  return skus.some(function (k) { return skuMaterial(k) === 'postcard'; }) ? 'Postcards ship within the US only'
+    : skus.some(function (k) { return k === 'GLOBAL-BLP-24X36'; }) ? 'Ships to <button type="button" onclick="openShipModal()">36 countries</button> (this poster size can\'t go to Canada), shipping at cost'
+    : 'Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost';
+}
 // What a cart line is made of, in words (paper lines say their finish instead).
-var MATERIAL_WORDS = { framed: 'white mat', canvas: 'canvas, no frame', float: 'canvas', poster: 'satin poster' };
+var MATERIAL_WORDS = { framed: 'white mat', canvas: 'canvas, no frame', float: 'canvas', poster: 'satin poster', postcard: 'postcards, 4.25×5.5"' };
 
 // Minimum print quality floor. A size is offered only if the photo's long edge
 // has at least (longIn × MIN_DPI) pixels. 200 = honest "sharp at arm's length"
@@ -8338,11 +8363,13 @@ const RATIO_TOLERANCE = 0.06;
 // Returns the subset of PRINT_SIZES that BOTH fit the resolution AND match the
 // photo's aspect ratio (so nothing is ever cropped).
 function sizesForPhoto(longestPx, photoRatio) {
-  return PRINT_SIZES.filter(s => {
+  const fit = PRINT_SIZES.filter(s => {
     const fitsRes = !longestPx || longestPx >= s.longIn * (s.minDpi || MIN_PRINT_DPI);
-    const fitsRatio = !photoRatio || Math.abs(s.ratio - photoRatio) <= RATIO_TOLERANCE;
+    const fitsRatio = !photoRatio || Math.abs(s.ratio - photoRatio) <= (s.trim || RATIO_TOLERANCE);
     return fitsRes && fitsRatio;
   });
+  // Postcards need so few pixels that alone they would put photos on sale that can't be a print.
+  return fit.some(s => s.material !== 'postcard') ? fit : [];
 }
 
 let _printPhotoId = null;
@@ -8630,7 +8657,7 @@ function dressShipMenu(box) {
   var sel = box.querySelector('select.ship-pick');
   if (!sel) return;
   var id = box.id + '-menu', opts = [].slice.call(sel.options).filter(function (o) { return o.value; });
-  var at = Math.max(0, opts.findIndex(function (o) { return o.value === sel.value; })), typed = '', typedAt = 0;
+  var at = Math.max(0, opts.findIndex(function (o) { return o.value === sel.value; }));
   var rest = document.createElement('div'); rest.className = 'ship-menu-note';
   while (sel.nextSibling) rest.appendChild(sel.nextSibling);
   if (rest.firstChild && rest.firstChild.nodeType === 3) rest.firstChild.nodeValue = rest.firstChild.nodeValue.replace(/^\s*·\s*/, '');
@@ -8646,7 +8673,7 @@ function dressShipMenu(box) {
     li.setAttribute('aria-selected', String(!!sel.value && o.value === sel.value));
     if (o.value === '__other') li.className = 'other';
     li.addEventListener('click', function () { pick(i); });
-    li.addEventListener('mousemove', function () { if (at !== i) mark(i, true); });
+    li.addEventListener('mousemove', function () { if (at !== i) { box._typed = ''; mark(i, true); } });
     list.appendChild(li);
   });
   function mark(i, still) {
@@ -8659,7 +8686,8 @@ function dressShipMenu(box) {
     else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight;
   }
   function show(on) {
-    box._menuOpen = on; typed = '';
+    if (on && !box._menuOpen) box._typed = '';
+    box._menuOpen = on;
     wrap.classList.toggle('open', on);
     btn.setAttribute('aria-expanded', String(on));
     if (!on) { btn.removeAttribute('aria-activedescendant'); return; }
@@ -8669,16 +8697,21 @@ function dressShipMenu(box) {
     mark(at);
     list.scrollTop = list.children[at].offsetTop - (list.clientHeight - list.children[at].offsetHeight) / 2;
   }
+  function find() {
+    var hit = opts.findIndex(function (o) { return o.text.toLowerCase().indexOf(box._typed) === 0; });
+    if (hit !== -1) mark(hit);
+  }
   function pick(i) { show(false); box._menuFocus = opts[i].value !== '__other'; pickShipDest(opts[i].value); }
   btn.addEventListener('click', function () { show(!box._menuOpen); });
   btn.addEventListener('focus', function () { box._menuFocus = true; });
   btn.addEventListener('blur', function () { setTimeout(function () { if (box._menuOpen && btn.isConnected && document.activeElement !== btn) show(false); }, 0); });
   list.addEventListener('mousedown', function (e) { e.preventDefault(); });
   // A space while typing a name ("united states") is part of the name, not a pick.
-  btn.addEventListener('keyup', function (e) { if (e.key === ' ' && box._menuOpen && typed) e.preventDefault(); });
+  btn.addEventListener('keyup', function (e) { if (e.key === ' ' && box._menuOpen && box._typed) e.preventDefault(); });
   btn.addEventListener('keydown', function (e) {
-    var k = e.key, typing = typed && Date.now() - typedAt < 900;
+    var k = e.key, typing = box._typed && Date.now() - box._typedAt < 900;
     if (!box._menuOpen) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); show(true); } return; }
+    if (/^(Arrow|Home|End)/.test(k)) box._typed = ''; // moved by hand, so the typed letters no longer count
     if (k === 'Escape') { e.stopPropagation(); show(false); }
     else if (k === 'Enter' || (k === ' ' && !typing)) { e.preventDefault(); pick(at); }
     else if (k === 'ArrowDown') { e.preventDefault(); mark(at + 1); }
@@ -8687,9 +8720,8 @@ function dressShipMenu(box) {
     else if (k === 'End') { e.preventDefault(); mark(opts.length - 1); }
     else if (k.length === 1 && !e.metaKey && !e.ctrlKey) {
       if (k === ' ') e.preventDefault();
-      typed = (typing ? typed : '') + k.toLowerCase(); typedAt = Date.now();
-      var hit = opts.findIndex(function (o) { return o.text.toLowerCase().indexOf(typed) === 0; });
-      if (hit !== -1) mark(hit);
+      box._typed = (typing ? box._typed : '') + k.toLowerCase(); box._typedAt = Date.now();
+      find();
     }
   });
   var hadFocus = box._menuFocus || box._menuOpen;
@@ -8698,6 +8730,7 @@ function dressShipMenu(box) {
   if (rest.textContent.trim()) box.appendChild(rest);
   if (hadFocus) btn.focus({ preventScroll: true });
   show(!!box._menuOpen);
+  if (box._menuOpen && box._typed) find(); // a redraw while typing keeps the place
   try { addHover('#' + box.id + ' button, #' + box.id + ' li'); } catch (e) {}
 }
 ['cart-ship-status', 'print-ship-status'].forEach(function (id) {
@@ -8721,7 +8754,10 @@ function askPrintCountry(msg) {
   document.getElementById('print-error').textContent = msg;
   if (!window._ssGeo) { // the location lookup is slow: show the menu now, and again with the country once it answers
     window._ssGeo = { country: null };
-    if (_ssGeoPromise) _ssGeoPromise.then(function () { if (_printAsksShip) renderShipStatus('print-ship-status', false, _printPhotoId); });
+    if (_ssGeoPromise) _ssGeoPromise.then(function () {
+      if (_printAsksShip) renderShipStatus('print-ship-status', false, _printPhotoId);
+      if (document.getElementById('cart-modal').classList.contains('open')) renderCart();
+    });
   }
   renderShipStatus('print-ship-status', false, _printPhotoId);
   document.getElementById('print-ship-status').scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -8882,6 +8918,7 @@ function buildSizeGrid(sizes, note) {
     const now = products.find(p => p.types.some(t => t[0] === _printMaterial));
     const from = p => Math.min(...sizes.filter(s => p.types.some(t => t[0] === sizeMaterial(s))).map(s => s.price));
     matSec.style.display = products.length > 1 || now.types.length > 1 ? 'block' : 'none';
+    document.getElementById('print-material-row').classList.toggle('five', products.length > 4);
     document.getElementById('print-material-row').innerHTML = products.map(p =>
       `<button type="button" class="print-mat-btn${p === now ? ' selected' : ''}" aria-pressed="${p === now}" data-material="${p === now ? _printMaterial : p.types[0][0]}" onclick="selectMaterial(this.dataset.material)"><b>${p.name}</b><span>from ${cartMoney(from(p))}</span></button>`).join('');
     document.getElementById('print-material-desc').textContent = now.desc;
@@ -8904,6 +8941,8 @@ function renderMaterialSizes() {
   const grid = document.getElementById('print-size-grid');
   const sizes = _printFeasible.filter(s => sizeMaterial(s) === _printMaterial);
   const prevDims = (PRINT_SIZES.find(s => s.sku === _printSku) || {});
+  const cards = _printMaterial === 'postcard';
+  document.getElementById('print-size-label').textContent = cards ? 'How many' : 'Size';
   grid.innerHTML = sizes.map(s => {
     const dollars = (s.price / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 });
     const shortLabel = s.label.replace(/\s+(Framed|Float Canvas|Canvas|Poster)$/i, '');
@@ -8911,9 +8950,9 @@ function renderMaterialSizes() {
       <span class="ps-size">${shortLabel}</span>
       <span class="ps-price">${dollars}</span>
     </button>`;
-  }).join('') + (_printSizeNote ? `<div class="print-size-note">${_printSizeNote}</div>` : '');
+  }).join('') + (_printSizeNote && !cards ? `<div class="print-size-note">${_printSizeNote}</div>` : '');
   addHover('.print-size-btn,.print-frame-btn,.print-mat-btn,.print-type-btn,.print-checkout-btn');
-  const same = prevDims.shortIn ? [...grid.querySelectorAll('.print-size-btn')].find(b => +b.dataset.short === prevDims.shortIn && +b.dataset.long === prevDims.longIn) : null;
+  const same = prevDims.shortIn && !cards ? [...grid.querySelectorAll('.print-size-btn')].find(b => +b.dataset.short === prevDims.shortIn && +b.dataset.long === prevDims.longIn) : null;
   if (same) { selectSize(same); return; }
   // Pre-select the smallest (cheapest) size. Buy It Now / Add to Cart start
   // disabled and only selectSize() enables them, so with nothing selected a
@@ -8977,6 +9016,7 @@ function measurePhotoAndBuildSizes(src, photo) {
   img.src = src;
 }
 
+var POSTER_MOCKUPS = ['347', '370', '425', '554'];
 // Render the live preview: photo at the selected size's true proportions,
 // inside a paper or framed mockup. Honors an optional per-photo hero mockup URL.
 function renderPrintPreview() {
@@ -9014,6 +9054,13 @@ function renderPrintPreview() {
     }
   }
 
+  // Printify's own picture of this photo as a poster, for the photos that have one.
+  if (PRINTIFY_ON && mat === 'poster' && POSTER_MOCKUPS.indexOf(String(_printPhotoId)) !== -1) {
+    stage.innerHTML = `<img class="pv-mockup-img" src="/mockups/printify/poster-${_printPhotoId}-front.jpg" alt="This photo as a satin poster">`;
+    caption.textContent = `${size.label} · satin paper · clips not included`;
+    return;
+  }
+
   const fc = materialTakesColor(mat) ? ` fc-${_printFrameColor}` : '';
   // White-border variant: inset the image inside a white mat so the buyer sees
   // the border in the preview. ~5% padding mirrors the 4%-of-long-edge print border.
@@ -9030,7 +9077,7 @@ function renderPrintPreview() {
     : mat === 'canvas' ? ' · mirrored edges'
     : mat === 'poster' ? ' · satin paper'
     : (bordered ? ' · fine-art paper · white border' : ' · fine-art paper');
-  caption.textContent = size
+  caption.textContent = mat === 'postcard' ? `postcard · ${size.label.toLowerCase()} · all this photo` : size
     ? `${size.label.replace('Float Canvas', 'Canvas')}${finishLabel} · actual proportions, no crop`
     : 'select a size to preview your print';
 }
@@ -9147,6 +9194,7 @@ function selectSize(btn) {
   document.querySelectorAll('.print-size-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
   _printSku = btn.dataset.sku;
+  document.getElementById('print-error').textContent = ''; // it was about the last choice
   _printPriceCents = parseInt(btn.dataset.price, 10);
   const isFramed = btn.dataset.framed === 'true';
   const mat = btn.dataset.material || skuMaterial(_printSku);
@@ -9157,6 +9205,7 @@ function selectSize(btn) {
   try { renderShipStatus('print-ship-status', isFramed, _printPhotoId); } catch (e) {}
   document.getElementById('print-checkout-btn').disabled = false;
   { const _ac = document.getElementById('print-addcart-btn'); if (_ac) { _ac.disabled = false; _ac.textContent = 'Add to Cart'; } }
+  document.getElementById('print-note').innerHTML = 'Printed on demand via ' + printedVia([_printSku]) + ' · ' + shipsToWords([_printSku]) + ' · Secure checkout via Stripe';
   renderPrintPreview();
   updatePrintTotal();
 }
@@ -9678,7 +9727,7 @@ function dcartDigitalOnlyFoot() {
 function dcartPrintFoot() {
   var st = document.getElementById('cart-ship-status'); if (st) st.style.display = '';
   var note = document.querySelector('#cart-foot .print-note');
-  if (note) note.innerHTML = 'Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe' + (DCART.length ? ' · downloads arrive right after' : '');
+  if (note) note.innerHTML = 'Printed on demand via ' + printedVia(CART.map(function (it) { return it.sku; })) + ' · ' + shipsToWords(CART.map(function (it) { return it.sku; })) + ' · Secure checkout via Stripe' + (DCART.length ? ' · downloads arrive right after' : '');
 }
 
 async function checkoutShopCart() {

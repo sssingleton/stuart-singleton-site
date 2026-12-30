@@ -4,7 +4,8 @@
    1. Frozen:    a file or folder with .v<N> in its name can be added, never changed or removed.
    2. Generated: a generated file matches its source, or changes only together with its generator.
    3. One source: a function with .v<N> snapshots has no unversioned copy that looks current.
-   4. Numbered:  Conversations run 01, 02, 03 with no gaps, and each post shows the same number everywhere. */
+   4. Numbered:  Conversations run 01, 02, 03 with no gaps, and each post shows the same number everywhere.
+   5. One switch: PRINTIFY_ON says the same in the shop and in the catalog the feeds are built from. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -142,6 +143,12 @@ for (const file of files.filter(f => /^conversations\/[^/]+\/index\.html$/.test(
     fail(SCENES, `Conversations number: the share preview for ${slug} says ${scene}, its card says ${want || 'nothing'}.`,
       `fix the number there, then run: node tools/og-motion/render.mjs <new version> ${slug}   and update the page's og tags.`);
   }
+}
+
+/* ---- 5. The Printify switch lives in two files ---- */
+const switches = ['index.html', 'catalog-data.js'].map(f => ((read(f) || '').match(/^(?:var|const) PRINTIFY_ON = (true|false);/m) || [])[1]);
+if (!switches[0] || switches[0] !== switches[1]) {
+  fail('catalog-data.js', `PRINTIFY_ON is ${switches[0] || 'missing'} in index.html and ${switches[1] || 'missing'} here.`, 'give both the same value, or the shop and its feeds show different prices.');
 }
 
 for (const e of errors.slice(0, 30)) console.error(`\n✗ ${e.file}\n  Rule: ${e.rule}\n  Fix:  ${e.fix}`);
