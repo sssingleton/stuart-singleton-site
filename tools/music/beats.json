@@ -1,5 +1,6 @@
 {
-"about": "Moods and BPM by beat title, from the Casein catalog (137 Lofi library and Airtable). covers: Apple album id to the id of the photo it was cropped from, every pair checked by eye.",
+"about": "Moods and BPM by beat title, from the Casein catalog (137 Lofi library and Airtable). covers: Apple album id to the id of the photo it was cropped from, every pair checked by eye. labels: a record that came out with another label, named on its card.",
+"labels": {"chameleon": "Chill Moon Music"},
 "beats": {
 "absent": [81, ["upbeat", "cozy"]],
 "adore": [92, ["cozy", "dreamy", "moody"]],

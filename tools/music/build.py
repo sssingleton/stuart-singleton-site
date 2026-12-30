@@ -6,6 +6,7 @@
 Songs    tools/music/songs.json, edited by hand: each has its Apple track id and its credit.
 Beats    every released Casein record on Apple Music, minus the vocal records that are songs.
          tools/music/beats.json, edited by hand: moods and BPM by title, and which photo a cover came from.
+Streams  tools/music/streams.json, edited by hand: ids on TIDAL, Spotify, YouTube Music and Deezer.
 Writes   music/songs.js, music/beats.js       titles, credits, colors, moods, links
          music/covers/<id>.webp, <id>-s.webp  600 px cover and 144 px thumbnail
          music/covers/<id>-m.webp             256 px cover for the wall of CDs (beats only)
@@ -194,6 +195,9 @@ def main():
             slug=s['slug'], t=s['title'], a=s['artist'], role=s['role'], d=s['date'], ms=r['trackTimeMillis'], id=s['apple'],
             img=r['collectionId'], c=pal, u=r['previewUrl'].replace(AUDIO, ''), apple=link(r['trackViewUrl']),
             sp=s.get('spotify'), yt=s.get('yt'), note=s.get('note')).items() if v})
+    streams = json.loads((Path(__file__).parent / 'streams.json').read_text())
+    for r in rows:
+        r.update({k: v for k, v in zip(('td', 'ym', 'dz'), map(streams['songs'].get(r['slug'], {}).get, ('tidal', 'ytm', 'deezer'))) if v})
     prev = [(s['id'], AUDIO + s['u']) for s in rows]
 
     # Beats
@@ -212,7 +216,8 @@ def main():
         seen.add(key); recs.append(a)
     pals = list(pool.map(lambda a: cover(a['collectionId'], a['artworkUrl100'], ROOM.get(clean(a['collectionName']))), recs))
     list(pool.map(lambda a: medium(a['collectionId']), recs))
-    known = json.loads((Path(__file__).parent / 'beats.json').read_text())['beats']
+    typed = json.loads((Path(__file__).parent / 'beats.json').read_text())
+    known, labels = typed['beats'], typed['labels']
     canon, order, beats = {}, [], []                 # one entry per piece of music, however many records carry it
     for a, pal in zip(recs, pals):
         ids = []
@@ -230,7 +235,10 @@ def main():
         beats.append(dict(id=a['collectionId'], t=clean(a['collectionName']), a=a['artistName'], d=a['releaseDate'][:10], c=pal,
                           l=link(a['collectionViewUrl']).replace('https://music.apple.com/us/album/', ''), k=ids,
                           art=re.sub(r'^https://[^/]+/image/thumb/|/\d+x\d+bb\.\w+$', '', a['artworkUrl100']),
-                          h=color(a['collectionId']), m=moods, b=next((t[0] for t in tags if t[0]), 0)))
+                          h=color(a['collectionId']), m=moods, b=next((t[0] for t in tags if t[0]), 0),
+                          s=[streams['beats'].get(clean(a['collectionName']).lower(), {}).get(k, '') for k in ('tidal', 'spotify', 'ytm', 'deezer')]))
+        if clean(a['collectionName']).lower() in labels:
+            beats[-1]['lb'] = labels[clean(a['collectionName']).lower()]
     list(pool.map(lambda p: levels(*p), prev))
 
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))

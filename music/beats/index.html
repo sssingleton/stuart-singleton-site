@@ -87,7 +87,7 @@ body{--room:#e9eeea;--ink:#14191a;--cream:#f1f5f1;background:#8d9891;color:var(-
 #list button span:first-child,#list button span:last-child{font-size:15px;font-variant-numeric:tabular-nums;opacity:.8}
 #list small{font-size:14px;font-weight:500;opacity:.85;margin-left:6px}
 #list button[aria-current]{background:#f1f5f122;font-weight:700}
-#card .links{margin-top:22px}
+#full{margin-top:20px;font-size:15px;font-weight:500}#card .links{margin-top:10px}#card .links a:first-child{background:var(--cream);color:#0d110f;border-color:var(--cream);font-weight:700}
 .extra{margin-top:20px;display:grid;gap:1px}
 .extra a{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;min-height:72px;padding:8px 16px 8px 8px;background:#f1f5f11c;transition:background-color .2s}
 .extra img,.extra i{width:56px;height:56px;object-fit:cover;display:grid;place-items:center;background:#000}
@@ -96,6 +96,7 @@ body{--room:#e9eeea;--ink:#14191a;--cream:#f1f5f1;background:#8d9891;color:var(-
 .extra span{font-size:14.5px;line-height:1.35}
 .splice{display:grid;grid-template-columns:56px 1fr;gap:0 14px;padding:8px 16px 4px 8px;background:#f1f5f11c}.splice p{grid-column:2;display:flex;flex-wrap:wrap;gap:0 20px}.extra .splice a{display:flex;min-height:44px;padding:0;background:none;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .extra em{font-style:normal;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.splice small{display:block;font-size:12px;line-height:1.35;margin-top:3px;opacity:.85}#follow a{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
 #src{font-size:13.5px;margin-top:14px;opacity:.85;line-height:1.4}
 #nav{position:fixed;z-index:7;color:var(--cream);left:var(--side);top:calc(16px + var(--st));display:flex;gap:4px;margin-left:-10px}
 #nav button{height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:700;padding:0 12px 0 8px}
@@ -150,7 +151,7 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
   @keyframes up{from{opacity:0;transform:translateY(36px)}}
   #title{font-size:clamp(32px,var(--ts,11vw),52px)}#meta{font-size:16px;margin-top:6px}
   .deck{margin-top:12px;gap:14px}.deck .wave{height:42px}.pbtn{width:54px;height:54px}
-  #list{max-height:none}#card .links{margin-top:14px}#card .links a{padding:0 15px}.extra{margin-top:14px}
+  #list{max-height:none}#full{margin-top:12px}#card .links{margin-top:8px}#card .links a{padding:0 15px}.extra{margin-top:14px}
   .extra a{grid-template-columns:52px 1fr;padding-right:12px}.extra em{grid-column:2;margin-top:-8px}
   #nav{top:calc(6px + var(--st))}
 }
@@ -184,9 +185,11 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
   <p id="meta"></p>
   <div class="deck"><button class="pbtn" id="go"></button><div id="wv"></div></div>
   <ol id="list"></ol>
+  <p id="full">Hear the whole thing</p>
   <div class="links" id="links"></div>
   <div class="extra" id="extra"></div>
   <p id="src"></p>
+  <p id="follow"><a href="https://www.instagram.com/caseinmusic" target="_blank" rel="noopener" data-out="instagram">Follow Casein on Instagram</a></p>
 </section>
 <dialog id="mail" aria-labelledby="mail-h">
   <form>
@@ -512,21 +515,22 @@ html:has(.flat){overflow:auto;height:auto}.flat{background:linear-gradient(#f4f7
     var r = R[open], t = track(), total = r.tr.reduce(function (s, x) { return s + x.ms; }, 0), min = Math.max(1, Math.round(total / 60000)), p = PRINTS[r.id];
     var long = r.t.split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 0);
     $('title').textContent = r.t; $('title').style.setProperty('--ts', innerWidth <= 820 ? Math.max(8.5, Math.min(13, 150 / long, 200 / r.t.length)) + 'vw' : Math.min(5.8, 58 / long) + 'vw');
-    $('meta').textContent = r.a + ', ' + r.d.slice(0, 4) + '. ' + (r.tr.length > 1 ? r.tr.length + ' tracks, ' + min + ' minutes' : time(total)) + (r.b && r.tr.length < 2 ? ', ' + r.b + ' BPM' : '') + '.' + (r.m.length ? ' ' + cap(r.m.slice(0, 3).join(', ')) + '.' : '');
+    $('meta').textContent = r.a + ', ' + r.d.slice(0, 4) + '. ' + (r.tr.length > 1 ? r.tr.length + ' tracks, ' + min + ' minutes' : time(total)) + (r.b && r.tr.length < 2 ? ', ' + r.b + ' BPM' : '') + '.' + (r.m.length ? ' ' + cap(r.m.slice(0, 3).join(', ')) + '.' : '') + (r.lb ? ' Released with ' + r.lb + '.' : '');
     var old = $('wv'), w = document.createElement('div'); w.id = 'wv';
-    if (t.u) { w.className = 'wave'; w.innerHTML = '<canvas></canvas>'; } else w.textContent = 'This one plays on Apple Music and Spotify.';
+    if (t.u) { w.className = 'wave'; w.innerHTML = '<canvas></canvas>'; } else w.textContent = 'This one plays in full on the services below.';
     old.replaceWith(w); if (t.u) Music.wave(w, t);
     var had = $('list').contains(document.activeElement);
     $('list').hidden = r.tr.length < 2;
     $('list').innerHTML = r.tr.length < 2 ? '' : r.tr.map(function (x, n) { return '<li><button data-k="' + n + '"' + (n === pick ? ' aria-current="true"' : '') + '><span>' + (n + 1) + '</span><span>' + esc(x.t) + (x.a !== r.a ? ' <small>' + esc(x.a) + '</small>' : '') + '</span><span>' + time(x.ms) + '</span></button></li>'; }).join('');
     if (r.tr.length > 1) { var cur = $('list').querySelectorAll('button')[pick]; if (had) cur.focus({ preventScroll: true }); if (pick) { var L = $('list'); L.scrollTop = clamp(L.scrollTop, cur.offsetTop - L.offsetTop + cur.offsetHeight - L.clientHeight, cur.offsetTop - L.offsetTop); } }
     var q = encodeURIComponent('Casein ' + r.t), out = function (h, o, s) { return '<a href="' + h + '" target="_blank" rel="noopener" data-out="' + o + '" data-track="' + esc(r.t) + '">' + s + '</a>'; };
-    $('links').innerHTML = out('https://music.apple.com/us/album/' + esc(r.l), 'apple', 'Apple Music') + out('https://open.spotify.com/search/' + q, 'spotify', 'Find on Spotify') + out('https://www.instagram.com/caseinmusic', 'instagram', 'Instagram');
+    var s = r.s || [], at = function (id, link, find) { return id ? link + id : find + q; };
+    $('links').innerHTML = out(at(s[0], 'https://tidal.com/album/', 'https://tidal.com/search?q='), 'tidal', 'TIDAL') + out('https://music.apple.com/us/album/' + esc(r.l), 'apple', 'Apple Music') + out(at(s[1], 'https://open.spotify.com/album/', 'https://open.spotify.com/search/'), 'spotify', 'Spotify') + out(at(s[2], 'https://music.youtube.com/browse/MPREb_', 'https://music.youtube.com/search?q='), 'ytmusic', 'YouTube Music') + (s[3] ? out('https://www.deezer.com/album/' + s[3], 'deezer', 'Deezer') : '');
     var g = GAMES[r.slug], row = function (h, o, icon, b, s, em) { return '<a href="' + h + '" target="_blank" rel="noopener" data-out="' + o + '" data-track="' + esc(r.t) + '"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="' + icon + '"/></svg></i><span><b>' + b + '</b>' + s + '</span><em>' + em + '</em></a>'; };
     $('extra').innerHTML = (!g ? '' : row(g.play, 'game', 'M10 10h14a7 7 0 0 1 7 7v1a6 6 0 0 1-11 3.500h-6A6 6 0 0 1 3 18v-1a7 7 0 0 1 7-7zM11 13.500v6M8 16.500h6M23 15v.1M26 18v.1', 'Play the ' + esc(r.t) + ' game', g.how, 'Play') +
       row(g.cart, 'cart', 'M7 4h20v26H7zM11 9h12v10H11zM12 25v2M17 25v2M22 25v2', 'Get the game cart, $' + g.price, g.what, 'See the cart')) +
       (!p ? '' : '<a href="' + (p[1] || '/photos?photo=' + p[0]) + '" data-out="' + (p[1] ? 'print' : 'photo') + '" data-track="' + esc(r.t) + '"><img src="/music/covers/' + r.id + '-s.webp" alt="" width="56" height="56"><span><b>' + (p[1] ? 'Hang this cover on your wall' : 'This cover is one of my photos') + '</b>' + (p[1] ? 'It is one of my photos. Prints of the full frame start at $' + p[2] + '.' : 'See the full frame in the gallery.') + '</span><em>' + (p[1] ? 'Buy the print' : 'See the photo') + '</em></a>') +
-      '<div class="splice"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 15v4M9 10v14M14 6v22M19 12v10M24 8v18M29 14v6"/></svg></i><span><b>Made with the help of Splice</b>Every Casein beat has at least one Splice sample in it. Paid links: I earn a commission if you sign up.</span><p>' + [[SPLICE, 'Try Splice'], [ABLETON, 'Free for 7 days with Ableton Live 12.3 or later']].map(function (l) { return '<a href="' + esc(l[0]) + '" target="_blank" rel="sponsored noopener" data-out="splice" data-track="' + esc(r.t) + '">' + l[1] + '</a>'; }).join('') + '</p></div>';
+      '<div class="splice"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 15v4M9 10v14M14 6v22M19 12v10M24 8v18M29 14v6"/></svg></i><span><b>Made with the help of Splice</b>Every Casein beat has at least one Splice sample in it.<small>(Paid links: I earn a commission if you sign up.)</small></span><p>' + [[SPLICE, 'Try Splice'], [ABLETON, 'Free for 7 days with Ableton Live 12.3 or later']].map(function (l) { return '<a href="' + esc(l[0]) + '" target="_blank" rel="sponsored noopener" data-out="splice" data-track="' + esc(r.t) + '">' + l[1] + '</a>'; }).join('') + '</p></div>';
     sync();
   }
   $('list').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = +b.dataset.k; if (k === pick) return go(); pick = k; words(); go(true); };
