@@ -1,0 +1,102 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "slug": "fixture-stock-a",
+    "name": "Fixture Stock A",
+    "kind": "profile",
+    "short_description": "Fixture pack, not a real product",
+    "long_description": null,
+    "includes": null,
+    "compatibility": null,
+    "cover_image_url": "https://photos.stuartsingleton.com/fixture-fixture-stock-a.jpg",
+    "before_image_url": null,
+    "linked_print_photo_id": null,
+    "sort_order": 1,
+    "is_active": true,
+    "is_free": false,
+    "price_cents": 500,
+    "member_price_cents": null,
+    "sample_image_urls": [],
+    "created_at": "2026-01-01T00:00:00Z",
+    "pack_files": [
+      {
+        "id": "00000000-0000-4000-8000-000000000201"
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "slug": "fixture-stock-b",
+    "name": "Fixture Stock B",
+    "kind": "profile",
+    "short_description": "Fixture pack, not a real product",
+    "long_description": null,
+    "includes": null,
+    "compatibility": null,
+    "cover_image_url": "https://photos.stuartsingleton.com/fixture-fixture-stock-b.jpg",
+    "before_image_url": null,
+    "linked_print_photo_id": null,
+    "sort_order": 2,
+    "is_active": true,
+    "is_free": false,
+    "price_cents": 500,
+    "member_price_cents": null,
+    "sample_image_urls": [],
+    "created_at": "2026-01-01T00:00:00Z",
+    "pack_files": [
+      {
+        "id": "00000000-0000-4000-8000-000000000202"
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "slug": "fixture-presets",
+    "name": "Fixture Presets",
+    "kind": "preset",
+    "short_description": "Fixture pack, not a real product",
+    "long_description": null,
+    "includes": null,
+    "compatibility": null,
+    "cover_image_url": "https://photos.stuartsingleton.com/fixture-fixture-presets.jpg",
+    "before_image_url": null,
+    "linked_print_photo_id": null,
+    "sort_order": 3,
+    "is_active": true,
+    "is_free": false,
+    "price_cents": 700,
+    "member_price_cents": null,
+    "sample_image_urls": [],
+    "created_at": "2026-01-01T00:00:00Z",
+    "pack_files": [
+      {
+        "id": "00000000-0000-4000-8000-000000000203"
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000104",
+    "slug": "fixture-free",
+    "name": "Fixture Free Pack",
+    "kind": "preset",
+    "short_description": "Fixture pack, not a real product",
+    "long_description": null,
+    "includes": null,
+    "compatibility": null,
+    "cover_image_url": "https://photos.stuartsingleton.com/fixture-fixture-free.jpg",
+    "before_image_url": null,
+    "linked_print_photo_id": null,
+    "sort_order": 4,
+    "is_active": true,
+    "is_free": true,
+    "price_cents": 0,
+    "member_price_cents": null,
+    "sample_image_urls": [],
+    "created_at": "2026-01-01T00:00:00Z",
+    "pack_files": [
+      {
+        "id": "00000000-0000-4000-8000-000000000204"
+      }
+    ]
+  }
+]

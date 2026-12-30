@@ -2,12 +2,13 @@
 // Quiet free beta per Decision 325: sun_white_balance + sun_pack, and after dark night_white_balance + night_pack (Sunbalance Night). No paid tiers,
 // no Triad pack, no upsell copy here until Stuart launches the paid pack.
 // Same maths as the lab (labs/heliograph/core.js, wrapped by tools/heliograph-mcp/build.js).
-// Privacy: coordinates are used for the calculation only. Nothing is logged or stored, and the
+// Privacy: coordinates are used for the calculation only and never stored. Only the tool's name is counted (_lib/mcp-log.mjs), and the
 // .xmp it returns carries the sun height and Kelvin, not the place.
 import S from './_lib/heliograph-core.js';
 import PACK from './_lib/sunbalance-pack.js';
 import NIGHT, { GROUP as NIGHT_GROUP } from './_lib/sunbalance-night-pack.js';
 import tzlookup from './_lib/tz-lookup.js';
+import { mcpLogger, clientName } from './_lib/mcp-log.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -16,7 +17,7 @@ const ICONS = [
   { src: 'https://stuartsingleton.com/labs/heliograph/icon.png', mimeType: 'image/png', sizes: ['512x512'] },
 ];
 const SERVER = {
-  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.3.0',
+  name: 'sunbalance', title: 'Sunbalance by Stuart Singleton', version: '0.3.2',
   websiteUrl: 'https://stuartsingleton.com/sunbalance', icons: ICONS,
 };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -98,7 +99,7 @@ const TOOLS = [
         place: { type: 'string', description: 'Place name, used only when latitude/longitude are not given.' },
         altitude_m: { type: 'number', minimum: -500, maximum: 9000 },
         haze: { type: 'number', minimum: 0, maximum: 1, default: 0.3, description: 'Moon only: 0 = clear air, 1 = heavy haze.' },
-        neutral: { type: 'number', minimum: 0, maximum: 1, default: 0.7, description: 'How far toward neutral to correct the warmth or coolness. Default 0.7 keeps 30% of the mood, so a candle still looks like a candle. Tint is always corrected in full.' },
+        neutral: { type: 'number', minimum: 0, maximum: 1, description: 'How far toward neutral to correct the warmth or coolness. Default 1 (fully neutral) for everything except sodium (0.7) and candle (0.73, so flames stay amber). Go lower to keep more of the glow. Tint is always corrected in full.' },
         tint: { type: 'integer', minimum: -150, maximum: 150, description: 'Override the Lightroom tint.' },
         include_xmp: { type: 'boolean', default: true },
       },
@@ -356,7 +357,7 @@ const nightById = id => NIGHT.find(p => p.source === id);
 async function nightWhiteBalance(a) {
   const source = a.source;
   if (!['moon', 'candle', 'tungsten', 'warm_led', 'cool_led', 'fluorescent', 'sodium', 'led_street', 'mixed'].includes(source)) throw new ToolInputError(`source must be one of: moon, ${LAMP_IDS.join(', ')}, mixed.`);
-  const corr = num(a.neutral, 0, 1, 0.7), haze = num(a.haze, 0, 1, 0.3);
+  const corr = num(a.neutral, 0, 1, S.nightNeutral(source)), haze = num(a.haze, 0, 1, 0.3);
   const hasWhen = a.time !== undefined && String(a.time).trim() !== '';
   const hasPlace = a.latitude !== undefined || a.longitude !== undefined || !!a.place;
   if (source === 'moon' && !(hasWhen && hasPlace)) throw new ToolInputError('For moon, give the capture time and a place (latitude/longitude or a place name) so the moon height and phase can be worked out. Without them, night_pack preset 08 Moonlight is a good start.');
@@ -381,7 +382,7 @@ async function nightWhiteBalance(a) {
     lightK = Math.round(S.moonlightK(m.elevation, where.alt, haze)); baseTint = 0; near = nightById('moon'); label = 'Moonlight';
     lines.push(`Moon ${me}° up, azimuth ${Math.round(m.azimuth)}°, ${ph} (${illum}% lit).`,
       `Moonlight is sunlight bounced off grey-brown rock, so it is warmer than daylight: about ${lightK}K here${me < 15 ? ' (low moon, reddened by the air)' : ''}. ` +
-      'Our eyes see moonlit scenes as blue only because night vision loses colour; for that look use night_pack 09 Moonlit Blue (Temp 3400).');
+      `Our eyes see moonlit scenes as blue only because night vision loses colour; for that look use night_pack 09 Moonlit Blue (Temp ${nightById('moon_blue').lightroomTemp}).`);
     if (illum < 50) lines.push(`At ${illum}% the moon is faint; street lights or sky glow may matter more than it does.`);
   } else if (source === 'mixed') {
     const lamp = a.lamp || 'tungsten';
@@ -396,7 +397,7 @@ async function nightWhiteBalance(a) {
       if (sun.elevation > 6) lines.push('Note: the sun was well up, so sun_white_balance fits daylight better; this mixes daylight with the lamp.');
     }
     const L = S.LAMPS[lamp];
-    lightK = Math.round(S.mixK(skyK, L.k)); baseTint = Math.round(L.tint / 2); near = nightById('mixed'); label = `Sky + ${L.name}`;
+    lightK = Math.round(S.mixK(skyK, L.k)); baseTint = S.MIX_TINT; near = nightById('mixed'); label = `Sky + ${L.name}`;
     extra.mix = { sky_k: skyK, lamp, lamp_k: L.k };
     lines.push(`Mixed light: ${skyTxt} and ${L.name.toLowerCase()} (${L.k}K). Sunbalance meets them in the middle (in mired), about ${lightK}K, so the sky stays blue and the lamps stay warm.`,
       'If one light lights the subject (a face by a window), pick that one instead.');
@@ -435,7 +436,7 @@ function nightPack(a) {
     list = [hit];
   }
   const withXmp = !!a.preset || a.include_xmp === true;
-  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (70% toward neutral; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
+  const text = (a.preset ? '' : `${NIGHT_GROUP}: ${NIGHT.length} free white balance presets for after dark (set to neutral for each light, except sodium and Candlelight, which keep some glow, and Moonlit Blue, which is cool on purpose; tint takes out green). Group "${NIGHT_GROUP}" in Lightroom.\n`) +
     list.map(p => `${p.id} ${p.name}: Temp ${p.lightroomTemp}, Tint ${p.tint >= 0 ? '+' : ''}${p.tint}. ${p.when}.`).join('\n') +
     '\nKelvin is exact on raw files only.' +
     (withXmp ? '' : '\nAsk for one preset by number or name, or set include_xmp to get the .xmp files. For the moon on a given night, night_white_balance works it out from time and place.');
@@ -447,7 +448,7 @@ function nightPack(a) {
 }
 
 /* ---------- JSON-RPC ---------- */
-async function handleOne(msg) {
+async function handleOne(msg, note) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return rpcError(msg && msg.id, -32600, 'Invalid Request');
   const isNote = msg.id === undefined || msg.id === null;
   const { id, method, params = {} } = msg;
@@ -455,6 +456,7 @@ async function handleOne(msg) {
   switch (method) {
     case 'initialize': {
       const asked = params.protocolVersion;
+      note('connect', { client: clientName(params) });
       return { jsonrpc: '2.0', id, result: {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
@@ -474,6 +476,7 @@ async function handleOne(msg) {
             const hint = unknown.map(k => /date|when|timestamp/i.test(k) && known.includes('time') ? `"${k}" (did you mean "time"?)` : `"${k}"`).join(', ');
             throw new ToolInputError(`Unknown argument${unknown.length > 1 ? 's' : ''}: ${hint}. Accepted: ${known.join(', ')}.`);
           }
+          note(tool.name);
         }
         if (params.name === 'sun_white_balance') return { jsonrpc: '2.0', id, result: await sunWhiteBalance(args) };
         if (params.name === 'sun_pack') return { jsonrpc: '2.0', id, result: sunPack(args) };
@@ -503,14 +506,15 @@ export default async function handler(req) {
 
   const raw = await req.text();
   if (raw.length > 64 * 1024) return json(rpcError(null, -32600, 'Request too large'), 413);
+  const note = mcpLogger(req, 'sunbalance');
   let body;
   try { body = JSON.parse(raw); } catch { return json(rpcError(null, -32700, 'Parse error'), 400); }
 
   if (Array.isArray(body)) {
     if (!body.length) return json(rpcError(null, -32600, 'Invalid Request'), 400);
-    const out = (await Promise.all(body.slice(0, 20).map(handleOne))).filter(Boolean);
+    const out = (await Promise.all(body.slice(0, 20).map(m => handleOne(m, note)))).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: BASE_HEADERS });
   }
-  const out = await handleOne(body);
+  const out = await handleOne(body, note);
   return out ? json(out) : new Response(null, { status: 202, headers: BASE_HEADERS });
 }

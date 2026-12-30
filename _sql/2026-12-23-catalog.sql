@@ -254,6 +254,8 @@ begin
         union all select a.id, 2 from catalog.assets a where a.source <> 'site-photos' and a.source_key ilike '%' || s || '%') m
       group by id order by 2, 1 limit least(greatest(p_limit, 1), 40)) x;
   end if;
+  -- a copy answers with the record it is filed under, which has the rating, the tags and the posts of every copy
+  select array_agg(id order by o) into ids from (select coalesce(a.same_as, a.id) id, min(o) o from unnest(ids) with ordinality u(i, o) join catalog.assets a on a.id = u.i group by 1) x;
   return (select coalesce(jsonb_agg(catalog.record(i) order by o) filter (where catalog.record(i) is not null), '[]'::jsonb) from unnest(ids) with ordinality u(i, o));
 end $$;
 
@@ -338,9 +340,11 @@ begin
 end $$;
 
 -- What the guesses learn from: his ratings, or a Good (4) or Cut (2) where he left no stars, plus the pictures still without either.
+-- shoot = the day it was taken, or the day it was added when the photo has no date.
 create or replace function catalog.learning_set() returns jsonb language sql stable security definer set search_path to '' as $$
   select jsonb_agg(jsonb_build_object('id', a.id, 'src', p.src, 'stars', coalesce(f.rating, (select case b.verdict when 'good' then 4 else 2 end from catalog.feedback b
-      where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'look', p.drop_hash))
+      where b.asset_id = a.id and b.with_id is null and b.verdict in ('good', 'cut') order by b.at desc limit 1)), 'hidden', p.hidden, 'same_as', a.same_as, 'look', p.drop_hash,
+      'shoot', coalesce(((p.captured_at at time zone 'UTC')::date)::text, 'added ' || ((p.created_at at time zone 'UTC')::date)::text)))
   from catalog.assets a join public.photos p on a.source = 'site-photos' and p.id::text = a.source_key left join public.photo_favorites f on f.photo_id = p.id $$;
 
 create or replace function catalog.rate(p jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$

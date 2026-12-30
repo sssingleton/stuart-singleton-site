@@ -1,9 +1,12 @@
 {
   "functions": {
+    "api/gallery.mjs": { "includeFiles": "index.html", "maxDuration": 30 },
     "api/conversations.mjs": { "includeFiles": "conversations/index.html" },
     "api/conversations-mcp.mjs": { "includeFiles": "{conversations,guides}/**/*.html" }
   },
   "redirects": [
+    { "source": "/r/:code([A-Za-z0-9-]{3,24})", "destination": "/shop?ref=:code", "permanent": false },
+    { "source": "/beats", "destination": "/music/beats", "permanent": false },
     { "source": "/camera-gear", "destination": "/gear#camera", "permanent": false },
     { "source": "/camera-gear.html", "destination": "/gear#camera", "permanent": false },
     { "source": "/S137devhub", "destination": "/S137devhub/", "permanent": false },
@@ -39,9 +42,14 @@
     { "source": "/sunbalance", "destination": "/labs/heliograph/index.html" },
     { "source": "/mcp/sunbalance", "destination": "/api/heliograph-mcp" },
     { "source": "/mcp/conversations", "destination": "/api/conversations-mcp" },
+    { "source": "/mcp/deals", "destination": "/api/deals-mcp" },
     { "source": "/mcp/heliograph", "destination": "/api/heliograph-mcp" },
     { "source": "/lut-converter", "destination": "/labs/lut-converter/index.html" },
     { "source": "/sun-hue-sound", "destination": "/labs/sun-hue-sound/index.html" },
+    { "source": "/music", "destination": "/music/index.html" },
+    { "source": "/music/beats", "destination": "/music/beats/index.html" },
+    { "source": "/music/beats/list", "destination": "/music/beats/list/index.html" },
+    { "source": "/photos/web", "destination": "/labs/photo-web/index.html" },
     { "source": "/fonts", "destination": "/labs/type-library/index.html" },
     { "source": "/bradenbachelortripcalculator", "destination": "/bradenbachelortripcalculator.html" },
     { "source": "/print-success", "destination": "/index.html" },
@@ -80,6 +88,8 @@
     { "source": "/p", "destination": "/index.html" },
     { "source": "/mr.manager/galleries", "destination": "/gallery-admin.html" },
     { "source": "/mr.manager/catalog", "destination": "/catalog-admin.html" },
+    { "source": "/mr.manager/payouts", "destination": "/payouts-admin.html" },
+    { "source": "/get-paid", "destination": "/get-paid.html" },
     { "source": "/conversations/drafts", "destination": "/conversations-admin.html" },
     { "source": "/mr.manager", "destination": "/index.html" },
 
@@ -96,6 +106,9 @@
     { "source": "/gallery-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" } ] },
     { "source": "/mr.manager/catalog", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/catalog-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/mr.manager/payouts", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/payouts-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
+    { "source": "/get-paid(.html)?", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Referrer-Policy", "value": "no-referrer" } ] },
     { "source": "/conversations/drafts", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations-admin.html", "headers": [ { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }, { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" } ] },
     { "source": "/conversations/fonts/:path*", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] },

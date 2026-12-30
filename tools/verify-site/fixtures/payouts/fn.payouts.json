@@ -1,0 +1,16 @@
+{
+  "open": true,
+  "ok": true, "recorded": 1, "checked": 2, "errors": [],
+  "url": "https://stuartsingleton.com/get-paid#fixturekeyfixturekeyfixturekeyfixturekey",
+  "settings": { "is_on": true, "auto_pay": false, "referral_print_pct": 10, "referral_digital_pct": 30, "royalty_print_pct": 10, "hold_days": 30, "min_cents": 2500, "started_at": "2026-12-01T00:00:00Z" },
+  "people": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Fixture Referrer", "email": "one@example.com", "code": "FIXTURE", "photo_tag": "fixture model", "release_signed_on": "2026-11-01", "agreement_signed_on": "2026-11-01", "referral_pct": null, "royalty_pct": null, "active": true, "stripe_account": "acct_fixture", "stripe_ready": true, "note": null, "ready_cents": 4012, "owed_cents": 5203, "paid_cents": 0, "paid_year_cents": 0, "sending": false, "photos": 7, "photos_for_sale": 2 },
+    { "id": "00000000-0000-4000-8000-000000000002", "name": "Fixture Model <b>", "email": null, "code": null, "photo_tag": "second model", "release_signed_on": null, "agreement_signed_on": null, "referral_pct": null, "royalty_pct": null, "active": true, "stripe_account": null, "stripe_ready": false, "note": null, "ready_cents": 0, "owed_cents": 0, "paid_cents": 0, "paid_year_cents": 0, "sending": false, "photos": 3, "photos_for_sale": 1 }
+  ],
+  "earnings": [
+    { "id": "00000000-0000-4000-8000-0000000000a1", "name": "Fixture Referrer", "kind": "referral", "base_cents": 20060, "pct": 10, "full_cents": 2006, "amount_cents": 2006, "status": "held", "available_on": "2026-12-05T00:00:00Z", "note": null, "created_at": "2026-12-02T00:00:00Z", "blocked": false, "refunded": 0 },
+    { "id": "00000000-0000-4000-8000-0000000000a2", "name": "Fixture Referrer", "kind": "royalty", "base_cents": 11900, "pct": 10, "full_cents": 1190, "amount_cents": 1190, "status": "held", "available_on": "2099-01-05T00:00:00Z", "note": null, "created_at": "2026-12-03T00:00:00Z", "blocked": false, "refunded": 0 }
+  ],
+  "transfers": [ { "id": "00000000-0000-4000-8000-0000000000b1", "name": "Fixture Referrer", "amount_cents": 3000, "status": "failed", "error": "Insufficient funds", "created_at": "2026-12-04T00:00:00Z", "sent_at": null } ],
+  "problems": [ { "session_id": "cs_fixture", "paid_at": "2026-12-04T00:00:00Z", "problem": "The buyer has disputed this payment" } ]
+}

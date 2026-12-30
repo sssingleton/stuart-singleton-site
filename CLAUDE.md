@@ -25,11 +25,15 @@ New post pages need `<script src="/conversations/visits.js" defer></script>` bef
 
 ## File names carry rules, CI checks them
 `node tools/check-file-rules.mjs` runs on every pull request; run it before pushing. It covers frozen
-`.v<N>` snapshots, generated files, and one source per edge function, and each error says how to fix it.
+`.v<N>` snapshots, generated files, one source per edge function, and Conversations numbers (01, 02, 03, no gaps), and each error says how to fix it.
 
 ## Generated files are rebuilt by CI
 `.github/workflows/rebuild-shop-feeds.yml` rebuilds the shop feeds, print and collection pages, catalogs,
-gallery.json, sitemap.xml and robots.txt every 6 hours (and on demand from the Actions tab) and commits to
+gallery.json, music/prints.js, sitemap.xml and robots.txt every 6 hours (and on demand from the Actions tab) and commits to
 `main` when photos changed. So `git pull` before working on main.
 gallery.json is the saved copy the gallery and shop draw from before the live database answers
 (`applySavedGallery` in index.html). A photo column the first draw needs must be added there too.
+The page then corrects itself from `/api/gallery`, a live copy Vercel shares between all visitors
+(1 to 5 minutes old). Don't add a full read of `photos`, `photo_assets` or `gallery_photo_order` to
+a visitor page: a few at once stalled the database on Dec 25 and 26, 2026. Both copies are built by
+`api/_lib/gallery.mjs`. /mr.manager still reads the tables directly.

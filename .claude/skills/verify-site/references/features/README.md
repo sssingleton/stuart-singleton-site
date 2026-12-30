@@ -4,13 +4,14 @@ What the site does, how a visitor reaches each part, how to drive it, and what f
 
 | Page | Covers | Files that usually change it |
 |---|---|---|
-| [gallery](gallery.md) | `/photos`, filters, photo view | `index.html`, `gallery.json`, `generate-gallery.js` |
+| [gallery](gallery.md) | `/photos`, filters, photo view, `/photos/web` | `index.html`, `gallery.json`, `generate-gallery.js`, `labs/photo-web/`, `generate-photo-web.js` |
 | [prints](prints.md) | `/shop`, buy window, cart, `/checkout`, `/print/<slug>`, `/p` | `index.html`, `checkout.html`, `generate-print-pages.js` |
 | [print-sets](print-sets.md) | `/sets`, `/sets/<slug>`, set picker | `index.html`, `print_sets` table |
 | [digital](digital.md) | profiles, presets, free pack, downloads | `index.html`, `packs` table |
 | [booking](booking.md) | `/book`, contact form | `index.html` |
 | [client-gallery](client-gallery.md) | `/g/<slug>`, `/mr.manager/galleries` | `g.html`, `gallery-admin.html` |
 | [admin](admin.md) | `/mr.manager` tabs, `/mr.manager/catalog` | `index.html`, `catalog-admin.html` |
+| [payouts](payouts.md) | `/r/CODE`, code line in the cart, `/mr.manager/payouts`, `/get-paid` | `index.html`, `payouts-admin.html`, `get-paid.html`, `payouts.v1/`, `_sql/2026-12-26-payouts.sql` |
 | [conversations](conversations.md) | posts, hub, `/conversations/drafts` | `conversations/`, `middleware.js`, `conversations-admin.html` |
 | [pages-and-labs](pages-and-labs.md) | home, guides, gear, deals, 3D, tools, redirects | `vercel.json`, the page's own file |
 | [tap-targets](tap-targets.md) | button and link height on phones | any page with buttons |

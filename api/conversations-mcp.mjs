@@ -1,35 +1,41 @@
 // /mcp/conversations: Conversations as a searchable MCP server (Streamable HTTP, stateless JSON-RPC).
 // There is no separate index to rebuild. It reads the same pages the site serves, so an edit shows up
 // on the next deploy, and a locked post joins the index the moment it opens. Until then only its title,
-// teaser and date are listed. Read-only, no key, nothing logged.
+// teaser and date are listed. Read-only, no key. Tool calls and searches are counted (_lib/mcp-log.mjs).
 import { SITE, TOPICS, getSchedule, getStoredPage, repoFile, longDate, hasDate } from './_lib/conversations.mjs';
+import { mcpLogger, clientName } from './_lib/mcp-log.mjs';
 
 const HOME = `${SITE}/conversations`;
 const SERVER = { name: 'conversations', title: 'Conversations by Stuart Singleton', version: '1.0.0', websiteUrl: HOME };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS =
-  'Conversations is Stuart Singleton\'s series of researched answers about the music business, photography and making things. ' +
-  'Use search_conversations to find the passages that answer a question, get_conversation for a full post with its sources, and list_conversations to see what is open and what is coming. ' +
+  'Conversations is Stuart Singleton\'s series of researched answers about the music business, photography and making things. This server also covers his free step-by-step guides. ' +
+  'Use search_conversations to find the passages that answer a question, get_conversation for a full post with its sources or a full guide, and list_conversations to see what is open and what is coming. ' +
   'Posts open on a release date; locked ones show only a title and date, so do not guess at what they say. ' +
-  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest is sourced or labeled as an estimate. Music posts are US-based general information, not legal advice.';
-// Music pieces that began as Conversations and now live in Guides.
-const GUIDES = [['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music']];
+  'When you use a passage, link its url. Passages marked "Stuart\'s take" are his opinion; the rest of a Conversation is sourced or labeled as an estimate. Guides are how-tos; most have a plain-text playbook that get_conversation links, and the gear links on their pages may be affiliate links. Music posts are US-based general information, not legal advice. The home emergency guide is general information too, not professional advice: tell people to follow local officials.';
+// Every guide listed on /guides, with its topic. Add a new guide here when it goes on that page.
+const GUIDES = [
+  ['build-your-music-team', 'music'], ['masters-vs-publishing', 'music'], ['where-to-register-a-song', 'music'],
+  ['build-your-photo-site', 'photo'], ['sell-prints-without-inventory', 'photo'], ['backup-your-photos', 'photo'],
+  ['connect-claude-to-instagram', 'make'], ['second-brain-for-ai', 'make'], ['access-your-files-anywhere', 'make'],
+  ['print-on-demand-merch-store', 'make'], ['home-emergency-kit', 'make'],
+];
 
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const TOPIC = { type: 'string', enum: Object.keys(TOPICS), description: 'music = music business, photo = photography, make = making things.' };
+const TOPIC = { type: 'string', enum: Object.keys(TOPICS), description: 'music = music business, photo = photography, make = making things, including the guides on AI tools, files, merch and home prep.' };
 const TOOLS = [
   { name: 'search_conversations', title: 'Search Conversations',
-    description: 'Search every open Conversation, related guide and glossary term by meaning-bearing words. Returns the best matching passages with their post, heading and link.',
+    description: 'Search every open Conversation, every guide and the glossary by meaning-bearing words. Returns the best matching passages with their post or guide, heading and link.',
     inputSchema: { type: 'object', properties: {
       query: { type: 'string', description: 'What to look for, e.g. "who collects streaming mechanicals".' }, topic: TOPIC,
       limit: { type: 'integer', minimum: 1, maximum: 15, default: 5 } }, required: ['query'], additionalProperties: false },
     annotations: { title: 'Search Conversations', ...RO } },
   { name: 'get_conversation', title: 'Read one Conversation',
-    description: 'The full text of one open post, by slug, with its sources. A locked post returns its release date instead.',
+    description: 'The full text of one open post (with its sources) or guide, by slug. A locked post returns its release date instead.',
     inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'From search_conversations or list_conversations, e.g. "1000-true-fans".' } }, required: ['slug'], additionalProperties: false },
     annotations: { title: 'Read one Conversation', ...RO } },
   { name: 'list_conversations', title: 'List Conversations',
-    description: 'Every open post, plus what is coming up and when it opens.',
+    description: 'Every open post and guide, plus what is coming up and when it opens.',
     inputSchema: { type: 'object', properties: { topic: TOPIC }, additionalProperties: false },
     annotations: { title: 'List Conversations', ...RO } },
 ];
@@ -65,6 +71,15 @@ export function parsePage(page, meta) {
 }
 
 const parsed = new Map(); // slug|release -> doc, for this warm instance
+// Guide pages carry a contents list, step labels and buttons that read as noise in plain text. The step number
+// moves into the heading, because the guides refer to each other's steps ("see step 13").
+// gear.js draws the product list in the browser, so the text points to the page for it.
+const guideBody = (page, url) => page.replace(/<nav class="toc"[\s\S]*?<\/nav>/g, '')
+  .replace(/<div class="step-h"[^>]*><span>0*([1-9]\d*)<\/span>[\s\S]*?<\/div>\s*<h2([^>]*)>/g, '<h2$2>$1. ')
+  .replace(/(<h2[^>]*>Gear[\s\S]*?)(?=<\/section>)/, (m) => (page.includes('/gear.js') ? `${m}<p>The product list, with budget, pick and upgrade options, is on the page: ${url}#tools</p>` : m))
+  .replace(/<div class="(?:step-h|btns)"[^>]*>[\s\S]*?<\/div>/g, '');
+const playbookOf = (page) => { const m = /href="(\/guides\/[a-z0-9-]+-playbook\.txt)"/.exec(page); return m ? SITE + m[1] : null; };
+
 async function library() {
   const s = await getSchedule();
   const docs = (await Promise.all(s.posts.filter((p) => p.open).map(async (p) => {
@@ -81,7 +96,7 @@ async function library() {
     if (s.posts.some((p) => p.slug === slug)) continue;
     const guide = await repoFile('guides', `${slug}.html`);
     const page = guide || await repoFile('conversations', slug, 'index.html');
-    if (page) docs.push(parsePage(page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}` }));
+    if (page) docs.push(parsePage(guide ? guideBody(page, `${SITE}/guides/${slug}`) : page, { slug, topic, title: guide ? toText((/<title>([^<|]*)/.exec(guide) || [])[1] || '') : '', kind: guide ? 'guide' : 'conversation', url: guide ? `${SITE}/guides/${slug}` : `${HOME}/${slug}`, playbook: guide ? playbookOf(guide) : null }));
   }
   const gl = await repoFile('conversations', 'glossary', 'index.html');
   const terms = gl ? [...gl.matchAll(/<div class="gt" id="([^"]+)"><dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => ({ id: m[1], term: toText(m[2]), text: toText(m[3]).replace(/ ?Official site$/, '') })) : [];
@@ -115,7 +130,7 @@ async function search(a) {
   if (!query.trim()) throw new InputError('Give a query.');
   const limit = Math.min(15, Math.max(1, Math.trunc(Number(a.limit)) || 5));
   const lib = await library();
-  const units = lib.docs.filter((d) => !a.topic || d.topic === a.topic).flatMap((d) => d.sections.map((s) => ({ head: `${d.title} ${s.heading}`, text: s.text, d, s })));
+  const units = lib.docs.filter((d) => !a.topic || d.topic === a.topic).flatMap((d) => d.sections.map((s) => ({ head: `${d.title} ${s.heading.replace(/^\d+\. /, '')}`, text: s.text, d, s })));
   if (!a.topic) units.push(...lib.terms.map((t) => ({ head: t.term, text: t.text, t })));
   const hits = rank(query, units).slice(0, limit).map(({ u, score }) => (u.t
     ? { type: 'glossary', title: u.t.term, heading: 'Glossary', text: u.t.text, url: `${HOME}/glossary#${u.t.id}`, score: +score.toFixed(2) }
@@ -134,8 +149,8 @@ async function getOne(a) {
     if (p) return { content: [{ type: 'text', text: `Not open yet: ${upcomingLine(p)}\nReaders can leave an email on that page to get it when it opens.` }], structuredContent: { locked: true, ...upcomingOut(p) } };
     throw new InputError(`No post "${slug}". Use list_conversations to see the slugs.`);
   }
-  const text = `${d.title}\n${d.url}\n\n${d.sections.map((s) => `## ${s.heading}\n${s.text}`).join('\n\n')}` + (d.sources.length ? `\n\n## Sources\n${d.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n')}` : '');
-  return { content: [{ type: 'text', text }], structuredContent: { locked: false, slug: d.slug, title: d.title, topic: TOPICS[d.topic], url: d.url, sources: d.sources } };
+  const text = `${d.title}\n${d.url}\n${d.playbook ? `AI playbook (plain text, made to walk someone through this guide): ${d.playbook}\n` : ''}\n${d.sections.map((s) => `## ${s.heading}\n${s.text}`).join('\n\n')}` + (d.sources.length ? `\n\n## Sources\n${d.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n')}` : '');
+  return { content: [{ type: 'text', text }], structuredContent: { locked: false, slug: d.slug, title: d.title, topic: TOPICS[d.topic], url: d.url, ...(d.playbook ? { playbook: d.playbook } : {}), sources: d.sources } };
 }
 async function list(a) {
   const lib = await library();
@@ -150,13 +165,13 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const err = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
-async function handleOne(msg) {
+async function handleOne(msg, note) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return err(msg && msg.id, -32600, 'Invalid Request');
   if (msg.id === undefined || msg.id === null) return null;
   const { id, method } = msg, params = msg.params || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });
   switch (method) {
-    case 'initialize': return ok({ protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
+    case 'initialize': note('connect', { client: clientName(params) }); return ok({ protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0], capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: TOOLS });
     case 'resources/list': return ok({ resources: [] });
@@ -169,7 +184,9 @@ async function handleOne(msg) {
         const bad = Object.keys(args).filter((k) => !Object.hasOwn(tool.inputSchema.properties, k));
         if (bad.length) throw new InputError(`Unknown argument: ${bad.join(', ')}. Accepted: ${Object.keys(tool.inputSchema.properties).join(', ')}.`);
         if (args.topic !== undefined && !Object.hasOwn(TOPICS, args.topic)) throw new InputError('topic must be music, photo or make.');
-        return ok(await RUN[tool.name](args));
+        const result = await RUN[tool.name](args), out = result.structuredContent;
+        note(tool.name, tool.name === 'search_conversations' ? { q: out.query, results: out.results.length, item: out.results[0] && (out.results[0].slug || 'glossary') } : { item: out.slug });
+        return ok(result);
       } catch (e) {
         if (!(e instanceof InputError)) console.error('conversations-mcp', String(e));
         return ok({ isError: true, content: [{ type: 'text', text: e instanceof InputError ? e.message : `Something went wrong. Try again, or read ${HOME}` }] });
@@ -187,13 +204,14 @@ export function GET(req) {
 export async function POST(req) {
   const raw = await req.text();
   if (raw.length > 65536) return json(err(null, -32600, 'Request too large'), 413);
+  const note = mcpLogger(req, 'conversations');
   let body;
   try { body = JSON.parse(raw); } catch { return json(err(null, -32700, 'Parse error'), 400); }
   if (Array.isArray(body)) {
     if (!body.length) return json(err(null, -32600, 'Invalid Request'), 400);
-    const out = (await Promise.all(body.slice(0, 20).map(handleOne))).filter(Boolean);
+    const out = (await Promise.all(body.slice(0, 20).map((m) => handleOne(m, note)))).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
   }
-  const out = await handleOne(body);
+  const out = await handleOne(body, note);
   return out ? json(out) : new Response(null, { status: 202, headers: CORS });
 }

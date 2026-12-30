@@ -359,73 +359,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     to   { opacity:1; transform:none; filter:none; }
   }
 
-  /* MUSIC PAGE */
-  #music-page { background: #f6f5f2; padding:0; }  /* no `overflow: hidden` — it made this a clipping context and killed the sticky nav once the document became the scroller. Do not re-add; `overflow-x: hidden` is NOT a substitute (it forces overflow-y to auto and recreates the inner scroller). */
-  #music-page::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    background-size: 180px; opacity: .6;
-  }
-  #music-page .page-inner { position: relative; z-index: 1; }
-  #music-page .page-nav { background: #f6f5f2; color: #bbb; }
-  #music-page .back-btn { color: #999; }
-  #music-page .back-btn:hover { color: #111; }
-  .music-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: #c8c4bc; text-transform: uppercase; margin-bottom: 12px; }
-  .music-hero { font-family: var(--display); font-size: clamp(52px,9vw,104px); color: #0f0f0f; line-height: .92; margin-bottom: 18px; letter-spacing: -.02em; }
-  .music-hero em { font-style: italic; color: #c0bbb4; font-weight: 300; font-family: var(--serif); }
-  .music-sub { font-family: var(--sans); font-size: 12px; font-weight: 300; color: #aaa; letter-spacing: .08em; margin-bottom: 52px; }
-  .music-divider { width: 100%; max-width: 640px; height: 1px; background: #e4e0db; margin-bottom: 0; }
-  .track-list { width: 100%; max-width: 640px; }
-  .track-row {
-    display: flex; align-items: center; gap: 18px;
-    padding: 15px 0; border-bottom: 1px solid #eae6e1;
-    font-family: var(--sans); transition: all .22s; cursor: none;
-    position: relative; text-decoration: none; color: inherit;
-  }
-  .track-row:hover { padding-left: 8px; background: #eeecea; margin: 0 -8px; padding-right: 8px; }
-  /* Hover color matches track number — songs tab */
-  .track-row.color-r:hover { background: rgba(192,57,43,0.07) !important; }
-  .track-row.color-b:hover { background: rgba(36,113,163,0.07) !important; }
-  .track-row.color-y:hover { background: rgba(212,172,13,0.07) !important; }
-  .track-num { font-family: var(--mono); font-size: 10px; color: #d4d0cb; width: 18px; flex-shrink: 0; }
-  .track-info { flex: 1; }
-  .track-title { font-size: 13px; font-weight: 400; color: #1a1a1a; letter-spacing: .01em; }
-  .track-meta { font-size: 11px; color: #c0bbb4; margin-top: 2px; letter-spacing: .03em; }
-  .track-arrow { font-family: var(--mono); font-size: 12px; color: #ccc; flex-shrink: 0; transition: color .2s, transform .2s; }
-  .track-row:hover .track-arrow { color: #888; transform: translate(2px,-2px); }
-  .play-btn {
-    width: 30px; height: 30px; border: 1px solid #ddd; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    transition: all .22s; flex-shrink: 0; background: transparent; cursor: none;
-  }
-  .track-row:hover .play-btn { border-color: #111; background: #111; }
-  .track-row:hover .play-btn path { fill: #fff !important; }
-  .music-footer { display: flex; align-items: center; gap: 16px; margin-top: 44px; flex-wrap: wrap; }
-  .music-cta {
-    font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
-    text-transform: uppercase; color: #999; text-decoration: none;
-    border-bottom: 1px solid #ddd; padding-bottom: 2px;
-    transition: color .2s, border-color .2s; cursor: none;
-  }
-  .music-cta:hover { color: #111; border-color: #111; }
-  .music-dot { color: #ddd; font-size: 10px; }
-
-  /* YOUTUBE MODAL */
-  #yt-modal {
-    position: fixed; inset: 0; z-index: 800;
-    background: rgba(0,0,0,0.85);
-    display: flex; align-items: center; justify-content: center;
-    opacity: 0; pointer-events: none; transition: opacity .3s;
-  }
-  #yt-modal.active { opacity: 1; pointer-events: all; }
-  #yt-modal-inner { position: relative; width: min(560px, 90vw); background: #111; border: 1px solid #222; }
-  #yt-modal-inner iframe { display: block; width: 100%; aspect-ratio: 16/9; border: none; }
-  #yt-modal-info { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-  #yt-modal-title { font-family: var(--sans); font-size: 13px; color: #fff; }
-  #yt-modal-meta { font-family: var(--mono); font-size: 10px; color: #555; margin-top: 3px; }
-  #yt-modal-close { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; color: #555; background: none; border: none; cursor: none; text-transform: uppercase; transition: color .2s; }
-  #yt-modal-close:hover { color: #fff; }
-
   /* PHOTOS PAGE */
   #photos-page { background: #070707; padding:0; }  /* no `overflow: hidden` — it made this a clipping context and killed the sticky nav once the document became the scroller. Do not re-add; `overflow-x: hidden` is NOT a substitute (it forces overflow-y to auto and recreates the inner scroller). */
   #photos-page .page-nav { background: #070707; color: #2a2a2a; }
@@ -450,6 +383,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .cam-btn.active .cam-count { color: #777; }
   .view-toggle { display: inline-flex; gap: 0; margin-left: auto; }
   .view-toggle .view-btn + .view-btn { border-left: 0; }
+  a.view-btn { text-decoration: none; }
 
   /* ===== WHITE SHOP (product-card storefront) ===== */
   #photos-page.shop-on { background: #f6f5f2; }
@@ -898,6 +832,41 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   @media (max-width: 900px) { #photos-page.gal-on .photo-masonry { --gg: 14px; } }
   @media (max-width: 600px) { #photos-page.gal-on .photo-masonry { --gg: 8px; } #photos-page.gal-on .photo-item { border-radius: 3px; } }
 
+  /* ── PHONE MENU: one row of section tabs, one view switch, one row of cameras + Filter ──
+     Filter lives in #tag-cloud, after the cameras, so on phones the cloud is pulled up over the
+     camera row's right end. It keeps its own box because gxOpenColl scrolls to it. */
+  .cam-set { display: contents; }
+  .nav-name { display: none; }
+  .pm-more, .cam-make { white-space: pre; }  /* touch buttons are flex boxes, which would drop the space between the words */
+  @media (max-width: 600px) {
+    #photos-page { --pad: 20px; }
+    #photos-page .nav-crumb, #photos-page .photos-eyebrow, #photos-page .pm-more, #photos-page .cam-make { display: none; }
+    #photos-page .nav-name { display: block; margin-left: auto; letter-spacing: .16em; }
+    #photos-page.gal-on .nav-name { color: #767676; }
+    #photos-page .photos-sub { margin-bottom: 14px; }
+
+    #photos-page .photos-mode-toggle { flex-wrap: nowrap; justify-content: space-between; gap: 0; margin-bottom: 20px; border-bottom: 1px solid #dedbd4; }
+    #photos-page .photos-mode-toggle .pm-btn { border: 0; padding: 0; min-height: 44px; font-size: 11px; letter-spacing: .1em; color: #6f6a61; }
+    #photos-page .photos-mode-toggle .pm-btn.active { color: #111; box-shadow: 0 1px 0 #111, inset 0 -1px 0 #111; }
+    #photos-page.gal-on .photos-mode-toggle { border-color: #e6e6e6; margin-bottom: 16px; }
+
+    #photos-page .camera-filter { gap: 6px 0; margin-bottom: 12px; }
+    #photos-page .view-toggle { order: -1; display: flex; width: 100%; margin: 0; }
+    #photos-page .view-toggle .view-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0; font-size: 11px; letter-spacing: .1em; color: #6f6f6f; border-color: #dcdcdc; }
+    #photos-page .view-toggle .view-btn.active { background: #111; border-color: #111; color: #fff; }
+    #photos-page .cam-set { display: flex; gap: clamp(10px, 4vw, 16px); }
+    #photos-page .cam-set .cam-btn { display: inline-block; border: 0; padding: 0; min-height: 44px; font-size: 11px; letter-spacing: .04em; color: #6f6f6f; }
+    #photos-page .cam-set .cam-btn.active { color: #111; text-decoration: underline; text-underline-offset: 6px; }
+    #photos-page .cam-set .cam-btn .cam-count { display: inline-block; font-size: 9px; margin-left: 4px; color: #767676; }
+
+    #photos-page .tag-cloud { margin-bottom: 8px; }
+    #photos-page .camera-filter:has(.cam-set) + .tag-cloud { margin-top: -56px; pointer-events: none; }
+    #photos-page .tag-cloud > * { pointer-events: auto; }
+    #photos-page .tag-cloud .tag-toggle { display: flex; width: fit-content; margin-left: auto; border: 0; padding: 0; min-height: 44px; gap: 6px; font-size: 11px; letter-spacing: .04em; color: #111; }
+    #photos-page .tag-cloud .tag-active-row { margin: 4px 0 8px; }
+    #photos-page .tag-cloud .tag-groups { margin: 8px 0 24px; }
+  }
+
   /* stacked print set tile */
   #photos-page.gal-on .photo-item.stack-item { background: none; overflow: visible; border-radius: 0; }
   .stk-cards { position: relative; width: 100%; }
@@ -1039,7 +1008,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      Height-driven so a portrait aspect-ratio can never exceed the stage and overlap the
      controls below — the frame's height is capped, width follows from aspect-ratio. */
   .pv-frame {
-    box-sizing: border-box; height: 100%; width: auto; max-width: 78%;
+    box-sizing: border-box; height: 100%; width: auto; max-width: 78%; aspect-ratio: var(--ar, auto);
     box-shadow: 0 8px 22px rgba(0,0,0,.14);
     transition: border-color .25s, background .25s, padding .25s;
     display: block; line-height: 0;
@@ -1068,6 +1037,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .print-mat-btn:hover { border-color: #b3aea3; color: #1a1a1a; }
   .print-mat-desc { font-size: 9px; color: #908b82; letter-spacing: .04em; line-height: 1.6; margin-top: 8px; }
   .pv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* The photo area keeps the print's exact shape (--ar, set in renderPrintPreview) and shrinks to
+     fit whichever runs out first, width or height. Capping only the frame's width used to crop
+     landscape photos to a square on phones. --chrome = frame border + mat, both sides. */
+  .pv-frame:not([style*="--ar"]) img { object-fit: contain; }
+  @supports (width: 1cqw) {
+    #print-preview-stage { container-type: size; }
+    .pv-frame[style*="--ar"] { --chrome: 2px; height: auto; max-width: none; aspect-ratio: auto; flex: none; }
+    .pv-frame[style*="--ar"].framed { --chrome: 60px; }
+    .pv-frame[style*="--ar"].canvas { --chrome: 0px; }
+    .pv-frame[style*="--ar"].float { --chrome: 28px; }
+    .pv-frame[style*="--ar"] img {
+      width: min(var(--pv-w, 78cqw) - var(--chrome), (100cqh - var(--chrome)) * var(--ar));
+      height: auto; aspect-ratio: var(--ar);
+    }
+  }
   .pv-caption { font-family: var(--mono); font-size: 8px; letter-spacing: .14em; color: #b0aaa0; text-transform: uppercase; text-align: center; margin-top: 12px; }
   .pv-mockup-img { max-width: 88%; max-height: 300px; display: block; box-shadow: 0 8px 22px rgba(0,0,0,.14); }
   .print-modal-body { padding: 22px; display: flex; flex-direction: column; gap: 20px; }
@@ -1610,7 +1594,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .print-modal-inner { width: 100vw; max-height: 100dvh; border-radius: 0; border-left: none; border-right: none; -webkit-overflow-scrolling: touch; }
     .print-modal-header { padding: 16px 18px; }
     #print-preview-stage { padding: 20px 16px; height: 44vh; overflow: hidden; }
-    .pv-frame { height: 100%; width: auto; max-width: 70%; }
+    .pv-frame { max-width: 70%; --pv-w: 86cqw; }
     .print-modal-body { padding: 18px 18px 26px; gap: 18px; }
     .print-size-grid { gap: 7px; }
     .print-size-btn { padding: 11px 4px; }        /* bigger tap targets */
@@ -1744,48 +1728,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .mcp-tiers-note{color:#555;font-size:9px}
   .dash-badge.ok{border-color:#363;color:#6a6}
   .dash-badge.info{border-color:#335;color:#88a}
-  .music-tabs { display:flex; gap:0; margin-bottom:32px; border-bottom:1px solid #e4e0db; }
-  .music-tab-btn { font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; padding:10px 24px; background:transparent; border:none; border-bottom:2px solid transparent; color:#bbb; cursor:none; transition:color .2s,border-color .2s; margin-bottom:-1px; }
-  .music-tab-btn:hover { color:#555; }
-  .music-tab-btn.active-songs { color:#111; border-color:#c0392b; }
-  .music-tab-btn.active-beats { color:#fff; border-color:#c0392b; }
-
-  /* Songs: alternating red/blue/yellow on track numbers */
-  #music-page.tab-songs .track-num-r { color:#c0392b; }
-  #music-page.tab-songs .track-num-b { color:#2471a3; }
-  #music-page.tab-songs .track-num-y { color:#d4ac0d; }
-
-  /* Beats mode: black bg, white text, red/blue/yellow accents */
-  #music-page.tab-beats { background:#000; }
-  #music-page.tab-beats .page-nav { background:#000; }
-  #music-page.tab-beats .back-btn { color:#444; }
-  #music-page.tab-beats .back-btn:hover { color:#fff; }
-  #music-page.tab-beats .music-eyebrow { color:#333; }
-  #music-page.tab-beats .music-hero { color:#c0392b; -webkit-text-fill-color:#c0392b; background:none; letter-spacing:.06em; }
-  #music-page.tab-beats .music-sub { color:#444; }
-  #music-page.tab-beats .music-divider { background:#111; }
-  #music-page.tab-beats .music-tabs { border-color:#111; }
-  #music-page.tab-beats .music-tab-btn { color:#444; }
-  #music-page.tab-beats .music-tab-btn:hover { color:#aaa; }
-  #music-page.tab-beats .track-row { border-color:#111; padding-top:22px; padding-bottom:22px; }
-  #music-page.tab-beats .track-row:hover { background:#080808; }
-  /* Beats hover color matches track number */
-  #music-page.tab-beats .track-row.color-r:hover { background: rgba(192,57,43,0.18) !important; }
-  #music-page.tab-beats .track-row.color-b:hover { background: rgba(36,113,163,0.18) !important; }
-  #music-page.tab-beats .track-row.color-y:hover { background: rgba(212,172,13,0.14) !important; }
-  #music-page.tab-beats .track-title { color:#fff; font-size:15px; letter-spacing:.03em; }
-  #music-page.tab-beats .track-meta { color:#555; }
-  #music-page.tab-beats .track-arrow { color:#333; }
-  #music-page.tab-beats .track-row:hover .track-arrow { color:#fff; }
-  #music-page.tab-beats .play-btn { border-color:#222; }
-  #music-page.tab-beats .track-row:hover .play-btn { border-color:#c0392b; background:#c0392b; }
-  /* Beats track numbers: cycle red blue yellow */
-  #music-page.tab-beats .track-num-r { color:#c0392b; }
-  #music-page.tab-beats .track-num-b { color:#2471a3; }
-  #music-page.tab-beats .track-num-y { color:#d4ac0d; }
-  #music-page.tab-beats .music-cta { color:#444; border-color:#222; }
-  #music-page.tab-beats .music-cta:hover { color:#c0392b; border-color:#c0392b; }
-  #music-page.tab-beats .music-dot { color:#222; }
 </style>
 <script src="/meta-pixel.js" async></script>
 </head>
@@ -1802,17 +1744,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="transition-overlay" id="photos-transition"></div>
 <div class="transition-overlay" id="lab-transition"></div>
 <canvas id="matrix-canvas"></canvas>
-
-<!-- YOUTUBE MODAL -->
-<div id="yt-modal">
-  <div id="yt-modal-inner">
-    <iframe id="yt-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-    <div id="yt-modal-info">
-      <div><div id="yt-modal-title"></div><div id="yt-modal-meta"></div></div>
-      <button id="yt-modal-close" onclick="closeYT()">✕ close</button>
-    </div>
-  </div>
-</div>
 
 <!-- CONTACT MODAL -->
 <div id="contact-modal" style="position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;">
@@ -1959,6 +1890,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   .ship-status.no { color: #a33; }
   .ship-status button, .ship-status a { font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; background: none; border: none; padding: 0; cursor: none; color: #1a1a1a; border-bottom: 1px solid #c9c4ba; text-decoration: none; }
   .ship-status button:hover, .ship-status a:hover { border-color: #1a1a1a; }
+  #cart-ref { margin: 0; }
+  #cart-ref button { cursor: pointer; }
+  #cart-ref input { font-family: var(--mono); font-size: 16px; width: 150px; min-height: 40px; padding: 6px 4px; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; border-radius: 0; text-transform: uppercase; }
   body.ship-v2 .ship-limit-note { display: none !important; }
   .ship-status select.ship-pick { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; padding: 0 2px; max-width: 150px; cursor: pointer; }
   /* WHERE WE SHIP modal */
@@ -2033,22 +1967,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     #svc-form-wrap .bk-flex { min-height: 44px; }
 
     /* text links: the words stay put, the area around them answers */
+    .shop-card-titlelink { display: block; }  /* inline, a title on two lines got an area only as wide as its short second line */
     .bottom-links a, .bottom-links button, #contact-modal button[onclick="closeContact()"], .shop-ship-link, .sf-clear,
     .shop-card-titlelink, .photo-link, .photos-ig, .tag-groups .photo-tag, .print-note button, .ship-limit-note button,
-    .ship-status button, .ship-status a, .cart-dnudge button, .music-cta, #iab-bar a, #iab-bar button { position: relative; }
+    .ship-status button, .ship-status a, .cart-dnudge button, #iab-bar a, #iab-bar button { position: relative; }
     .bottom-links a::after, .bottom-links button::after, #contact-modal button[onclick="closeContact()"]::after, .shop-ship-link::after, .sf-clear::after,
     .shop-card-titlelink::after, .photo-link::after, .photos-ig::after, .tag-groups .photo-tag::after, .print-note button::after, .ship-limit-note button::after,
-    .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, .music-cta::after, #iab-bar a::after, #iab-bar button::after {
+    .ship-status button::after, .ship-status a::after, .cart-dnudge button::after, #iab-bar a::after, #iab-bar button::after {
       content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%);
     }
     /* these can wrap under the country menu, so their area runs down from the words, not up into it */
     .ship-status button::after, .ship-status a::after { top: 0; transform: none; }
     .photo-links { row-gap: 28px; }
     .tag-groups .tag-group { row-gap: 22px; }
-    .music-tab-btn { min-height: 44px; }
-    .music-footer { row-gap: 28px; }
-    .play-btn { position: relative; }
-    .play-btn::after { content: ''; position: absolute; inset: -8px; }
   }
   /* Phone held sideways: the header and footer left the item list no room, so the whole cart scrolls. */
   @media (hover: none) and (max-height: 480px), (pointer: coarse) and (max-height: 480px) {
@@ -2100,6 +2031,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         and I'll work it out with you.
       </p>
       <div class="ship-status" id="cart-ship-status"></div>
+      <div class="ship-status" id="cart-ref" aria-live="polite" style="display:none;"></div>
       <div class="print-error" id="cart-error"></div>
       <button class="print-checkout-btn" id="cart-checkout-btn" onclick="checkoutCart()" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Proceed to Checkout →</button>
       <p class="print-note" style="margin:0;">Printed on demand via Prodigi · Ships to <button type="button" onclick="openShipModal()">37 countries</button>, shipping at cost · Secure checkout via Stripe</p>
@@ -2274,40 +2206,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <canvas id="sphere-canvas"></canvas>
 </div>
 
-<!-- MUSIC PAGE -->
-<div class="screen hidden gone" id="music-page">
-  <div class="page-inner">
-    <div class="page-nav">
-      <button class="back-btn" onclick="goBack()">← back</button>
-      <span style="color:#ddd">/</span><span>music</span>
-    </div>
-    <div class="page-content">
-      <div class="music-eyebrow">Songs written &amp; produced by</div>
-      <div class="music-hero">STUART<br><em>Singleton.</em></div>
-      <div class="music-sub">songwriter · producer</div>
-      <div class="music-tabs">
-        <button class="music-tab-btn active-songs" id="tab-songs" onclick="switchMusicTab('songs')">Songs</button>
-        <button class="music-tab-btn" id="tab-beats" onclick="switchMusicTab('beats')">Beats</button>
-      </div>
-      <div class="music-divider"></div>
-      <div class="track-list" id="track-list"></div>
-      <div class="music-footer">
-        <a class="music-cta" href="https://open.spotify.com/playlist/5xpDsfdcCrFmEcV4BAGtkv" target="_blank" rel="noopener">Full Playlist on Spotify ↗</a>
-        <span class="music-dot">·</span>
-        <a class="music-cta" href="https://credits.muso.ai/profile/9e6a5347-f8c0-46e9-a289-d02982ded67b" target="_blank" rel="noopener">Muso.ai ↗</a>
-        <span class="music-dot">·</span>
-        <a class="music-cta" href="https://www.instagram.com/stuartsingleton.wav" target="_blank" rel="noopener">@stuartsingleton.wav ↗</a>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- PHOTOS PAGE -->
 <div class="screen hidden gone gal-on" id="photos-page">
   <div class="page-inner">
     <div class="page-nav">
       <button class="back-btn" onclick="goBack()">← back</button>
-      <span style="color:#1c1c1c">/</span><span>photos</span>
+      <span class="nav-crumb" style="color:#1c1c1c">/</span><span class="nav-crumb">photos</span><span class="nav-name">Stuart Singleton</span>
     </div>
     <div class="page-content">
       <div class="photos-eyebrow">Stuart Singleton</div>
@@ -2317,8 +2221,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- GALLERY / SHOP TOGGLE -->
       <div class="photos-mode-toggle">
         <button class="pm-btn" id="pm-gallery" onclick="setPhotoMode('gallery')">Gallery</button>
-        <button class="pm-btn" id="pm-shop" onclick="setPhotoMode('shop')">Shop Prints</button>
-        <button class="pm-btn" id="pm-book" onclick="setPhotoMode('book')">Book a Shoot</button>
+        <button class="pm-btn" id="pm-shop" onclick="setPhotoMode('shop')">Shop<span class="pm-more"> Prints</span></button>
+        <button class="pm-btn" id="pm-book" onclick="setPhotoMode('book')">Book<span class="pm-more"> a Shoot</span></button>
         <!-- Presets is a fourth "mode" that lives on its own app (stuarts-presets.*, same paper
              look, own checkout — Decision 286). A link styled as the toggle, not a JS mode. -->
         <a class="pm-btn pm-btn-link" id="pm-presets" href="/shop/profiles" onclick="event.preventDefault();try{ssTrack('presets_click',{m:{from:photoMode}})}catch(e){}setShopTab('profiles')" onmouseenter="cursor.classList.add('hover')" onmouseleave="cursor.classList.remove('hover')">Presets</a>
@@ -2621,6 +2525,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="lab-card-title">ENDLESS RULER</div>
           <div class="lab-card-desc">6 inch segments that snap together end to end, so the ruler grows to whatever length the job needs.</div>
           <div class="lab-card-tags"><span class="lab-tag lab-tag-live">MakerWorld</span><span class="lab-tag">Free</span><span class="lab-tag">Tools</span></div>
+          <span class="lab-arrow">↗</span>
+        </a>
+        <a class="lab-card" href="/3d/ring-dish">
+          <div class="lab-card-num">3D_006</div>
+          <div class="lab-card-title">MOUNTAIN RING DISH</div>
+          <div class="lab-card-desc">A ring dish with mountains in the middle and shooting stars around the wall. One piece, one colour, no supports.</div>
+          <div class="lab-card-tags"><span class="lab-tag lab-tag-live">MakerWorld</span><span class="lab-tag">Free</span><span class="lab-tag">Home</span></div>
           <span class="lab-arrow">↗</span>
         </a>
       </div>
@@ -2933,89 +2844,6 @@ function thumbFallback(src) {
   return String(thumbURL(src, 960, 70)).replace(/"/g, '&quot;');
 }
 
-// ══ TRACKS ══
-const TRACKS = [
-  { num:"01", title:"Rearview", artist:"Luke Lasso", role:"writer / producer", spotify:"0UdpxBj2JbkVtyK37eKVQY", yt:"xt6HggDzMDY" },
-  { num:"02", title:"happy for you", artist:"Stacey Kelleher", role:"writer", spotify:"4X3YqAkHyQqWQxi5pgwaPj", yt:"HN-3kgQuNh0" },
-  { num:"03", title:"I Don't Wanna Know", artist:"Preston Wayne", role:"writer / producer", spotify:"72q09xagLbGM5eo4HvImqI", yt:"gX7zBdtMQFA" },
-  { num:"04", title:"Summertime", artist:"Luke Lasso", role:"writer / producer", spotify:"4cxXqqUrgVboKHj1jV7cXS", yt:"SyeMVKnTp-s" },
-  { num:"05", title:"The Way Things Go", artist:"Luke Lasso", role:"writer / producer", spotify:"3vymu3fBpcisORqtS8KDKh", yt:"qdZEznxADj0" },
-  { num:"06", title:"Icing", artist:"Hew G., Casein, Wonkerz", role:"writer / producer", spotify:"67hn2UvcxQGYxYphwiBsaJ", yt:"xR0xW5AoLvk" },
-  { num:"07", title:"Miracles", artist:"just_omalley", role:"writer / producer", spotify:"10XM2akXy5A2rNwSG2qOuj", yt:"Lqki0jmkQR4" },
-  { num:"08", title:"Dreams", artist:"Jyou, Casein, Wonkerz", role:"writer / producer", spotify:"4tLy74vr5DmehOw4auAtIo", yt:"1Zv3fFfrkgc" },
-  { num:"09", title:"Piece of Cake", artist:"Hew G., Casein, Wonkerz", role:"writer / producer", spotify:"0m8vNfmWERRuTnOFL2LgiI", yt:"xyx8tYE9ZVI" },
-  { num:"10", title:"Blue Jean Crazy", artist:"Laura Bryna", role:"writer", spotify:"5R6rwKrbPCjYzX7P3aZ3mQ", yt:null },
-  { num:"11", title:"soberimwitchu", artist:"Jyou, Casein", role:"writer / producer", spotify:"6xKJYv1SWnFOtFIEFfoOGp", yt:null },
-  { num:"12", title:"addict", artist:"Jyou, Casein", role:"writer / producer", spotify:"1rZlj2GxALeJ3RGcnIl3Zj", yt:null },
-  { num:"13", title:"Who Are You", artist:"Nathan Fouts", role:"writer / producer", spotify:"3dhd1j2RRQjcWsx8aKC5mJ", yt:"q2OqUZxbPkU" },
-  { num:"14", title:"Chocolate", artist:"Hew G., Casein", role:"writer / producer", spotify:"3s8aoIib95wmDK6xuZPKD6", yt:null },
-  { num:"15", title:"Surfboard", artist:"Abraysiv, Casein", role:"writer / producer", spotify:"3JnsSb6zSxDzE8BQHQ5QNe", yt:null },
-  { num:"16", title:"No Pressure", artist:"Goody, Casein", role:"writer / producer", spotify:"1SXbE4fmhRJ0rv00NYh2nL", yt:null }
-];
-
-function renderTracks(tracks) {
-  const list = document.getElementById('track-list');
-  const COLOR_CLASSES = ["color-r","color-b","color-y"];
-  const NUM_CLASSES   = ["track-num-r","track-num-b","track-num-y"];
-  list.innerHTML = tracks.map(t => {
-    const n = parseInt(t.num.replace(/^0+/,""), 10);
-    const idx = n % 3 === 1 ? 0 : n % 3 === 2 ? 1 : 2;
-    const colorCls = COLOR_CLASSES[idx];
-    const numCls   = NUM_CLASSES[idx];
-    const hasYT = !!t.yt;
-    const playBtn = `<button class="play-btn" onclick="event.preventDefault();${hasYT
-      ? `openYT('${t.yt}','${t.title.replace(/'/g,"\\'")}','${t.artist}')`
-      : t.spotify
-        ? `window.open('https://open.spotify.com/track/${t.spotify}','_blank')`
-        : `openYT('${t.yt}','${t.title.replace(/'/g,"\\'")}','${t.artist}')`
-    }" aria-label="Play"><svg width="9" height="11" viewBox="0 0 9 11"><path d="M1 1L8 5.5L1 10V1Z" fill="#ccc"/></svg></button>`;
-    const href = t.spotify ? `https://open.spotify.com/track/${t.spotify}` : `javascript:void(0)`;
-    const targetAttr = t.spotify ? `target="_blank" rel="noopener"` : `onclick="event.preventDefault()"`;
-    return `<a class="track-row ${colorCls}" href="${href}" ${targetAttr}>
-      <div class="track-num ${numCls}">${t.num}</div>${playBtn}
-      <div class="track-info"><div class="track-title">${t.title}</div><div class="track-meta">${t.artist} · ${t.role}</div></div>
-      <div class="track-arrow">↗</div>
-    </a>`;
-  }).join('');
-  addHover('.play-btn');
-}
-
-// == BEATS ==
-var BEATS = [
-  { num:"01", title:"yoru",          artist:"Casein, David Chief", role:"producer", spotify:"4Eg9lHd6ghvEh7ws7YNmAB", yt:null },
-  { num:"02", title:"reimbursement", artist:"Casein, Wonkerz",     role:"producer", spotify:"3uqCGyQePfkza7P0NsqJCT", yt:null },
-  { num:"03", title:"aqueous",       artist:"Casein, Wonkerz",     role:"producer", spotify:"6qUHwRsfHRWZyMREomBois", yt:null },
-  { num:"04", title:"truff",         artist:"Casein, Wonkerz",     role:"producer", spotify:"35ryd6EGdTzmas4iN3NzB3", yt:null },
-  { num:"05", title:"riz",           artist:"Casein",              role:"producer", spotify:null, yt:"4fVD6x7FPm8" },
-  { num:"06", title:"lounge",        artist:"Casein",              role:"producer", spotify:null, yt:"pk-Tq2A1GPM" },
-  { num:"07", title:"locust",        artist:"Casein, David Chief", role:"producer", spotify:null, yt:"z02gy599aZM" },
-  { num:"08", title:"retrospective", artist:"Wonkerz, Casein",     role:"producer", spotify:null, yt:"jXttzcYbjHE" },
-  { num:"09", title:"fees",          artist:"Casein",              role:"producer", spotify:null, yt:"vGbE5jVf98k" },
-  { num:"10", title:"lamana",        artist:"Wonkerz, Casein",     role:"producer", spotify:null, yt:"vcuZTwqe_fA" },
-  { num:"11", title:"tonburi",       artist:"znof, Casein",        role:"producer", spotify:null, yt:"a9BJIF2DR9Y" },
-  { num:"12", title:"kigen",         artist:"Casein",              role:"producer", spotify:null, yt:"-TPzE-FBe3I" },
-  { num:"13", title:"tangie",        artist:"Casein",              role:"producer", spotify:null, yt:"L9rIV1unvJI" },
-  { num:"14", title:"goro",          artist:"Casein",              role:"producer", spotify:null, yt:"NI7M7JRz7Gk" }
-];
-var currentMusicTab = "songs";
-function switchMusicTab(tab) {
-  currentMusicTab = tab;
-  var mp = document.getElementById("music-page");
-  var ts = document.getElementById("tab-songs");
-  var tb = document.getElementById("tab-beats");
-  if (tab === "beats") {
-    mp.classList.add("tab-beats"); mp.classList.remove("tab-songs");
-    ts.classList.remove("active-songs"); tb.classList.add("active-beats");
-    renderTracks(BEATS);
-  } else {
-    mp.classList.remove("tab-beats"); mp.classList.add("tab-songs");
-    ts.classList.add("active-songs"); tb.classList.remove("active-beats");
-    renderTracks(TRACKS);
-  }
-}
-
-renderTracks(TRACKS);
-
 // ══ PHOTOS WITH TAG FILTER ══
 // ══ PHOTOS — load from Supabase ══
 const FALLBACK_PHOTOS = [];
@@ -3035,9 +2863,11 @@ function resolvePhotosReady() {
 }
 
 // ══ SAVED COPY FIRST (2026-12-23) ══
-// The live load below needs four database answers before it can draw, and on a slow spell
-// that took over 10 seconds. So the page draws from /gallery.json first, and the live load
-// then corrects it in place, redrawing only if something visible changed.
+// The live load needs several database answers before it can draw, and on a slow spell that
+// took over 10 seconds. So the page draws from /gallery.json first, then corrects it in place
+// from /api/gallery (at most a few minutes old, shared by every visitor), redrawing only if
+// something visible changed. Visitors read the photo tables themselves only when neither
+// copy has what their link needs. The admin always reads them.
 let livePhotosLoaded = false; // live rows are in PHOTOS; the saved copy must not replace them
 let drawnSig = null;          // what the saved copy or boot load last drew
 
@@ -3067,21 +2897,28 @@ function redrawPhotosIfChanged() {
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
 }
 // A link to a photo or set newer than the saved copy has to wait for the live load.
-function savedGalleryCoversLink(g) {
+// (setsOnly: the shared copy fetches a missing photo by itself, see applySharedGallery.)
+function savedGalleryCoversLink(g, setsOnly) {
   const q = new URLSearchParams(location.search);
   const id = q.get('photo') || q.get('buy');
-  if (id && !g.photos.some(p => String(p.id) === id)) return false;
+  if (id && !setsOnly && !g.photos.some(p => String(p.id) === id)) return false;
   const m = /^\/sets\/([^\/]+)\/?$/.exec(location.pathname);
   const slug = m ? decodeURIComponent(m[1]) : q.get('set');
   return !slug || (g.sets || []).some(s => s.slug === slug);
+}
+// What the database itself said about single photos on this visit. Both copies can be a few
+// minutes behind it, so a photo it called hidden must not come back from them.
+const goneIds = new Set(), confirmedIds = new Set();
+function usePhotosFrom(g, extra) {
+  const have = new Set(g.photos.map(p => String(p.id)));
+  PHOTOS = g.photos.filter(p => !goneIds.has(String(p.id))).map(p => ({ ...p, tags: p.tags || '' }))
+    .concat(extra.filter(p => !have.has(String(p.id))));
 }
 async function applySavedGallery(liveFailed) {
   const g = await window.__savedGallery;
   if (!g || !Array.isArray(g.photos) || !g.photos.length || livePhotosLoaded) return false;
   if (!liveFailed && !savedGalleryCoversLink(g)) return false;
-  // A print link may have loaded its own photo already: keep it if the copy lacks it.
-  const have = new Set(g.photos.map(p => String(p.id)));
-  PHOTOS = g.photos.map(p => ({ ...p, tags: p.tags || '' })).concat(PHOTOS.filter(p => !have.has(String(p.id))));
+  usePhotosFrom(g, PHOTOS);
   if (!GALLERY_RANK.size && Array.isArray(g.order)) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
   if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
   drawPhotos();
@@ -3089,8 +2926,35 @@ async function applySavedGallery(liveFailed) {
   return true;
 }
 
+// The minutes-old copy from /api/gallery. True when the page is settled without the database.
+async function applySharedGallery() {
+  if (/^\/mr\.manager/.test(location.pathname)) return false;
+  let g = null;
+  try { const r = await fetch('/api/gallery', { signal: AbortSignal.timeout(10000) }); if (r.ok) g = await r.json(); } catch (e) {}
+  if (livePhotosLoaded) return true; // an admin edit loaded live rows meanwhile
+  const good = g && Array.isArray(g.photos) && g.photos.length && Array.isArray(g.order);
+  if (!good) return drawnSig !== null || applySavedGallery(); // keep the saved copy
+  // A link to a photo the copy lacks (just published, or gone) needs that one row, not all of them.
+  const id = new URLSearchParams(location.search).get('photo');
+  if (id && !g.photos.some(p => String(p.id) === id)) {
+    const r = await Promise.race([fetchProductLive(id), new Promise(res => setTimeout(() => res({}), 6000))]);
+    if (livePhotosLoaded) return true;
+    if (r.photo) { confirmedIds.add(id); PHOTOS = PHOTOS.filter(p => String(p.id) !== id).concat(r.photo); }
+  }
+  if (!savedGalleryCoversLink(g, true)) return false;
+  // Keep photos this visit read straight from the database, even if the copy lacks them.
+  usePhotosFrom(g, PHOTOS.filter(p => confirmedIds.has(String(p.id))));
+  if (g.order.length) GALLERY_RANK = new Map(g.order.map((id, i) => [String(id), i + 1]));
+  livePhotosLoaded = true;
+  if (!(SHOP_SETS && SHOP_SETS.length) && Array.isArray(g.sets) && g.sets.length) seedShopSets(g.sets);
+  redrawPhotosIfChanged();
+  resolvePhotosReady();
+  return true;
+}
+
 // boot = the page's own first load. Admin edits call loadPhotos() with no argument and always redraw.
 async function loadPhotos(boot) {
+  if (boot && await applySharedGallery()) return;
   // Fetch the star order alongside the photos (not after them). If it lands after the
   // first render, re-render once it arrives instead of leaving the gallery unsorted.
   let rankDone = false;
@@ -3296,14 +3160,16 @@ function renderCameraFilter() {
   const counts = {};
   PHOTOS.forEach(p => { const c = photoCamera(p); counts[c] = (counts[c]||0)+1; });
   const cams = CAMERA_ORDER.filter(c => counts[c]);
-  // Sets | All photos toggle (gallery only). Hidden until there is at least one print set.
-  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button></span>` : '';
-  if (cams.length <= 1) { if (!views) { el.style.display = 'none'; el.innerHTML = ''; return; } el.innerHTML = views; addHover('.cam-btn'); return; }
+  // All photos | Sets | Web (gallery only). Sets needs at least one print set; Web is the drag-anywhere page at /photos/web.
+  const web = '<a class="cam-btn view-btn" href="/photos/web">Web</a>';
+  const views = gxActiveSets().length ? `<span class="view-toggle"><button class="cam-btn view-btn ${galleryView==='all'?'active':''}" onclick="setGalleryView('all')">All photos</button><button class="cam-btn view-btn ${galleryView==='sets'?'active':''}" onclick="setGalleryView('sets')">Sets</button>${web}</span>` : `<span class="view-toggle">${web}</span>`;
+  if (cams.length <= 1) { el.innerHTML = views; addHover('.cam-btn'); return; }
   // make sure the active camera actually has photos; else fall back to first available
   if (!counts[activeCamera]) activeCamera = cams[0];
-  el.innerHTML = cams.map(c =>
-    `<button class="cam-btn ${activeCamera===c?'active':''}" onclick="setCamera('${c}')">${CAMERA_LABELS[c]||c}<span class="cam-count">${counts[c]}</span></button>`
-  ).join('') + views;
+  // .cam-set only lays out on phones (its own row, beside Filter); elsewhere it is display: contents.
+  el.innerHTML = '<span class="cam-set">' + cams.map(c =>
+    `<button class="cam-btn ${activeCamera===c?'active':''}" onclick="setCamera('${c}')">${(CAMERA_LABELS[c]||c).replace('Fujifilm ', '<span class="cam-make">Fujifilm </span>')}<span class="cam-count">${counts[c]}</span></button>`
+  ).join('') + '</span>' + views;
   addHover('.cam-btn');
 }
 
@@ -4966,6 +4832,9 @@ async function loadAdminPhotos() {
       peopleByPhoto[r.photo_id] = r.people_count || 0;
       autoTagsByPhoto[r.photo_id] = [].concat(r.subjects || [], r.setting || [], r.mood || []).slice(0, 8).join(", ");
     });
+    // Photos that should be for sale but wait until their print file matches the site picture (print_holds).
+    var heldRes = await sb.from("print_holds").select("photo_id");
+    var heldSet = new Set((heldRes.data || []).map(function(h){ return h.photo_id; }));
     var assetsByPhoto = {};
     (asRes && asRes.data ? asRes.data : []).forEach(function(a){
       (assetsByPhoto[a.photo_id] = assetsByPhoto[a.photo_id] || []).push(a);
@@ -5028,6 +4897,8 @@ async function loadAdminPhotos() {
       else badges += "<span class=\"dash-badge ok\">print-ready</span>";
       if (a.hasMaster && !a.hasBordered) badges += "<span class=\"dash-badge info\">no bordered</span>";
       if (p.for_sale) badges += "<span class=\"dash-badge ok\">for sale</span>";
+      var isHeld = heldSet.has(pid);
+      if (isHeld) badges += "<span class=\"dash-badge warn\" title=\"See the two pictures at the top of Master Review\">off sale: print file not matched</span>";
       if (isHid) badges += "<span class=\"dash-badge\">hidden</span>";
       if (p.agent_library) badges += "<span class=\"dash-badge ok\" title=\"Listed in the MCP photo licensing tool (separate from print sales)\">MCP license</span>";
       if (p.agent_library && peopleByPhoto[pid] > 0) badges += "<span class=\"dash-badge warn\">people in photo</span>";
@@ -5043,8 +4914,8 @@ async function loadAdminPhotos() {
       html += "<button class=\"admin-edit-btn\" data-action=\"versions\" data-id=\"" + pid + "\" data-cam=\"" + photoCamera(p) + "\" title=\"Manage print master / preview versions\">versions</button>";
       html += "<button class=\"admin-edit-btn\" data-action=\"mockups\" data-id=\"" + pid + "\" title=\"Upload framed wall mockups (per frame colour)\">mockups</button>";
       html += "<button class=\"admin-hide-btn" + (isHid ? " is-hidden" : "") + "\" data-action=\"hide\" data-id=\"" + pid + "\" data-hidden=\"" + isHid + "\">" + (isHid ? "show" : "hide") + "</button>";
-      var isForSale = !!p.for_sale;
-      html += "<button class=\"admin-edit-btn" + (isForSale ? " admin-span-active" : "") + "\" data-action=\"forsale\" data-id=\"" + pid + "\" data-forsale=\"" + isForSale + "\" title=\"Toggle print sale\">" + (isForSale ? "for sale ✓" : "for sale") + "</button>";
+      var isForSale = !!p.for_sale || isHeld; // held = meant to be for sale, so a tap turns it off
+      html += "<button class=\"admin-edit-btn" + (isForSale ? " admin-span-active" : "") + "\" data-action=\"forsale\" data-id=\"" + pid + "\" data-forsale=\"" + isForSale + "\" title=\"Toggle print sale\">" + (isHeld ? "for sale: waiting" : isForSale ? "for sale ✓" : "for sale") + "</button>";
       // MCP License sits right after For Sale; it is its own column (photos.agent_library), separate from print sales.
       var inAgent = !!p.agent_library;
       html += "<button class=\"admin-edit-btn" + (inAgent ? " admin-span-active" : "") + "\" data-action=\"agent\" data-id=\"" + pid + "\" data-agent=\"" + inAgent + "\" data-people=\"" + (peopleByPhoto[pid] || 0) + "\" title=\"License this photo to AI agents through the MCP licensing tool (photos.stuartsingleton.com). Separate from print sales.\">" + (inAgent ? "MCP License ✓" : "MCP License") + "</button>";
@@ -5288,7 +5159,7 @@ async function uploadVariant(photoId) {
     }
     status.style.color = '#4a8';
     status.textContent = variant === 'print-master'
-      ? 'master uploaded ✓ (now used for printing)'
+      ? 'master uploaded ✓ (used for printing once it matches the site picture)'
       : 'preview uploaded ✓ (gallery updated)';
     fileInput.value = '';
     // Refresh the panel + lists so the new variant + badges show.
@@ -6084,21 +5955,6 @@ async function bulkRetry(key) {
   try { await loadPhotos(); await loadAdminPhotos(); } catch (e) {}
 }
 
-// ══ YOUTUBE ══
-function openYT(videoId, title, artist) {
-  document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  document.getElementById('yt-modal-title').textContent = title;
-  document.getElementById('yt-modal-meta').textContent = artist;
-  document.getElementById('yt-modal').classList.add('active');
-}
-function closeYT() {
-  document.getElementById('yt-modal').classList.remove('active');
-  document.getElementById('yt-iframe').src = '';
-}
-document.getElementById('yt-modal').addEventListener('click', e => {
-  if (e.target === document.getElementById('yt-modal')) closeYT();
-});
-
 // ══ CURSOR ══
 const cursor = document.getElementById('cursor');
 let cursorX = 0, cursorY = 0;
@@ -6114,7 +5970,7 @@ function addHover(sel) {
     el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
   });
 }
-addHover('button, .choice-btn, .track-row, .photo-item, .photo-tag, .photo-link, .photos-ig, .lab-card, .back-btn, .music-cta, .admin-btn, #admin-login-btn, #admin-close, #admin-logout, #yt-modal-close, a');
+addHover('button, .choice-btn, .photo-item, .photo-tag, .photo-link, .photos-ig, .lab-card, .back-btn, .admin-btn, #admin-login-btn, #admin-close, #admin-logout, a');
 
 // ══ SECRET ADMIN TRIGGER ══
 let adminBuffer = '';
@@ -6700,7 +6556,7 @@ function setAdminTab(tab) {
   try { localStorage.setItem('ss_admin_tab', tab); } catch (e) {}
   // Analytics only loads (and starts its live poll) the first time its tab is opened.
   if (tab === 'analytics' && !_anLoaded) { _anLoaded = true; loadAnalytics(); }
-  if (tab === 'review' && !_mrLoaded) { _mrLoaded = true; loadMasterReview(); }
+  if (tab === 'review' && !_mrLoaded) { _mrLoaded = true; loadPrintCheck(); loadMasterReview(); }
 }
 function showAdminPanel() {
   const panel = document.getElementById('admin-panel');
@@ -6731,7 +6587,12 @@ var _mrLoaded = false, _mrRows = [], _mrFilter = 'todo', _mrPage = 0;
 var MR_PAGE = 12;
 var MR_LABELS = { match: 'Same edit', prefer_master: 'Master is better', wrong: 'Wrong / needs re-export' };
 function masterReviewHTML() {
-  return '<div class="admin-section">' +
+  return '<div class="admin-section" id="pc-section" hidden>' +
+    '<div class="admin-section-title">Print file doesn\'t match</div>' +
+    '<div class="mr-meta" style="margin:0 0 12px">Left: what buyers see. Right: the file that would print. If the difference is on purpose, approve it once. The approval ends when either file changes. If the file is wrong, add the right one under Photos, versions, and the photo goes back on sale by itself.</div>' +
+    '<div id="pc-list"></div>' +
+  '</div>' +
+  '<div class="admin-section">' +
     '<div class="admin-section-title">Master Review</div>' +
     '<div class="mr-meta" style="margin:0 0 12px">Left: what the site shows. Right: the full-res print master we attached later. Mark whether the edit matches. Nothing on the site changes when you mark.</div>' +
     '<div class="mr-bar dash-filters" id="mr-filters">' +
@@ -6746,6 +6607,58 @@ function masterReviewHTML() {
     '<div class="mr-bar"><button class="admin-btn" id="mr-more" onclick="mrMore()" style="display:none">Show more</button></div>' +
   '</div>';
 }
+// ══ PRINT CHECK (2026-12-28) ══
+// Pairs the print check didn't clear. RPC print_check_list() (admin-only); print_check_approve and print_check_again
+// act on them. The rules live in the database (_sql/2026-12-28-print-check.sql), not here.
+var _pcRows = [];
+var PC_WHY = {
+  color: 'different color or light', crop: 'cropped differently', close: 'same scene, but maybe another frame or a straightened version',
+  sideways: 'turned sideways', picture: 'a different picture', unreadable: 'could not be compared (print files need to be JPEG)', unchecked: 'not compared yet', missing: 'a file is missing'
+};
+async function loadPrintCheck() {
+  var sec = document.getElementById('pc-section'), list = document.getElementById('pc-list'); if (!sec) return;
+  var r = await sb.rpc('print_check_list');
+  if (r.error) { sec.hidden = false; list.innerHTML = '<div class="mr-meta">Could not load: ' + escMr(r.error.message) + '</div>'; return; }
+  _pcRows = r.data || [];
+  sec.hidden = !_pcRows.length;
+  list.innerHTML = _pcRows.map(function (x, i) {
+    var ok = x.why === 'color' || x.why === 'crop' || x.why === 'close';
+    return '<div class="mr-row" id="pc-row-' + x.asset_id + '">' +
+      '<div class="mr-pair">' +
+        '<figure><img loading="lazy" alt="Site photo" src="' + escMr(findThumb(x.src).replace('width=560', 'width=1400')) + '"><figcaption>On the site</figcaption></figure>' +
+        '<figure><img loading="lazy" alt="Print file" data-pc="' + i + '"><figcaption>' + (x.variant === 'bordered' ? 'Prints with white border' : 'Prints') + '</figcaption></figure>' +
+      '</div>' +
+      '<div class="mr-meta">#' + x.photo_id + ' · ' + escMr(x.title || '') + ' · <b>' + (x.held ? 'off sale' : 'still on sale') + '</b> · ' + escMr(PC_WHY[x.why] || x.why) + '</div>' +
+      '<div class="mr-actions">' +
+        (ok ? '<button class="admin-btn" onclick="pcApprove(' + i + ')">Different on purpose, sell it</button>' : '') +
+        (x.why === 'unreadable' || x.why === 'unchecked' || x.why === 'missing' ? '<button class="admin-btn" onclick="pcAgain(' + i + ')">Compare again</button>' : '') +
+        '<span class="mr-status" id="pc-status-' + i + '"></span>' +
+      '</div></div>';
+  }).join('');
+  _pcRows.forEach(async function (x, i) {
+    var img = document.querySelector('img[data-pc="' + i + '"]'); if (!img || !x.path) return;
+    var s = await sb.storage.from(x.bucket).createSignedUrl(x.path, 3600, { transform: { width: 1400, quality: 75, resize: 'contain' } });
+    if (s.data) img.src = s.data.signedUrl; else img.alt = 'Print file preview failed';
+  });
+}
+async function pcApprove(i) {
+  var x = _pcRows[i], st = document.getElementById('pc-status-' + i); if (!x) return;
+  if (x.why === 'close' && !confirm('These may be two different frames. Are both pictures right for buyers?')) return;
+  st.textContent = 'Saving…';
+  var r = await sb.rpc('print_check_approve', { p_photo: x.photo_id, p_asset: x.asset_id, p_files: x.files });
+  if (r.error || r.data === false) { st.textContent = r.error ? 'Error: ' + r.error.message : 'A file changed since this page loaded. Reload to see it.'; return; }
+  document.getElementById('pc-row-' + x.asset_id).remove();
+  document.getElementById('pc-section').hidden = !document.querySelector('#pc-list .mr-row');
+  loadAdminPhotos();
+}
+async function pcAgain(i) {
+  var x = _pcRows[i], st = document.getElementById('pc-status-' + i); if (!x) return;
+  st.textContent = 'Comparing…';
+  var r = await sb.rpc('print_check_again', { p_photo: x.photo_id });
+  if (r.error) { st.textContent = 'Error: ' + r.error.message; return; }
+  setTimeout(loadPrintCheck, 12000);
+}
+
 async function loadMasterReviewCount() {
   try {
     var r = await sb.rpc('master_review_queue');
@@ -7537,8 +7450,9 @@ function navigate(dest) {
     }, delay);
   };
   if (dest==='music') {
-    const tr=document.getElementById('music-transition'); tr.classList.add('active'); showPage('music-page',500);
-    setTimeout(()=>{tr.classList.remove('active');tr.classList.add('done');},510); setTimeout(()=>tr.classList.remove('done'),1100);
+    // Music has its own pages now (/music and /music/beats); wipe across, then go there.
+    document.getElementById('music-transition').classList.add('active');
+    setTimeout(()=>{ location.href='/music'; }, 450);
   } else if (dest==='photos' || dest==='shop' || dest==='book') {
     const tr=document.getElementById('photos-transition'); tr.classList.add('active'); showPage('photos-page',500);
     setTimeout(()=>{tr.classList.remove('active');tr.classList.add('done');},510); setTimeout(()=>tr.classList.remove('done'),1100);
@@ -7557,6 +7471,9 @@ function navigate(dest) {
   }
 }
 
+// The browser's back button restores this page as it was left, with the wipe still covering it.
+window.addEventListener('pageshow', e => { if (e.persisted) document.getElementById('music-transition').classList.remove('active'); });
+
 // ══ GO BACK ══
 function goBack() {
   // Back steps out of the current mode before it leaves the page. From Shop or
@@ -7569,8 +7486,7 @@ function goBack() {
     if (inner) inner.scrollTop = 0;
     return;
   }
-  closeYT();
-  ['music-page','photos-page','lab-page'].forEach(id=>{
+  ['photos-page','lab-page'].forEach(id=>{
     const el=document.getElementById(id);
     if(el.classList.contains('gone')) return;
     el.classList.remove('page-enter'); el.classList.add('hidden');
@@ -7799,8 +7715,7 @@ function observeTimeline() {
 // ══ WHOAMI — UPDATE GOBACK ══
 const _origGoBack = goBack;
 goBack = function() {
-  closeYT();
-  ['music-page','photos-page','lab-page','whoami-page'].forEach(id=>{
+  ['photos-page','lab-page','whoami-page'].forEach(id=>{
     const el=document.getElementById(id);
     if(el.classList.contains('gone')) return;
     el.classList.remove('page-enter'); el.classList.add('hidden');
@@ -7868,6 +7783,7 @@ async function openProductFast(photoId) {
       live.then(function (r) { return r.photo || r.gone ? r : saved.then(function (s) { return s || r; }); }),
     ]);
     var photo = found.photo;
+    if (photo && !found.saved) confirmedIds.add(String(photo.id));
     if (!photo) {
       // Missing/hidden photo — fall back to the normal shop so the link isn't a dead end.
       dropProduct(photoId);
@@ -7917,6 +7833,8 @@ async function openProductFast(photoId) {
 }
 // Take a photo the database says is hidden back out of what the shop shows.
 function dropProduct(photoId) {
+  goneIds.add(String(photoId));
+  confirmedIds.delete(String(photoId));
   PHOTOS = PHOTOS.filter(function (p) { return String(p.id) !== String(photoId); });
 }
 
@@ -8305,6 +8223,7 @@ const PRINT_SIZES = [
   { sku: 'GLOBAL-FAP-4X6',    label: '4×6"',   price: 2900,  framed: false, shortIn: 4,  longIn: 6,  ratio: 1.5 },
   { sku: 'GLOBAL-FAP-6X9',    label: '6×9"',   price: 3500,  framed: false, shortIn: 6,  longIn: 9,  ratio: 1.5 },
   { sku: 'GLOBAL-FAP-8X12',   label: '8×12"',  price: 4500,  framed: false, shortIn: 8,  longIn: 12, ratio: 1.5 },
+  { sku: 'GLOBAL-FAP-12X18',  label: '12×18"', price: 5900,  framed: false, shortIn: 12, longIn: 18, ratio: 1.5 },
   { sku: 'GLOBAL-FAP-16X24',  label: '16×24"', price: 7900,  framed: false, shortIn: 16, longIn: 24, ratio: 1.5 },
   { sku: 'GLOBAL-FAP-24X36',  label: '24×36"', price: 11500, framed: false, shortIn: 24, longIn: 36, ratio: 1.5 },
   { sku: 'GLOBAL-CFPM-MOTH-8X12',  label: '8×12" Framed',  price: 11900, framed: true, shortIn: 8,  longIn: 12, ratio: 1.5 },
@@ -8735,9 +8654,9 @@ function openPrintModal(photoId) {
   };
 
   // Seed the preview with the bare photo (paper mode) until a size is chosen
-  document.getElementById('print-preview-img').src = _printPhotoSrc;
-  document.getElementById('print-preview-frame').className = 'pv-frame paper';
-  document.getElementById('print-preview-frame').style.aspectRatio = '';
+  // Rebuilt every time: a wall mockup replaces the frame, so the last photo may have left none here.
+  document.getElementById('print-preview-stage').innerHTML =
+    `<div id="print-preview-frame" class="pv-frame paper"><img id="print-preview-img" src="${_printPhotoSrc}" alt=""></div>`;
   document.getElementById('print-preview-caption').textContent = 'select a size to preview your print';
   document.getElementById('print-error').textContent = '';
   document.getElementById('print-copies').value = 1;
@@ -8956,9 +8875,9 @@ function renderPrintPreview() {
   // the border in the preview. ~5% padding mirrors the 4%-of-long-edge print border.
   const bordered = mat === 'paper' && _printVariant === 'bordered';
   const imgStyle = bordered
-    ? 'style="display:block;width:100%;height:100%;padding:5%;background:#fff;object-fit:contain"'
+    ? 'style="padding:5%;background:#fff;object-fit:contain"'
     : '';
-  stage.innerHTML = `<div id="print-preview-frame" class="pv-frame ${mat}${fc}" style="aspect-ratio:${arW}/${arH}">
+  stage.innerHTML = `<div id="print-preview-frame" class="pv-frame ${mat}${fc}" style="--ar:${arW}/${arH}">
       <img id="print-preview-img" src="${_printPhotoSrc}" alt="" ${imgStyle}>
     </div>`;
   const finishLabel = mat === 'framed'
@@ -9149,6 +9068,7 @@ async function submitPrintOrder() {
         frameColor: materialTakesColor(skuMaterial(_printSku)) ? _printFrameColor : null,
         variant: skuMaterial(_printSku) === 'paper' ? _printVariant : 'print-master', // 'print-master' (full bleed) or 'bordered'
         copies,
+        ref: refGet() || undefined,
         ...(SET_PRICING ? { pricing: 'set', destination: shipDest() } : { destination: shipDestForCheckout([{ sku: _printSku, copies }]) }),
         successUrl: `${window.location.origin}/print-success`,
         cancelUrl: `${window.location.origin}/shop`
@@ -9262,6 +9182,50 @@ function addToCart(btn) {
   }, 850);
 }
 
+// ── Referral codes ── stuartsingleton.com/r/CODE (or ?ref=CODE) is remembered for 30 days on this device,
+// newest link wins, and goes along with every checkout. It never changes a price: the checkout functions
+// look it up and ignore anything that isn't a live code. The cart line stays hidden until codes exist.
+var REF_KEY = 'ss_ref_v1', REF_OPEN = null;
+function refClean(v) { v = String(v || '').trim().toUpperCase(); return /^[A-Z0-9][A-Z0-9-]{2,23}$/.test(v) ? v : ''; }
+function refSet(code) { try { if (code) localStorage.setItem(REF_KEY, JSON.stringify({ code: code, at: Date.now() })); else localStorage.removeItem(REF_KEY); } catch (e) {} }
+function refGet() {
+  try { var r = JSON.parse(localStorage.getItem(REF_KEY) || 'null'); return r && Date.now() - r.at < 30 * 864e5 ? refClean(r.code) : ''; } catch (e) { return ''; }
+}
+try { var _ref = refClean(new URLSearchParams(window.location.search).get('ref')); if (_ref) refSet(_ref); } catch (e) {}
+function refAsk(body) {
+  return fetch(SUPA_EDGE + '/payouts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error); return d; }); });
+}
+function renderCartRef() {
+  var el = document.getElementById('cart-ref');
+  if (!el) return;
+  if (REF_OPEN === null) {
+    REF_OPEN = false;
+    refAsk({ action: 'open' }).then(function (d) { REF_OPEN = d.open === true; if (REF_OPEN) renderCartRef(); }).catch(function () {});
+  }
+  if (!REF_OPEN) { el.style.display = 'none'; return; }
+  var code = refGet();
+  el.style.display = '';
+  if (document.getElementById('cart-ref-input')) return; // someone is typing
+  el.innerHTML = code ? 'Referral code ' + code + ' · <button type="button" onclick="refSet(\'\');renderCartRef()">remove</button>'
+    : '<button type="button" onclick="refOpenField()">Did someone send you? Add their code</button>';
+}
+function refOpenField() {
+  var el = document.getElementById('cart-ref');
+  el.innerHTML = '<form onsubmit="refApply(event)"><label>Referral code <input id="cart-ref-input" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"></label> <button>Add</button> <span id="cart-ref-msg" role="status"></span></form>';
+  document.getElementById('cart-ref-input').focus();
+}
+function refApply(e) {
+  e.preventDefault();
+  var msg = document.getElementById('cart-ref-msg'), code = refClean(document.getElementById('cart-ref-input').value);
+  if (!code) { msg.textContent = 'That isn\'t a code'; return; }
+  msg.textContent = 'Checking';
+  refAsk({ action: 'check', code: code }).then(function (d) {
+    if (!d.ok) { msg.textContent = 'No one has that code'; return; }
+    refSet(code); document.getElementById('cart-ref').innerHTML = ''; renderCartRef();
+  }).catch(function () { msg.textContent = 'Couldn\'t check that. Try again.'; });
+}
+
 function removeCartItem(idx) { CART.splice(idx, 1); cartSave(); updateCartFab(); renderCart(); }
 function changeCartQty(idx, delta) {
   if (!CART[idx]) return;
@@ -9292,6 +9256,7 @@ function renderCart() {
   }).join('') + dcartLinesHTML();
   document.getElementById('cart-subtotal-amt').textContent = cartMoney(cartTotalCents() + dcartTotalCents());
   renderCartBulk();
+  renderCartRef();
   if (!CART.length) { dcartDigitalOnlyFoot(); if (foot) foot.style.display = 'flex'; try { addHover('.cart-remove, #cart-checkout-btn'); } catch (e) {} return; }
   dcartPrintFoot();
   if (SHIP_V2 || SET_PRICING) shipCartTotals();
@@ -9350,6 +9315,7 @@ async function checkoutCart() {
         items: CART.map(function (it) { return { photoId: it.photoId, sku: it.sku, frameColor: it.frameColor, variant: it.variant, copies: it.copies }; }),
         pricing: SET_PRICING ? 'set' : undefined,
         destination: SET_PRICING ? shipDest() : shipDestForCheckout(shipCartItems()),
+        ref: refGet() || undefined,
         successUrl: window.location.origin + '/print-success',
         cancelUrl: window.location.origin + '/shop'
       })
@@ -9580,6 +9546,7 @@ async function checkoutShopCart() {
     var body = {
       packIds: DCART.map(function (d) { return d.id; }),
       src: src,
+      ref: refGet() || undefined,
       memberCode: MEMBER_CODE || undefined,
       successUrl: window.location.origin + '/shop/downloads',
       cancelUrl: window.location.origin + '/shop/' + (shopTab === 'prints' ? 'profiles' : shopTab)

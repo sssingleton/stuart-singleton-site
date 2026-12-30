@@ -1,0 +1,58 @@
+[
+  {
+    "photo_id": 1,
+    "title": "Fixture: picture",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-1.jpg",
+    "held": true,
+    "asset_id": 9001,
+    "variant": "print-master",
+    "bucket": "photos-masters",
+    "path": "fixture/1.jpg",
+    "files": "files-1",
+    "why": "picture",
+    "numbers": {},
+    "approved_by": null
+  },
+  {
+    "photo_id": 2,
+    "title": "Fixture: crop",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-2.jpg",
+    "held": true,
+    "asset_id": 9002,
+    "variant": "print-master",
+    "bucket": "photos-masters",
+    "path": "fixture/2.jpg",
+    "files": "files-2",
+    "why": "crop",
+    "numbers": {},
+    "approved_by": null
+  },
+  {
+    "photo_id": 3,
+    "title": "Fixture: unreadable",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-3.jpg",
+    "held": true,
+    "asset_id": 9003,
+    "variant": "print-master",
+    "bucket": "photos-masters",
+    "path": "fixture/3.jpg",
+    "files": "files-3",
+    "why": "unreadable",
+    "numbers": {},
+    "approved_by": null
+  },
+  {
+    "photo_id": 4,
+    "title": "Fixture: color",
+    "src": "https://zbcdeglxwrappriwpxwt.supabase.co/storage/v1/object/public/photos/fixture-4.jpg",
+    "held": false,
+    "asset_id": 9004,
+    "variant": "print-master",
+    "bucket": "photos-masters",
+    "path": "fixture/4.jpg",
+    "files": "files-4",
+    "why": "color",
+    "numbers": {},
+    "approved_by": null
+  }
+]

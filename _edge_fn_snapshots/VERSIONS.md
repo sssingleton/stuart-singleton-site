@@ -110,3 +110,30 @@ SQL: `attempt-limits-and-guards.v1.sql` (run before the functions; `redeem-code`
 - Database: visitors no longer list bucket files or read `photo_assets` rows of hidden photos (public image addresses still work; admin unchanged). `site_events` keeps 300 a minute and 50,000 a day from visitors, the rest is dropped quietly. `messages` takes 100 a day.
 - Rollback: redeploy the previous snapshot of a function with verify_jwt:false. `redeem-code.v10.ts` and `create-preset-checkout.v5.ts` were copied from the live versions first.
 - `redeem-code` **v11 → v12** (same day): every redeem on the presets storefront was failing ("Failed to look up code") because `code_packs` gave codes a second link to packs. v12 names the right one. v10 and v11 both have the fault.
+
+## 2026-12-26: payouts v1, create-checkout-session v40, create-digital-checkout v7 (all `verify_jwt: false`)
+Referral codes and model royalties, paid through Stripe Connect. Database half: `_sql/2026-12-26-payouts.sql`, applied first
+(both checkouts read `payout_code()`, and an error there means no code, never a failed checkout). Ships switched off.
+- **payouts v1** (`payouts.v1/`): public `open`, `check`, `signup`; `daily` needs the `payouts` token in `app_job_tokens`; the rest
+  need `is_site_admin()` with the caller's own login. Only `pay()` sends money.
+- **create-checkout-session v40**: v39 plus `_ref.ts`. An optional `ref` is saved as `print_orders.ref_person`, items keep `unit_cents`.
+  What Stripe is asked to charge is the same as v39.
+- **create-digital-checkout v7**: v6 plus the same.
+- Test: `npx deno@2 run -A tools/payouts-test/run.ts`.
+- Undo: untick "Payouts on" at /mr.manager/payouts. To go back further, redeploy v39 and v6; the new tables and columns can stay.
+
+## 2026-12-26: payouts v2 (`verify_jwt: false`)
+Shares come out of net instead of the price. Net = price after discounts, less the lab's cost to make the print (with its tax, from
+`prodigi_quotes`), less that item's part of Stripe's real fee. Shipping isn't counted. Database half: `_sql/2026-12-26-payouts-net.sql`,
+applied first. It replaces `payout_record()`, and v1 can't call the new one.
+- Undo: rerun the `payout_record` part of `_sql/2026-12-26-payouts.sql` and redeploy v1.
+
+## 2026-12-28: print check. print-check v1, stripe-webhook v34 (both `verify_jwt: false`)
+A photo is only for sale while the file that prints shows the same picture. Database half: `_sql/2026-12-28-print-check.sql`, then
+`_sql/2026-12-28-print-check-on.sql` in one go, before stripe-webhook v34 (it calls `print_order_check()`).
+- **print-check v1** (`print-check.v1/`): compares two small copies in plain code when `photos.src` or a print file changes. Needs the
+  `print-check` token in `app_job_tokens`. No repeating job. Never changes a photo or a print file.
+- **stripe-webhook v34**: v33 plus one look before the lab. A pair that isn't cleared = order saved as `held`, email to Stuart, nothing sent.
+  Once fixed, resend the event from Stripe.
+- Test: `npx deno@2 run -A tools/print-check-test/run.ts`.
+- Undo: redeploy v33, drop the four `trg_print_*` triggers, put the ids in `print_holds` back on sale.

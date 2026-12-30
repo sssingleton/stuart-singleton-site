@@ -11,7 +11,7 @@
 
   const st = {
     lat: 36.1627, lon: -86.7816, alt: 180, offMin: -360, local: null,
-    haze: 0.3, light: 'sun', corr: 0.7, tint: 0,
+    haze: 0.3, light: 'sun', corr: 0.7, corrSet: false, tint: 0,
     photo: false, fileName: null, source: 'demo', place: 'Nashville, Tennessee',
     offSrc: 'demo', altSrc: 'demo', tz: 'America/Chicago'
   };
@@ -641,15 +641,19 @@
     st.light = b.dataset.l;
     [...$('seg').children, ...$('seg2').children].forEach(x => x.classList.toggle('on', x === b));
     { /* lamps carry their own green correction; daylight goes back to 0 */
-      st.tint = S.LAMPS[st.light] ? S.LAMPS[st.light].tint : 0;
+      st.tint = S.LAMPS[st.light] ? S.LAMPS[st.light].tint : st.light === 'mixed' ? S.MIX_TINT : 0;
       $('in-tint').value = st.tint; $('tintVal').textContent = 'tint ' + (st.tint >= 0 ? '+' : '') + st.tint;
+    }
+    if (!st.corrSet) { /* after dark goes to neutral, daylight keeps 30% of the mood, until the slider is moved by hand */
+      st.corr = DAYLIGHT.includes(st.light) ? 0.7 : S.nightNeutral(st.light);
+      $('in-corr').value = Math.round(st.corr * 100); $('corrVal').textContent = $('in-corr').value + '% to neutral';
     }
     render();
   };
   $('seg').addEventListener('click', pickLight);
   $('seg2').addEventListener('click', pickLight);
   $('in-haze').addEventListener('input', e => { st.haze = e.target.value / 100; $('hazeVal').textContent = 'haze ' + e.target.value; render(); });
-  $('in-corr').addEventListener('input', e => { st.corr = e.target.value / 100; $('corrVal').textContent = e.target.value + '% to neutral'; render(); });
+  $('in-corr').addEventListener('input', e => { st.corr = e.target.value / 100; st.corrSet = true; $('corrVal').textContent = e.target.value + '% to neutral'; render(); });
   $('in-tint').addEventListener('input', e => { st.tint = +e.target.value; $('tintVal').textContent = 'tint ' + (st.tint >= 0 ? '+' : '') + st.tint; render(); });
   $('geoBtn').addEventListener('click', () => {
     if (!navigator.geolocation) return status('<span class="warn">location not available in this browser</span>');

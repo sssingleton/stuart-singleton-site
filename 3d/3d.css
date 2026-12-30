@@ -80,6 +80,9 @@ dl.specs{margin:0;border-top:1px solid var(--ink)}
 dl.specs div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
 dl.specs dt{color:var(--muted)}
 dl.specs dd{margin:0}
+.lapse{display:grid;grid-template-columns:150px minmax(0,1fr);gap:32px;padding-block:44px;border-bottom:1px solid var(--rule)}
+.lapse h2{margin:0;font-size:13px;font-weight:700}
+.lapse video{display:block;width:100%;max-width:800px;height:auto;aspect-ratio:4/3;background:var(--paper-2)}
 .more{padding-block:40px}
 .more .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
 .cross{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:28px;padding:22px;border:1px solid var(--ink)}
@@ -90,7 +93,7 @@ dl.specs dd{margin:0}
   nav.top ul{grid-column:1/-1;grid-row:2}
   .grid,.more .row{grid-template-columns:1fr}
   .hero{grid-template-columns:1fr;gap:24px}
-  .how{grid-template-columns:1fr;gap:12px}
+  .how,.lapse{grid-template-columns:1fr;gap:12px}
   .btns{grid-template-columns:1fr}
   .cross{flex-direction:column;align-items:flex-start}
 }

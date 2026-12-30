@@ -31,6 +31,8 @@ const topRoutes = [
   { loc: `${SITE}/shop`,   priority: '0.9', changefreq: 'weekly'  },
   { loc: `${SITE}/photos`, priority: '0.8', changefreq: 'weekly'  },
   { loc: `${SITE}/book`,   priority: '0.9', changefreq: 'monthly' },
+  { loc: `${SITE}/music`, priority: '0.8', changefreq: 'monthly' },
+  { loc: `${SITE}/music/beats`, priority: '0.7', changefreq: 'monthly' },
   { loc: `${SITE}/prints`, priority: '0.9', changefreq: 'weekly'  },
   { loc: `${SITE}/gear`, priority: '0.6', changefreq: 'monthly' },
   { loc: `${SITE}/deals`, priority: '0.5', changefreq: 'monthly' },
@@ -59,6 +61,7 @@ const topRoutes = [
   { loc: `${SITE}/3d/lens-hoods`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/watch-case`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/gift-box`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${SITE}/3d/ring-dish`, priority: '0.5', changefreq: 'monthly' },
   { loc: `${SITE}/3d/ruler`, priority: '0.5', changefreq: 'monthly' },
 ];
 

@@ -4,7 +4,7 @@
   "human_view": "https://stuartsingleton.com/",
   "agent_view": "https://stuartsingleton.com/agents",
   "llms_txt": "https://stuartsingleton.com/llms.txt",
-  "updated": "2026-12-22",
+  "updated": "2026-12-26",
   "about": "Songwriter, producer and photographer in Nashville, Tennessee. All music and photos are made by people, not AI generated.",
   "mcp_servers": [
     {
@@ -55,20 +55,34 @@
       "tools": ["sun_white_balance", "sun_pack", "night_white_balance", "night_pack"],
       "auth": "none",
       "pricing": { "free": "free beta" },
-      "privacy": "Coordinates are used for the calculation only. Nothing is logged or stored.",
+      "privacy": "Coordinates and places are used for the calculation only and never stored. We count which tool is called and by which AI app, not what you send it. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
       "docs": { "web_app": "https://stuartsingleton.com/sunbalance" }
     },
     {
       "id": "conversations",
       "name": "Conversations",
       "status": "live",
-      "description": "Search Stuart's researched answers on the music business, photography and making things. Returns the matching passages with their links; full posts come with their sources.",
+      "description": "Search Stuart's researched answers on the music business, photography and making things, plus all of the step-by-step guides. Returns the matching passages with their links; full posts come with their sources.",
       "transport": "streamable-http",
       "url": "https://stuartsingleton.com/mcp/conversations",
       "tools": ["search_conversations", "get_conversation", "list_conversations"],
       "auth": "none",
       "pricing": { "free": "free" },
-      "docs": { "web": "https://stuartsingleton.com/conversations" }
+      "privacy": "We keep the words of each search, which post or guide was opened and which AI app asked, to learn what people need. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
+      "docs": { "web": "https://stuartsingleton.com/conversations", "guides": "https://stuartsingleton.com/guides" }
+    },
+    {
+      "id": "deals",
+      "name": "Deals",
+      "status": "live",
+      "description": "Stuart's referral codes and links for services he uses, limited to programs whose terms allow this kind of sharing. Stuart may earn a reward when one is used, and every result says so.",
+      "transport": "streamable-http",
+      "url": "https://stuartsingleton.com/mcp/deals",
+      "tools": ["search_deals", "get_deal"],
+      "auth": "none",
+      "pricing": { "free": "free" },
+      "privacy": "We count which tool is called, which offer came back and which AI app asked, not the words of the search. Visitors are counted with a scrambled code that changes daily; the address isn't kept.",
+      "docs": { "web": "https://stuartsingleton.com/deals" }
     }
   ],
   "other_resources": [
