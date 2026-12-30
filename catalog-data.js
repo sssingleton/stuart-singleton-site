@@ -57,6 +57,16 @@ const PRINT_SIZES = [
   { sku: 'GLOBAL-BLP-12X18',     label: '12x18" Poster',       price: 2400,  framed: false, material: 'poster', shortIn: 12, longIn: 18, ratio: 1.5, minDpi: 150 },
   { sku: 'GLOBAL-BLP-16X24',     label: '16x24" Poster',       price: 3000,  framed: false, material: 'poster', shortIn: 16, longIn: 24, ratio: 1.5, minDpi: 150 },
 ];
+// 🔴 Printify posters. Same switch as PRINTIFY_ON in index.html: both stay false until Stuart says they can go on sale.
+// Postcards are left out of the pages and feeds built from this file: they aren't wall art and ship within the US only.
+const PRINTIFY_ON = false;
+if (PRINTIFY_ON) {
+  const now = { 'GLOBAL-BLP-8X12': 2300, 'GLOBAL-BLP-12X18': 2500, 'GLOBAL-BLP-16X24': 2700 };
+  PRINT_SIZES.forEach(s => { if (now[s.sku]) s.price = now[s.sku]; });
+  PRINT_SIZES.push({ sku: 'GLOBAL-BLP-24X36', label: '24x36" Poster', price: 4900, framed: false, material: 'poster', shortIn: 24, longIn: 36, ratio: 1.5, minDpi: 150 });
+}
+const posterPrices = PRINT_SIZES.filter(s => s.material === 'poster').map(s => s.price / 100);
+const POSTERS = { range: `$${Math.min(...posterPrices)} to $${Math.max(...posterPrices)}`, paper: PRINTIFY_ON ? 'satin' : '170gsm satin' };
 // paper | framed | canvas | float | poster
 const sizeMaterial = s => s.material || (s.framed ? 'framed' : 'paper');
 const MIN_PRINT_DPI = 200;
@@ -413,6 +423,7 @@ async function fetchActiveSets() {
 }
 
 module.exports = {
+  POSTERS,
   fetchCatalog, fetchActiveSets, PRINT_SIZES, MIN_PRINT_DPI, RATIO_TOLERANCE, sizesForPhoto, sizeMaterial,
   slugForPhoto, titleForPhoto, describePhoto, classifyTags, renderURL, SITE,
   supaFetch, SUPA_URL, SUPA_KEY,

@@ -141,6 +141,7 @@ A photo is only for sale while the file that prints shows the same picture. Data
 ## 2026-12-30: Printify (NOT DEPLOYED). create-checkout-session v41, stripe-webhook v35, printify-shipping v1 (all `verify_jwt: false`)
 A second printer for posters and postcards. Live stays on v40 and v33 until Stuart says these can go on sale.
 Order: `_sql/2026-12-30-printify.sql` (columns only), the three functions, then `_sql/2026-12-30-printify-on.sql` (prices and printer).
+Last: set `PRINTIFY_ON = true` in both `index.html` and `catalog-data.js`, merge, then run the feed rebuild. While it is false the shop shows today's posters and no postcards.
 - **create-checkout-session v41**: v40 plus items whose `print_products.printify` is filled in. Their shipping comes from that column.
   With the column empty it charges the same as v40.
 - **stripe-webhook v35**: v34 plus Printify. It splits an order by printer, saves each printer's order id at once, and never orders
