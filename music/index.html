@@ -108,7 +108,8 @@ html,body{background:#000;color:#fff}
   .info dl div{grid-template-columns:88px 1fr;column-gap:12px;padding:7px 0}
   .links a{padding:0 15px;font-size:14px}
 }
-@media(max-height:660px){.info .src,.info .opt{display:none}.pic{width:min(44%,170px)}.pic img{padding:8px}.panel{padding-bottom:14px}.head h2{font-size:clamp(30px,calc(var(--p)*.1),48px)}}
+@media(max-height:760px),(max-width:760px) and (max-height:850px){.info .src,.info .opt{display:none}.pic{width:min(44%,170px)}.pic img{padding:8px}.panel{padding-bottom:14px}.head h2{font-size:clamp(30px,calc(var(--p)*.1),48px)}}
+@media(max-width:760px) and (max-height:720px){.pic{width:min(36%,130px)}.head{padding-top:12px}.deck{margin-top:12px}.info dl{font-size:14.5px}.info dl div{padding:5px 0}}
 @media(max-width:760px) and (max-height:640px){.pic{width:128px}.head{padding-top:12px}.head p{margin-top:4px}.deck{margin-top:10px}.deck .wave{height:36px}.pbtn{width:50px;height:50px}.info{margin-top:8px;gap:8px}.info dl{font-size:14px}.info dl div{grid-template-columns:70px 1fr;padding:6px 0}}
 @media(max-height:480px){.info dl{display:none}.pic{width:130px}.head{padding-top:14px}.deck{margin-top:12px}.panel{grid-template-columns:130px 1fr;column-gap:20px}#intro h1{font-size:48px}#intro .more a:not(:first-child){display:none}}
 </style>
@@ -210,7 +211,7 @@ html,body{background:#000;color:#fff}
       '<div class="deck"><button class="pbtn"></button><div class="wave"><canvas></canvas></div></div>' +
       '<div class="info"><dl><div><dt>Credit</dt><dd>' + esc(s.role) + '</dd></div><div><dt>Released</dt><dd>' + date(s.d) + '</dd></div><div class="opt"><dt>Length</dt><dd>' + time(s.ms) + '</dd></div>' +
       (s.note ? '<div><dt>Note</dt><dd>' + esc(s.note) + '</dd></div>' : '') + '</dl>' +
-      '<div class="foot"><div class="links">' + out(s.sp && 'https://open.spotify.com/track/' + s.sp, 'spotify', 'Spotify') + out(s.apple, 'apple', 'Apple Music') + out(s.yt && 'https://www.youtube.com/watch?v=' + s.yt, 'youtube', 'YouTube') + '</div>' +
+      '<div class="foot"><div class="links">' + out(s.td && 'https://tidal.com/' + s.td, 'tidal', 'TIDAL') + out(s.apple, 'apple', 'Apple Music') + out(s.sp && 'https://open.spotify.com/track/' + s.sp, 'spotify', 'Spotify') + out(s.ym && 'https://music.youtube.com/browse/MPREb_' + s.ym, 'ytmusic', 'YouTube Music') + out(s.dz && 'https://www.deezer.com/' + s.dz, 'deezer', 'Deezer') + out(!s.ym && s.yt && 'https://www.youtube.com/watch?v=' + s.yt, 'youtube', 'YouTube') + '</div>' +
       '<p class="src">30-second preview from Apple Music</p></div></div>';
     into.appendChild(d);
     var b = d.querySelector('.pbtn');
