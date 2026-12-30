@@ -72,6 +72,8 @@
   .hero { font-family:var(--display); font-size:clamp(56px,10vw,112px); line-height:.86; letter-spacing:.02em; margin:0 0 10px; }
   .sub { font-size:11px; font-weight:400; color:#777; letter-spacing:.14em; text-transform:uppercase; margin:0 0 14px; }
   .lead { max-width:560px; font-size:14px; font-weight:300; line-height:1.65; color:#9a9a9a; margin:0 0 48px; }
+  .lead.pay { margin:-34px 0 48px; }
+  .lead.pay b { color:#ccc; font-weight:400; }
   .lead a { color:#ccc; text-decoration:none; border-bottom:1px solid #333; }
   .group { margin-bottom:48px; }
   .group-h { display:flex; align-items:baseline; gap:14px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#555; border-bottom:1px solid #161616; padding-bottom:10px; margin-bottom:6px; }
@@ -132,12 +134,13 @@
   <h1 class="hero">GEAR</h1>
   <p class="sub">Everything behind the photos, the music and the builds</p>
   <p class="lead">This is what I actually use. Camera gear is behind the <a href="/photos">gallery</a>, the audio chain is how the songs get tracked and mixed, and the software is what runs the site, the shop and the tools I build. My referral codes are on the <a href="/deals">deals page</a>.</p>
+  <p class="lead pay">Links marked <b>paid link</b> pay me a commission if you buy through them.</p>
 
   <div class="jump"><a href="#camera">Camera</a><a href="#audio">Audio</a><a href="#computers">Computers</a><a href="#3d">3D printing</a><a href="#software">Software and AI</a><a href="#power">Power</a></div>
 
   <div id="gear"></div>
 
-  <p class="disclosure"><b>Disclosure:</b> Links marked <b>paid link</b> pay me a commission if you buy through them. The price you pay is the same. As an Amazon Associate I earn from qualifying purchases. I also earn from Adorama purchases made through my links. Links with no label are plain links that pay me nothing.</p>
+  <p class="disclosure"><b>Disclosure:</b> Links marked <b>paid link</b> pay me a commission if you buy through them. The price you pay is the same. As an Amazon Associate I earn from qualifying purchases. I also earn from Adorama and KEH Camera purchases made through my links. Links with no label are plain links that pay me nothing.</p>
 
   <footer>
     <a href="/">Home</a><a href="/photos">Photos</a><a href="/shop">Prints</a><a href="/guides">Guides</a><a href="/conversations">Conversations</a><a href="/book">Book a shoot</a><a href="/deals">Deals and codes</a>
@@ -150,6 +153,7 @@
 // paid = true when the link pays a commission (shows "paid link" next to the button)
 // own  = true for Stuart's own pages (same tab, no sponsored rel)
 // slug = short id for analytics (gear_click meta.item)
+// keh  = used gear link from Impact. Copy it as is, never build or edit it by hand.
 // Adorama (Partnerize). Paste the camref from Stuart's Partnerize tracking link here.
 // Buttons stay hidden while it is empty.
 const ADORAMA_CAMREF = '1011l6zvCb';
@@ -158,8 +162,8 @@ const AMZ = function(q){ return 'https://www.amazon.com/s?k=' + encodeURICompone
 const GEAR = [
   { id:'camera', title:'Camera', groups:[
     { group:'Camera', items:[
-      { slug:'xt5-16-80', ado:'https://www.adorama.com/fujifilm-x-t5-mirrorless-camera-16-80-mm-f-4-0-lens-kit/p/ifjxt5bkek', url:'https://amzn.to/46oFm4o', paid:true, title:'Fujifilm X-T5 + XF 16-80mm f/4', desc:'The body behind almost every photo on this site. Bundle comes with the 16-80 kit lens, a spare battery and a 128GB card.' },
-      { slug:'xf35-f14', ado:'https://www.adorama.com/fujifilm-xf-35-mm-f-1-4-lens/p/ifj35xf', url:'https://amzn.to/3TxeA6S', paid:true, title:'Fujifilm XF 35mm f/1.4 R', desc:'The lens that stays on the camera. Street, portraits, low light. Slow to focus, worth it.' },
+      { slug:'xt5-16-80', ado:'https://www.adorama.com/fujifilm-x-t5-mirrorless-camera-16-80-mm-f-4-0-lens-kit/p/ifjxt5bkek', keh:'https://kehcamera.sjv.io/c/8485855/3983416/56068?u=https%3A%2F%2Fwww.keh.com%2Fshop%2F28092728.html', url:'https://amzn.to/46oFm4o', paid:true, title:'Fujifilm X-T5 + XF 16-80mm f/4', desc:'The body behind almost every photo on this site. Bundle comes with the 16-80 kit lens, a spare battery and a 128GB card. KEH sells the body used, without the lens.' },
+      { slug:'xf35-f14', ado:'https://www.adorama.com/fujifilm-xf-35-mm-f-1-4-lens/p/ifj35xf', keh:'https://kehcamera.sjv.io/c/8485855/3983416/56068?u=https%3A%2F%2Fwww.keh.com%2Fshop%2Ffuji-35mm-f-1-4-xf-r-lens-for-fuji-x-mount-mirrorless-52.html', url:'https://amzn.to/3TxeA6S', paid:true, title:'Fujifilm XF 35mm f/1.4 R', desc:'The lens that stays on the camera. Street, portraits, low light. Slow to focus, worth it.' },
     ]},
     { group:'Filters', items:[
       { slug:'fractal-linear-72', url:'https://amzn.to/4hbmBpX', paid:true, title:'Fractal linear filter, 72mm', desc:'Repeats the subject in a line across the frame. Handheld in front of the lens, rotate for the effect.' },
@@ -246,6 +250,7 @@ const GEAR = [
             + '<a class="tl" href="' + it.url + '"' + tgt + ' data-store="amazon"><span class="t">' + it.title + '</span><div class="d">' + desc + '</div></a>'
             + '<span class="cta-wrap"><a class="cta" href="' + it.url + '"' + tgt + ' data-store="amazon">' + cta + '</a>'
             + '<a class="cta alt" href="' + ADO(it.ado) + '"' + tgt + ' data-store="adorama">Adorama ↗</a>'
+            + (it.keh ? '<a class="cta alt" href="' + it.keh + '"' + tgt + ' data-store="keh">Used at KEH ↗</a>' : '')
             + '<span class="paid">paid links</span></span></div>';
           return;
         }
