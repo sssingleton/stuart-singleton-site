@@ -1035,7 +1035,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .print-mat-btn.selected { border-color: #1a1a1a; color: #1a1a1a; background: #f6f5f2; }
   .print-mat-btn:hover { border-color: #b3aea3; color: #1a1a1a; }
-  .print-mat-desc { font-size: 9px; color: #908b82; letter-spacing: .04em; line-height: 1.6; margin-top: 8px; }
+  .print-mat-desc { font-size: 11px; color: #6a655c; line-height: 1.6; margin-top: 8px; }
+  /* Buy window: pick a product, then its type and size (approved 2026-12-29) */
+  #print-material-section .print-mat-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+  #print-material-section .print-mat-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 8px 4px; letter-spacing: .02em; color: #3a362f; }
+  #print-material-section .print-mat-btn b { font-size: 12px; font-weight: 500; }
+  #print-material-section .print-mat-btn span { font-size: 10px; color: #6a655c; }
+  #print-material-section .print-mat-btn.selected, .print-type-btn.selected { border-color: #1a1a1a; box-shadow: inset 0 0 0 1px #1a1a1a; color: #1a1a1a; background: #f6f5f2; }
+  #print-modal .print-label, #print-size-grid .print-size-note { color: #6a655c; }
+  #print-type-row:not(:empty) { margin-top: 18px; }
+  #print-type-row div { display: flex; gap: 6px; }
+  .print-type-btn { font-family: var(--mono); font-size: 11px; min-height: 44px; padding: 0 16px; border: 1px solid #d8d5cd; background: #fff; color: #3a362f; cursor: none; }
+  #print-size-grid span.ps-size { font-size: 12px; }
+  #print-size-grid span.ps-price { font-size: 11px; color: #6a655c; }
+  @media (max-width: 700px) { #print-material-section .print-mat-row { grid-template-columns: repeat(2, 1fr); } }
   .pv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* The photo area keeps the print's exact shape (--ar, set in renderPrintPreview) and shrinks to
      fit whichever runs out first, width or height. Capping only the frame's width used to crop
@@ -1895,6 +1908,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   #cart-ref input { font-family: var(--mono); font-size: 16px; width: 150px; min-height: 40px; padding: 6px 4px; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; border-radius: 0; text-transform: uppercase; }
   body.ship-v2 .ship-limit-note { display: none !important; }
   .ship-status select.ship-pick { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; color: #1a1a1a; background: transparent; border: none; border-bottom: 1px solid #c9c4ba; padding: 0 2px; max-width: 150px; cursor: pointer; }
+  /* The country menu, drawn in the site's style instead of the browser's (dressShipMenu) */
+  #cart-ship-status { margin: 0; }
+  .ship-menu-label { display: block; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #6a655c; margin-bottom: 8px; }
+  .ship-menu-field { position: relative; }
+  .ship-status .ship-menu-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid #d8d5cd; background: #fff; color: #1a1a1a; font-size: 12px; letter-spacing: .06em; text-align: left; transition: border-color .2s; }
+  .ship-status .ship-menu-btn::after { content: none; }
+  .ship-status .ship-menu-btn:hover { border-color: #b3aea3; }
+  .ship-status .ship-menu.open .ship-menu-btn, .ship-status .ship-menu-btn:focus-visible { border-color: #1a1a1a; outline: none; box-shadow: inset 0 0 0 1px #1a1a1a; }
+  .ship-menu-btn i { width: 7px; height: 7px; border: solid #1a1a1a; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); flex: 0 0 auto; margin: 0 3px 0 12px; }
+  .ship-menu.open .ship-menu-btn i { transform: translateY(2px) rotate(225deg); }
+  .ship-menu-list { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); z-index: 5; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; background: #fff; border: 1px solid #1a1a1a; box-shadow: 0 12px 34px rgba(20,18,15,.16); scrollbar-width: thin; scrollbar-color: #c9c4ba transparent; }
+  .ship-menu.open .ship-menu-list { display: block; }
+  .ship-menu.down .ship-menu-list { bottom: auto; top: calc(100% + 4px); }
+  .ship-menu-list li { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; font-size: 12px; letter-spacing: .06em; line-height: 1.3; color: #3a362f; border-bottom: 1px solid #f0eee8; cursor: none; }
+  .ship-menu-list li:last-child { border-bottom: none; }
+  .ship-menu-list li.at { background: #f6f5f2; color: #1a1a1a; }
+  .ship-menu-list li[aria-selected=true] { color: #1a1a1a; }
+  .ship-menu-list li[aria-selected=true]::after { content: "✓"; }
+  .ship-menu-list li.other { color: #6a655c; }
+  .ship-menu-note { margin-top: 9px; font-size: 11px; letter-spacing: .04em; line-height: 1.6; }
+  .ship-status .ship-menu-note button, .ship-status .ship-menu-note a { font-size: 11px; letter-spacing: .04em; }
   /* WHERE WE SHIP modal */
   #ship-modal { position: fixed; inset: 0; z-index: 970; background: rgba(20,18,15,.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
   #ship-modal.open { opacity: 1; pointer-events: all; }
@@ -2056,11 +2090,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="pv-caption" id="print-preview-caption">select a size to preview your print</div>
     <div class="print-modal-body">
-      <!-- material (paper / framed / canvas / float canvas), shown when a photo offers more than one -->
+      <!-- product (art print / framed / canvas / poster), then its type if it has more than one -->
       <div id="print-material-section" style="display:none">
-        <span class="print-label">Material</span>
+        <span class="print-label">Choose a product</span>
         <div class="print-mat-row" id="print-material-row"></div>
         <div class="print-mat-desc" id="print-material-desc"></div>
+        <div id="print-type-row"></div>
       </div>
       <!-- size selector -->
       <div>
@@ -2069,7 +2104,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <!-- frame color (hidden for FAP) -->
       <div id="print-frame-section" style="display:none">
-        <span class="print-label" id="print-frame-label">Frame Color</span>
+        <span class="print-label" id="print-frame-label">Frame color</span>
         <div class="print-frame-row">
           <button class="print-frame-btn selected" data-color="black" onclick="selectFrame(this)">Black</button>
           <button class="print-frame-btn" data-color="white" onclick="selectFrame(this)">White</button>
@@ -8280,13 +8315,15 @@ function skuMaterial(sku) {
     : u.indexOf('GLOBAL-CFPM') === 0 ? 'framed' : 'paper';
 }
 function materialTakesColor(m) { return m === 'framed' || m === 'float'; }
-var PRINT_MATERIALS = [
-  { id: 'paper',  name: 'Paper',        desc: 'Archival matte fine-art paper, unframed. Ready for a frame of your own.' },
-  { id: 'framed', name: 'Framed',       desc: 'Classic wood frame, white mat, anti-glare glazing. Arrives ready to hang.' },
-  { id: 'canvas', name: 'Canvas',       desc: 'Gallery-wrapped canvas on a 1.5" stretcher bar, mirrored edges so none of the photo is lost. Ready to hang, no frame needed.' },
-  { id: 'float',  name: 'Float canvas', desc: 'The same canvas set inside a thin wood float frame, with a small gap all round. Ready to hang.' },
-  { id: 'poster', name: 'Poster',       desc: 'Lightweight 170gsm satin poster paper. The budget option, unframed. For heirloom quality, pick Paper.' },
+// What the buyer picks from, in order. `types` are the materials inside each product: [id, name in the Type row].
+var PRINT_PRODUCTS = [
+  { name: 'Art print',    desc: 'Matte fine-art paper, unframed. The best quality for a frame of your own.', types: [['paper', '']] },
+  { name: 'Framed print', desc: 'Framed in wood with a white mat. Arrives ready to hang.', types: [['framed', '']] },
+  { name: 'Canvas',       desc: 'Stretched on a 1.5" deep wood bar. Arrives ready to hang.', types: [['canvas', 'No frame'], ['float', 'Thin wood frame']] },
+  { name: 'Poster',       desc: 'Lighter satin paper with a soft sheen, unframed. The cheapest way to go big.', types: [['poster', '']] },
 ];
+// What a cart line is made of, in words (paper lines say their finish instead).
+var MATERIAL_WORDS = { framed: 'white mat', canvas: 'canvas, no frame', float: 'canvas', poster: 'satin poster' };
 
 // Minimum print quality floor. A size is offered only if the photo's long edge
 // has at least (longIn × MIN_DPI) pixels. 200 = honest "sharp at arm's length"
@@ -8496,11 +8533,7 @@ function shipPrintTotal() {
   if (!_printSku) return;
   if (SET_PRICING) {
     var sc = parseInt(document.getElementById('print-copies').value || 1, 10);
-    var scc = shipDest(), sq = scc ? setShipGet(scc, setQuotePrintItems()) : null;
-    var row = document.getElementById('print-total-row');
-    row.innerHTML = sq && sq.state === 'ok'
-      ? 'Total: <strong>' + cartMoney(sq.total) + '</strong> &middot; incl. ' + cartMoney(sq.cents) + ' shipping to ' + shipCountryName(scc)
-      : 'Total: <strong>' + cartMoney(_printPriceCents * sc) + '</strong> &middot; plus shipping';
+    document.getElementById('print-total-row').innerHTML = 'Total: <strong>' + cartMoney(_printPriceCents * sc) + '</strong> &middot; shipping added at checkout';
     return;
   }
   var copies = parseInt(document.getElementById('print-copies').value || 1, 10);
@@ -8537,8 +8570,10 @@ function shipCartTotals() {
 }
 var _shipFeeLogged = {};
 function renderShipStatusV2(el, elId, photoId, safari) {
-  var items = elId === 'cart-ship-status' ? shipCartItems() : shipPrintItems();
-  loadShipFees().then(function () {
+  loadShipFees().then(function () { drawShipStatus(el, elId, photoId, safari); dressShipMenu(el); });
+}
+function drawShipStatus(el, elId, photoId, safari) {
+    var items = elId === 'cart-ship-status' ? shipCartItems() : shipPrintItems();
     try { if (elId === 'cart-ship-status') shipCartTotals(); else shipPrintTotal(); } catch (e) {}
     var cc = shipDest();
     var sel = '<select class="ship-pick" aria-label="Ship to" onchange="pickShipDest(this.value)">'
@@ -8587,19 +8622,115 @@ function renderShipStatusV2(el, elId, photoId, safari) {
     }
     el.className = 'ship-status ok';
     el.innerHTML = 'Ship to ' + sel + ' · ✓ free shipping' + safari;
-  });
 }
+// Turns the plain country select in a ship line into the site's own menu. The line is redrawn whenever a quote arrives, so
+// this runs after each draw, and an open menu or the keyboard's place in it carries over (kept on the line itself).
+function dressShipMenu(box) {
+  var sel = box.querySelector('select.ship-pick');
+  if (!sel) return;
+  var id = box.id + '-menu', opts = [].slice.call(sel.options).filter(function (o) { return o.value; });
+  var at = Math.max(0, opts.findIndex(function (o) { return o.value === sel.value; })), typed = '', typedAt = 0;
+  var rest = document.createElement('div'); rest.className = 'ship-menu-note';
+  while (sel.nextSibling) rest.appendChild(sel.nextSibling);
+  if (rest.firstChild && rest.firstChild.nodeType === 3) rest.firstChild.nodeValue = rest.firstChild.nodeValue.replace(/^\s*·\s*/, '');
+  var wrap = document.createElement('div'); wrap.className = 'ship-menu';
+  wrap.innerHTML = '<span class="ship-menu-label" id="' + id + '-label">Ship to</span><div class="ship-menu-field">'
+    + '<button type="button" class="ship-menu-btn" role="combobox" aria-haspopup="listbox" aria-controls="' + id + '-list" aria-labelledby="' + id + '-label ' + id + '-now"><span id="' + id + '-now"></span><i aria-hidden="true"></i></button>'
+    + '<ul class="ship-menu-list" id="' + id + '-list" role="listbox" aria-labelledby="' + id + '-label"></ul></div>';
+  var btn = wrap.querySelector('button'), list = wrap.querySelector('ul');
+  btn.firstChild.textContent = sel.value ? sel.options[sel.selectedIndex].text : 'Choose a country';
+  opts.forEach(function (o, i) {
+    var li = document.createElement('li');
+    li.id = id + '-' + i; li.dataset.value = o.value; li.textContent = o.text; li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', String(!!sel.value && o.value === sel.value));
+    if (o.value === '__other') li.className = 'other';
+    li.addEventListener('click', function () { pick(i); });
+    li.addEventListener('mousemove', function () { if (at !== i) mark(i, true); });
+    list.appendChild(li);
+  });
+  function mark(i, still) {
+    if (list.children[at]) list.children[at].classList.remove('at');
+    at = Math.max(0, Math.min(opts.length - 1, i));
+    var li = list.children[at]; li.classList.add('at');
+    btn.setAttribute('aria-activedescendant', li.id);
+    if (still) return;
+    if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop;
+    else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight;
+  }
+  function show(on) {
+    box._menuOpen = on;
+    wrap.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', String(on));
+    if (!on) { btn.removeAttribute('aria-activedescendant'); return; }
+    var r = btn.getBoundingClientRect(), up = r.top - 12, down = innerHeight - r.bottom - 12;
+    wrap.classList.toggle('down', down > up);
+    list.style.maxHeight = Math.min(286, Math.max(up, down)) + 'px';
+    mark(at);
+    list.scrollTop = list.children[at].offsetTop - (list.clientHeight - list.children[at].offsetHeight) / 2;
+  }
+  function pick(i) { show(false); box._menuFocus = opts[i].value !== '__other'; pickShipDest(opts[i].value); }
+  btn.addEventListener('click', function () { show(!box._menuOpen); });
+  btn.addEventListener('focus', function () { box._menuFocus = true; });
+  btn.addEventListener('blur', function () { setTimeout(function () { if (box._menuOpen && btn.isConnected && document.activeElement !== btn) show(false); }, 0); });
+  list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  btn.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (!box._menuOpen) { if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); show(true); } return; }
+    if (k === 'Escape') { e.stopPropagation(); show(false); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); pick(at); }
+    else if (k === 'ArrowDown') { e.preventDefault(); mark(at + 1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); mark(at - 1); }
+    else if (k === 'Home') { e.preventDefault(); mark(0); }
+    else if (k === 'End') { e.preventDefault(); mark(opts.length - 1); }
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey) {
+      typed = (Date.now() - typedAt < 900 ? typed : '') + k.toLowerCase(); typedAt = Date.now();
+      var hit = opts.findIndex(function (o) { return o.text.toLowerCase().indexOf(typed) === 0; });
+      if (hit !== -1) mark(hit);
+    }
+  });
+  var hadFocus = box._menuFocus || box._menuOpen;
+  box.textContent = '';
+  box.appendChild(wrap);
+  if (rest.textContent.trim()) box.appendChild(rest);
+  if (hadFocus) btn.focus({ preventScroll: true });
+  show(!!box._menuOpen);
+  try { addHover('#' + box.id + ' button, #' + box.id + ' li'); } catch (e) {}
+}
+['cart-ship-status', 'print-ship-status'].forEach(function (id) {
+  var box = document.getElementById(id);
+  document.addEventListener('focusin', function (e) { if (!(e.target.closest && e.target.closest('#' + id + ' .ship-menu-btn'))) box._menuFocus = false; });
+  // iPhones don't focus a tapped button, so a tap elsewhere has to close the menu too.
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('#' + id + ' .ship-menu-field')) return;
+    box._menuFocus = false;
+    if (!box._menuOpen) return;
+    box._menuOpen = false;
+    var w = box.querySelector('.ship-menu'); if (w) { w.classList.remove('open'); w.querySelector('button').setAttribute('aria-expanded', 'false'); }
+  });
+});
 var _shipBlockedLogged = {};
+// The buy window doesn't ask for a country (Stuart, 2026-12-28): Buy It Now ships to where the visitor is, and the cart has
+// the country menu. The menu only shows up here after a tap on Buy It Now that couldn't go ahead without it.
+var _printAsksShip = false;
+function askPrintCountry(msg) {
+  _printAsksShip = true;
+  document.getElementById('print-error').textContent = msg;
+  renderShipStatus('print-ship-status', false, _printPhotoId);
+  document.getElementById('print-ship-status').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
 function renderShipStatus(elId, framed, photoId) {
   var el = document.getElementById(elId);
   if (!el) return;
   el.className = 'ship-status'; el.innerHTML = '';
+  var quiet = SET_PRICING && elId === 'print-ship-status' && !_printAsksShip;
+  if (elId === 'print-ship-status') el.style.display = quiet && !inAppBrowser() ? 'none' : '';
   ssGeo().then(function (g) {
     var cc = g && g.country;
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     var safari = (inAppBrowser() && (ios || /Android/i.test(navigator.userAgent || '')))
       ? ' &nbsp;·&nbsp; <a href="' + externalHref(photoId ? '/p?id=' + photoId : '/shop?cart=1') + '" onclick="try{ssTrack(\'open_in_safari\',{id:' + (photoId || 'null') + '})}catch(e){}">' + (/Android/i.test(navigator.userAgent || '') ? 'Open in Chrome for Google Pay →' : 'Open in Safari for Apple Pay →') + '</a>'
       : '';
+    if (quiet) { if (!_printAsksShip) el.innerHTML = safari.replace(' &nbsp;·&nbsp; ', ''); return; }
     if (SHIP_V2) { renderShipStatusV2(el, elId, photoId, safari); return; }
     if (!cc) { el.innerHTML = 'Free shipping to <button type="button" onclick="openShipModal()">35 countries</button>' + safari; return; }
     var name = shipCountryName(cc);
@@ -8639,6 +8770,7 @@ function openPrintModal(photoId) {
   const photo = PHOTOS.find(p => String(p.id) === String(photoId));
   if (!photo) return;
   try { ssTrack('buy_modal', { id: photo.id }); } catch (e) {}
+  _printAsksShip = false;
   try { renderShipStatus('print-ship-status', false, photo.id); } catch (e) {}
   _printPhotoId = photoId;
   _printSku = null;
@@ -8735,14 +8867,18 @@ function buildSizeGrid(sizes, note) {
   }
   _printFeasible = sizes;
   _printSizeNote = note || '';
-  const mats = PRINT_MATERIALS.filter(m => sizes.some(s => sizeMaterial(s) === m.id));
-  if (!mats.some(m => m.id === _printMaterial)) _printMaterial = mats[0].id;
+  const has = id => sizes.some(s => sizeMaterial(s) === id);
+  const products = PRINT_PRODUCTS.map(p => ({ ...p, types: p.types.filter(t => has(t[0])) })).filter(p => p.types.length);
+  if (!has(_printMaterial)) _printMaterial = products[0].types[0][0];
   if (matSec) {
-    matSec.style.display = mats.length > 1 ? 'block' : 'none';
-    document.getElementById('print-material-row').innerHTML = mats.map(m =>
-      `<button class="print-mat-btn${m.id === _printMaterial ? ' selected' : ''}" data-material="${m.id}" onclick="selectMaterial(this.dataset.material)">${m.name}</button>`).join('');
-    const md = PRINT_MATERIALS.find(m => m.id === _printMaterial);
-    document.getElementById('print-material-desc').textContent = md ? md.desc : '';
+    const now = products.find(p => p.types.some(t => t[0] === _printMaterial));
+    const from = p => Math.min(...sizes.filter(s => p.types.some(t => t[0] === sizeMaterial(s))).map(s => s.price));
+    matSec.style.display = products.length > 1 || now.types.length > 1 ? 'block' : 'none';
+    document.getElementById('print-material-row').innerHTML = products.map(p =>
+      `<button type="button" class="print-mat-btn${p === now ? ' selected' : ''}" aria-pressed="${p === now}" data-material="${p === now ? _printMaterial : p.types[0][0]}" onclick="selectMaterial(this.dataset.material)"><b>${p.name}</b><span>from ${cartMoney(from(p))}</span></button>`).join('');
+    document.getElementById('print-material-desc').textContent = now.desc;
+    document.getElementById('print-type-row').innerHTML = now.types.length < 2 ? '' : '<span class="print-label">Type</span><div>' + now.types.map(t =>
+      `<button type="button" class="print-type-btn${t[0] === _printMaterial ? ' selected' : ''}" aria-pressed="${t[0] === _printMaterial}" data-material="${t[0]}" onclick="selectMaterial(this.dataset.material)">${t[1]}</button>`).join('') + '</div>';
   }
   renderMaterialSizes();
 }
@@ -8768,7 +8904,7 @@ function renderMaterialSizes() {
       <span class="ps-price">${dollars}</span>
     </button>`;
   }).join('') + (_printSizeNote ? `<div class="print-size-note">${_printSizeNote}</div>` : '');
-  addHover('.print-size-btn,.print-frame-btn,.print-mat-btn,.print-checkout-btn');
+  addHover('.print-size-btn,.print-frame-btn,.print-mat-btn,.print-type-btn,.print-checkout-btn');
   const same = prevDims.shortIn ? [...grid.querySelectorAll('.print-size-btn')].find(b => +b.dataset.short === prevDims.shortIn && +b.dataset.long === prevDims.longIn) : null;
   if (same) { selectSize(same); return; }
   // Pre-select the smallest (cheapest) size. Buy It Now / Add to Cart start
@@ -8882,12 +9018,12 @@ function renderPrintPreview() {
     </div>`;
   const finishLabel = mat === 'framed'
     ? ` · ${_printFrameColor} frame`
-    : mat === 'float' ? ` · ${_printFrameColor} float frame`
+    : mat === 'float' ? ` · thin ${_printFrameColor} frame`
     : mat === 'canvas' ? ' · mirrored edges'
-    : mat === 'poster' ? ' · satin poster paper'
+    : mat === 'poster' ? ' · satin paper'
     : (bordered ? ' · fine-art paper · white border' : ' · fine-art paper');
   caption.textContent = size
-    ? `${size.label}${finishLabel} · actual proportions, no crop`
+    ? `${size.label.replace('Float Canvas', 'Canvas')}${finishLabel} · actual proportions, no crop`
     : 'select a size to preview your print';
 }
 
@@ -9007,8 +9143,7 @@ function selectSize(btn) {
   const isFramed = btn.dataset.framed === 'true';
   const mat = btn.dataset.material || skuMaterial(_printSku);
   document.getElementById('print-frame-section').style.display = materialTakesColor(mat) ? 'block' : 'none';
-  { const lbl = document.getElementById('print-frame-label'); if (lbl) lbl.textContent = mat === 'float' ? 'Float Frame Color' : 'Frame Color'; }
-  { const fn = document.getElementById('framed-ship-note'); if (fn) fn.style.display = mat === 'framed' ? '' : 'none'; }
+  { const fn = document.getElementById('framed-ship-note'); if (fn) fn.style.display = mat === 'framed' && !SET_PRICING ? '' : 'none'; }
   // White border is a paper finish only.
   { const bs = document.getElementById('print-border-section'); if (bs) bs.style.display = (mat === 'paper' && _printHasBordered) ? 'block' : 'none'; }
   try { renderShipStatus('print-ship-status', isFramed, _printPhotoId); } catch (e) {}
@@ -9052,9 +9187,10 @@ async function submitPrintOrder() {
   const btn = document.getElementById('print-checkout-btn');
   const errEl = document.getElementById('print-error');
   errEl.textContent = '';
-  if (SET_PRICING && !shipDest()) { errEl.textContent = 'Choose the country the print ships to, just above.'; return; }
   btn.disabled = true;
   btn.textContent = 'Redirecting…';
+  if (SET_PRICING && !shipDest()) await Promise.race([ssGeo(), new Promise(function (r) { setTimeout(r, 3000); })]);
+  if (SET_PRICING && !shipDest()) { btn.disabled = false; btn.textContent = 'Buy It Now →'; askPrintCountry('Choose the country it ships to, then tap Buy It Now again.'); return; }
 
   try {
     const res = await fetch(`${SUPA_EDGE}/create-checkout-session`, {
@@ -9076,6 +9212,7 @@ async function submitPrintOrder() {
     });
     const data = await res.json();
     if (!res.ok || !data.url) {
+      if (data.allowedCountries) askPrintCountry(''); // can't go where the visitor is: let them choose
       throw new Error(data.error || 'Could not create checkout session');
     }
     window.location.href = data.url;
@@ -9243,7 +9380,8 @@ function renderCart() {
     return;
   }
   lines.innerHTML = CART.map(function (it, i) {
-    var finish = it.frameColor ? (it.frameColor + ' frame') : (it.variant === 'bordered' ? 'white border' : 'fine-art paper');
+    var mat = skuMaterial(it.sku), finish = mat === 'paper' ? (it.variant === 'bordered' ? 'fine-art paper, white border' : 'fine-art paper')
+      : MATERIAL_WORDS[mat] + (it.frameColor ? ', ' + (mat === 'float' ? 'thin ' : '') + it.frameColor + ' frame' : '');
     var thumb = (typeof thumbURL === 'function') ? thumbURL(it.thumb, 120, 70) : it.thumb;
     return '<div class="cart-line">'
       + '<img src="' + thumb + '" alt="" onerror="this.onerror=null;this.src=\'' + it.thumb + '\'">'
@@ -9919,6 +10057,5 @@ function dlFile(btn, packId, fileId, code) {
 })();
 
 </script>
-<script src="/printify-preview.js"></script>
 </body>
 </html>
