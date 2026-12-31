@@ -97,7 +97,7 @@ for (const v of ["v42", "v43"]) {
   const b = stripe[0], row = db.print_orders[0];
   eq("what Stripe is asked to charge", [b["line_items[0][price_data][unit_amount]"], b["line_items[0][quantity]"], b["line_items[1][price_data][unit_amount]"], b["shipping_options[0][shipping_rate_data][fixed_amount][amount]"], b["shipping_options[0][shipping_rate_data][display_name]"], b["shipping_address_collection[allowed_countries][0]"], b["shipping_address_collection[allowed_countries][1]"], b["metadata[gallery_id]"], b["metadata[pricing]"]], ["3100", "2", "11000", "1000", "Standard shipping", "GB", undefined, "g1", "set"]);
   eq("no client photo goes to Stripe, and the buyer returns to the gallery", [Object.keys(b).some((k) => k.includes("[images]")), b.success_url], [false, U.successUrl]);
-  eq("the saved order", [row.gallery_id, row.photo_id, row.amount_total, row.items.map((i: any) => [i.gallery_photo_id, i.unit_cents, i.copies])], ["g1", null, 6200 + 11000 + 1000, [["a", 3100, 2], ["a", 11000, 1]]]);
+  eq("the saved order", [row.gallery_id, row.photo_id, row.amount_total, row.items.map((i: any) => [i.gallery_photo_id, i.unit_cents, i.copies, i.frame_color])], ["g1", null, 6200 + 11000 + 1000, [["a", 3100, 2, null], ["a", 11000, 1, "white"]]]);
 }
 
 // ── 3. Price emails: only a US shop sale under 50% ──

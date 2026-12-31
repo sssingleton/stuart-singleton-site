@@ -684,7 +684,7 @@
 
   // ── PRINTS ──
   var TRAY_KEY = 'ssg_tray_' + slug;
-  function loadTray() { try { S.tray = JSON.parse(localStorage.getItem(TRAY_KEY) || '[]'); } catch (e) { S.tray = []; } }
+  function loadTray() { try { S.tray = JSON.parse(localStorage.getItem(TRAY_KEY) || '[]'); } catch (e) { S.tray = []; } if (!Array.isArray(S.tray)) S.tray = []; }
   function saveTray() { try { localStorage.setItem(TRAY_KEY, JSON.stringify(S.tray)); } catch (e) {} }
   function sizesFor(p) {
     if (!p.w || !p.h) return SIZES.filter(function (s) { return s.longIn * 200 <= 2048; });
@@ -808,12 +808,14 @@
   }
   function printCheckout(btn) {
     if (S.preview) { closeSheet(); return previewOff('Payments'); }
-    if (S.busy) return; S.busy = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+    if (S.busy) return;
+    // The order can't be changed while checkout opens, so the total on screen stays the one asked for.
+    S.busy = $('sheet').inert = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
     ccs(trayBody()).then(function (d) {
-      S.busy = false;
+      S.busy = $('sheet').inert = false;
       if (d.url) { location.href = d.url; return; }
       btn.disabled = false; btn.textContent = 'Checkout'; toast(d.error || 'Checkout couldn’t start. Please try again.', 'bad');
-    }).catch(function () { S.busy = false; btn.disabled = false; btn.textContent = 'Checkout'; toast('Connection problem. Please try again.', 'bad'); });
+    }).catch(function () { S.busy = $('sheet').inert = false; btn.disabled = false; btn.textContent = 'Checkout'; toast('Connection problem. Please try again.', 'bad'); });
   }
 
   // ── SHEET ──
