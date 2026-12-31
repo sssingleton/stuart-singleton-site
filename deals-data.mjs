@@ -8,6 +8,9 @@
 // shown to the agent except match, the words that make a search fit. offer = only what the program's own page says (offer_source).
 // Don't add Uber: its referral rules bar making a code public, on this page or anywhere else.
 // Don't add Grubhub or Robinhood either: both limit referral links to personal sharing.
+// SoFi's rules (sofi.com/referral-program, updated Dec 14, 2026) let members share links in public but want what I earn stated beside
+// the link, no logo, no rates or fine print, and no mass email. If SoFi changes what it pays me, change the amount here too.
+// SoFi, Coinbase and OKX stay out of agents: none of their terms clearly allow sharing by an automated tool.
 export const DEALS = [
   { group:'Rides', items:[
     { slug:'lyft', title:'Lyft', code:'STUART62386', where:'New riders enter it in the Lyft app.' },
@@ -36,6 +39,7 @@ export const DEALS = [
   ]},
   { group:'Money', items:[
     { slug:'cashapp', title:'Cash App', link:'https://cash.app/refer/GCQSLPJ', cta:'Sign up ↗', where:'Send and get paid. My invite link; Cash App shows the current offer for invited sign-ups.' },
+    { slug:'sofi-money', title:'SoFi Checking and Savings', link:'https://www.sofi.com/invite/money?gcp=8d849775-323f-40f1-b4be-d3dfe7ad643e&isAliasGcp=false&siid=e7c2cf38-369a-4684-9014-fbbb52795e22', cta:'Sign up ↗', where:'My referral link. SoFi pays me $75 to $400 when someone opens and funds an account through it. SoFi shows your current offer and terms on the page.' },
   ]},
   { group:'Crypto', items:[
     { slug:'gemini', title:'Gemini', link:'https://exchange.gemini.com/register?referral=knwxaqmtr&type=referral&unified=true', cta:'Sign up ↗', where:'Crypto exchange. Referred sign-ups get bonus crypto after a qualifying first step; Gemini lists the current terms.',
@@ -44,5 +48,8 @@ export const DEALS = [
         terms:'https://www.gemini.com/legal/gemini-referral-rewards-program-terms', checked:'2026-12-26',
         risk:'Crypto prices can fall sharply and you can lose money. This is not financial advice.',
         match:/^(?!.*\b(cards?|scams?|tax(es)?)\b).*\b(crypto(currency|currencies)?|bitcoin|ethereum|eth|gemini (exchange|referral|sign-?up))\b/is } },
+    { slug:'sofi-crypto', title:'SoFi Crypto', link:'https://www.sofi.com/invite/crypto?gcp=e60e3f75-aba9-4843-a187-53c184c0f1a6&isAliasGcp=false&siid=427238b5-72ce-48ea-a103-fbd68680218c', cta:'Sign up ↗', where:'My referral link, separate from the checking one. SoFi pays me $75 in SOFID, its dollar stablecoin, when someone opens an account through it and makes a qualifying purchase. SoFi shows your current offer and terms on the page.' },
+    { slug:'coinbase', title:'Coinbase', link:'https://coinbase.com/join/69CFQQB?src=referral-link', cta:'Sign up ↗', where:'Crypto exchange. Coinbase pays me too when you make a qualifying first purchase. My link replaces their regular new customer offer, so compare the two first.' },
+    { slug:'okx', title:'OKX', code:'7QNRPLBK', link:'https://app.okx.com/en-us/join/7QNRPLBK', cta:'Sign up ↗', where:'Crypto exchange, US accounts. OKX pays me too when you make a qualifying trade, and shows your welcome reward and its conditions on the page.' },
   ]},
 ];
