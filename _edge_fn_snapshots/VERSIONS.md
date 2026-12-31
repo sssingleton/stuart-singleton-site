@@ -139,15 +139,24 @@ A photo is only for sale while the file that prints shows the same picture. Data
 - Undo: redeploy v33, drop the four `trg_print_*` triggers, put the ids in `print_holds` back on sale.
 
 ## 2026-12-30: Printify (NOT DEPLOYED). create-checkout-session v41, stripe-webhook v35, printify-shipping v1 (all `verify_jwt: false`)
-A second printer for posters and postcards. Live stays on v40 and v33 until Stuart says these can go on sale.
+A second printer for posters and postcards. Live stays on v42 and v34 until Stuart says these can go on sale. 🔴 Deploy create-checkout-session **v43**, not v41: v41 refuses client gallery orders.
 Order: `_sql/2026-12-30-printify.sql` (columns only), the three functions, then `_sql/2026-12-30-printify-on.sql` (prices and printer).
 Last: set `PRINTIFY_ON = true` in both `index.html` and `catalog-data.js`, merge, then run the feed rebuild. Have that merge ready before running the SQL: in between, posters show the old price and charge the new one. While it is false the shop shows today's posters and no postcards.
 - **create-checkout-session v41**: v40 plus items whose `print_products.printify` is filled in. Their shipping comes from that column.
-  With the column empty it charges the same as v40.
+  With the column empty it charges the same as v40. **v43** is v41 plus v42 below.
 - **stripe-webhook v35**: v34 plus Printify. It splits an order by printer, saves each printer's order id at once, and never orders
   twice from the same one. No clear answer from the printer = order stays `paid` and Stuart gets an email.
   It is built on v34, so the print check has to be switched on first.
 - **printify-shipping v1**: takes Printify's signed updates, reads the order back from Printify, and emails the buyer once per parcel.
 - Secrets: `PRINTIFY_API_KEY`, `PRINTIFY_WEBHOOK_SECRET`, `OWNER_EMAIL`.
 - Test: `npx deno@2 run -A tools/printify-test/run.ts`.
-- Undo: `_sql/2026-12-30-printify-off.sql`, then redeploy v40 and v34.
+- Undo: `_sql/2026-12-30-printify-off.sql`, then redeploy v42 and v34.
+
+## 2026-12-30: client galleries use shop prices. create-checkout-session v42, quote-sweep v4 (both `verify_jwt: false`)
+Stuart's yes, Dec 30: same print prices as the shop, real shipping at checkout, and no more margin emails about the old setup.
+- **create-checkout-session v42**: v40, but a gallery order may send `pricing: "set"` with a `destination`. Deploy it before the new
+  `g.html`. A gallery page still open from before keeps paying the all-in price it shows.
+- **quote-sweep v4**: emails only `shop_below_floor` (US shop sale keeps under 50%, once per size every 30 days). The 30% check on the
+  old all-in price is gone. Fees still update and failed quotes are still logged, without mail. The hourly quotes that set shipping are unchanged.
+- Test: `npx deno@2 run -A tools/gallery-prints-test/run.ts`.
+- Undo: put the old `g.html` back, then redeploy v40. For the emails, redeploy `quote-sweep.v3.ts`.

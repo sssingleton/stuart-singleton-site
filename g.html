@@ -126,7 +126,11 @@
   .tray-item .grow { flex:1; min-width:0; }
   .tray-item small { color:#777; display:block; font-size:11px; }
   .tray-item button { background:none; border:0; color:#777; cursor:pointer; font-size:18px; }
-  .total { display:flex; justify-content:space-between; font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:#ddd; margin-top:12px; }
+  .total { display:flex; justify-content:space-between; gap:12px; font-family:var(--mono); font-size:12px; letter-spacing:.08em; color:#ddd; margin-top:12px; }
+  .total.sub { color:#999; margin-top:8px; }
+  .ship { width:100%; height:44px; background:#111; border:1px solid var(--line2); border-radius:0; color:#ddd; font-family:var(--sans); font-size:16px; padding:0 10px; }
+  .ship:focus { border-color:#777; outline:none; }
+  .sheet .hint { font-size:12px; color:#8a8a8a; margin:8px 0 0; }
   .ed-list { display:flex; flex-direction:column; }
   .ed { display:grid; grid-template-columns:72px 1fr; gap:14px; padding:14px 0; border-bottom:1px solid var(--line); align-items:center; }
   .ed img { width:72px; height:72px; object-fit:cover; background:#111; cursor:pointer; }
@@ -200,27 +204,30 @@
   var PREVIEW = qs.get('preview') === '1';
   var SB_URL = 'https://zbcdeglxwrappriwpxwt.supabase.co', SB_KEY = 'sb-zbcdeglxwrappriwpxwt-auth-token';
 
-  // Print sizes. MIRRORS public.print_products (active, channel public). The checkout fn is the
-  // enforcer and prices every order server-side; this list only decides what to offer per photo.
+  // Print sizes at the shop's prices, shipping not included. MIRRORS set_price_cents in public.print_products (active,
+  // channel public) and SET_PRICES in index.html. The checkout fn prices every order server-side; this list only
+  // decides what to offer per photo.
   var SIZES = [
-    { sku:'GLOBAL-FAP-4X6',   label:'4×6',   price:2900,  framed:false, longIn:6,  ratio:1.5 },
-    { sku:'GLOBAL-FAP-6X9',   label:'6×9',   price:3500,  framed:false, longIn:9,  ratio:1.5 },
-    { sku:'GLOBAL-FAP-8X12',  label:'8×12',  price:4500,  framed:false, longIn:12, ratio:1.5 },
-    { sku:'GLOBAL-FAP-12X18', label:'12×18', price:5900,  framed:false, longIn:18, ratio:1.5 },
-    { sku:'GLOBAL-FAP-16X24', label:'16×24', price:7900,  framed:false, longIn:24, ratio:1.5 },
-    { sku:'GLOBAL-FAP-24X36', label:'24×36', price:11500, framed:false, longIn:36, ratio:1.5 },
-    { sku:'GLOBAL-CFPM-MOTH-8X12',  label:'8×12 framed',  price:11900, framed:true, longIn:12, ratio:1.5 },
-    { sku:'GLOBAL-CFPM-MOTH-16X24', label:'16×24 framed', price:24500, framed:true, longIn:24, ratio:1.5 },
-    { sku:'GLOBAL-FAP-6X8',   label:'6×8',   price:2900,  framed:false, longIn:8,  ratio:4/3 },
-    { sku:'GLOBAL-FAP-9X12',  label:'9×12',  price:4500,  framed:false, longIn:12, ratio:4/3 },
-    { sku:'GLOBAL-FAP-12X16', label:'12×16', price:5900,  framed:false, longIn:16, ratio:4/3 },
-    { sku:'GLOBAL-FAP-18X24', label:'18×24', price:8500,  framed:false, longIn:24, ratio:4/3 },
-    { sku:'GLOBAL-FAP-8X10',  label:'8×10',  price:3500,  framed:false, longIn:10, ratio:1.25 },
-    { sku:'GLOBAL-CFPM-8X10', label:'8×10 framed', price:12000, framed:true, longIn:10, ratio:1.25 }
+    { sku:'GLOBAL-FAP-4X6',   label:'4×6',   price:1700,  framed:false, longIn:6,  ratio:1.5 },
+    { sku:'GLOBAL-FAP-6X9',   label:'6×9',   price:2100,  framed:false, longIn:9,  ratio:1.5 },
+    { sku:'GLOBAL-FAP-8X12',  label:'8×12',  price:3100,  framed:false, longIn:12, ratio:1.5 },
+    { sku:'GLOBAL-FAP-12X18', label:'12×18', price:4400,  framed:false, longIn:18, ratio:1.5 },
+    { sku:'GLOBAL-FAP-16X24', label:'16×24', price:6400,  framed:false, longIn:24, ratio:1.5 },
+    { sku:'GLOBAL-FAP-24X36', label:'24×36', price:9700,  framed:false, longIn:36, ratio:1.5 },
+    { sku:'GLOBAL-CFPM-MOTH-8X12',  label:'8×12 framed',  price:11000, framed:true, longIn:12, ratio:1.5 },
+    { sku:'GLOBAL-CFPM-MOTH-16X24', label:'16×24 framed', price:27500, framed:true, longIn:24, ratio:1.5 },
+    { sku:'GLOBAL-FAP-6X8',   label:'6×8',   price:2000,  framed:false, longIn:8,  ratio:4/3 },
+    { sku:'GLOBAL-FAP-9X12',  label:'9×12',  price:3300,  framed:false, longIn:12, ratio:4/3 },
+    { sku:'GLOBAL-FAP-12X16', label:'12×16', price:4400,  framed:false, longIn:16, ratio:4/3 },
+    { sku:'GLOBAL-FAP-18X24', label:'18×24', price:7000,  framed:false, longIn:24, ratio:4/3 },
+    { sku:'GLOBAL-FAP-8X10',  label:'8×10',  price:2300,  framed:false, longIn:10, ratio:1.25 },
+    { sku:'GLOBAL-CFPM-8X10', label:'8×10 framed', price:10000, framed:true, longIn:10, ratio:1.25 }
   ];
   var FRAME_COLORS = ['black', 'white', 'natural'];
+  // Where the lab ships. Same list as checkout.html.
+  var COUNTRIES = ['US','CA','AU','NZ','JP','PH','IN','GB','IE','FR','DE','NL','BE','LU','ES','PT','IT','AT','CH','DK','SE','NO','FI','IS','PL','CZ','SK','HU','SI','HR','RO','BG','GR','EE','LV','LT','MT'];
 
-  var S = { g:null, photos:[], byId:{}, sel:new Set(), view:'all', lb:-1, list:[], tray:[], loadedAt:0, busy:false };
+  var S = { g:null, photos:[], byId:{}, sel:new Set(), view:'all', lb:-1, list:[], tray:[], shipTo:'', quotes:{}, quoteKey:'', loadedAt:0, busy:false };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   var pn = function (p) { return String(p.n).padStart(2, '0') + (p.edit ? ' · edit' : ''); };
@@ -694,7 +701,7 @@
       if (p && !sizes.some(function (s) { return s.sku === cur.sku; })) cur.sku = sizes.length ? (sizes.filter(function (s) { return s.sku.indexOf('8X12') > -1; })[0] || sizes[0]).sku : null;
       var sz = SIZES.filter(function (s) { return s.sku === cur.sku; })[0];
       var html = '<h3>Order prints</h3>' +
-        '<p>Printed on archival matte fine art paper and shipped to you. Shipping is free. 3 or more paper prints in one order are 15% off, 5 or more 20% off, 10 or more 25% off.</p>' +
+        '<p>Printed on archival matte fine art paper and shipped to you. Shipping is added for your country. 3 or more paper prints in one order are 15% off, 5 or more 20% off, 10 or more 25% off.</p>' +
         '<div class="lbl">Photo</div><div class="chips">' + unl.map(function (u) {
           return '<button class="chip" data-p="' + u.id + '" aria-pressed="' + (u.id === cur.id) + '" style="padding:3px"><img src="' + esc(u.thumb) + '" alt="Photo ' + u.n + '" style="display:block;width:52px;height:52px;object-fit:cover"></button>';
         }).join('') + '</div>';
@@ -712,7 +719,8 @@
         html += '<div class="tray"><div class="lbl" style="margin-top:0">Your order</div>' + S.tray.map(function (t, i) {
           var s = SIZES.filter(function (x) { return x.sku === t.sku; })[0] || { label:t.sku, price:0 }, pp = S.byId[t.id];
           return '<div class="tray-item"><img src="' + esc(pp.thumb) + '" alt=""><div class="grow">Photo ' + String(pp.n).padStart(2, '0') + ' · ' + esc(s.label) + '"' + (s.framed ? ' · ' + t.color : '') + '<small>' + t.copies + ' × ' + money(s.price) + '</small></div><button data-rm="' + i + '" aria-label="Remove">×</button></div>';
-        }).join('') + '<div class="total" id="t-total"><span>Total</span><span><span class="spin"></span></span></div></div>';
+        }).join('') + '<label class="lbl" for="t-ship" style="display:block">Ship to</label><select class="ship" id="t-ship"><option value="">Choose a country</option>' +
+          countryOptions() + '</select><p class="hint">Somewhere else? <a href="/contact">Message Stuart</a>.</p><div id="t-total"></div></div>';
       }
       html += '<div class="row"><button class="btn" data-close>Close</button>' + (S.tray.length ? '<button class="btn solid" id="t-go">Checkout</button>' : '') + '</div>';
       sheet(html);
@@ -729,15 +737,37 @@
         saveTray(); cur.copies = 1; draw();
       };
       if ($('t-go')) $('t-go').onclick = function () { printCheckout(this); };
+      if ($('t-ship')) $('t-ship').onchange = function () {
+        S.shipTo = this.value;
+        try { if (S.shipTo) localStorage.setItem('ss_ship_dest', S.shipTo); else localStorage.removeItem('ss_ship_dest'); } catch (e) {}
+        quoteTray();
+      };
       if (S.tray.length) quoteTray();
     }
     draw();
+    guessCountry();
+  }
+  function countryOptions() {
+    var names; try { names = new Intl.DisplayNames(['en'], { type:'region' }); } catch (e) {}
+    return COUNTRIES.map(function (c) { return [c, names ? names.of(c) : c]; })
+      .sort(function (a, b) { return a[1].localeCompare(b[1]); })
+      .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === S.shipTo ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+  }
+  // The country picked last time (here or in the shop), or else where the visitor is. They can always change it.
+  function guessCountry() {
+    if (S.shipTo || S.guessed) return;
+    S.guessed = true;
+    fetch('/api/geo', { cache:'no-store' }).then(function (r) { return r.json(); }).then(function (g) {
+      if (S.shipTo || COUNTRIES.indexOf(g.country) < 0) return;
+      S.shipTo = g.country;
+      if ($('t-ship')) { $('t-ship').value = S.shipTo; quoteTray(); }
+    }).catch(function () {});
   }
   function trayBody(extra) {
     var back = location.origin + '/g/' + slug + '?code=' + encodeURIComponent(code);
     return Object.assign({
       successUrl: back + '&print=done', cancelUrl: back + '&print=cancel',
-      gallery: { slug:slug, code:code },
+      gallery: { slug:slug, code:code }, pricing:'set', destination:S.shipTo || undefined,
       items: S.tray.map(function (t) { return { galleryPhotoId:t.id, sku:t.sku, copies:t.copies, frameColor:t.color || undefined }; })
     }, extra || {});
   }
@@ -745,25 +775,36 @@
     return fetch(FN + '/create-checkout-session', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:ANON }, body:JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
-  // Same tiers as create-checkout-session (paper only, 3+ 15%, 5+ 20%, 10+ 25%), used for the preview estimate.
+  // Same tiers as create-checkout-session (paper only, 3+ 15%, 5+ 20%, 10+ 25%), used until the server's quote arrives.
   function localQuote() {
     var paper = 0, total = 0;
     S.tray.forEach(function (t) { var s = SIZES.filter(function (x) { return x.sku === t.sku; })[0]; if (s && !s.framed) paper += t.copies; });
     var pct = paper >= 10 ? 25 : paper >= 5 ? 20 : paper >= 3 ? 15 : 0;
     S.tray.forEach(function (t) { var s = SIZES.filter(function (x) { return x.sku === t.sku; })[0]; if (s) total += (s.framed ? s.price : Math.round(s.price * (100 - pct) / 100)) * t.copies; });
-    return { bulkPct:pct, amountTotal:total };
+    return { bulkPct:pct, subtotal:total };
   }
+  // The order's totals: prints, then shipping for the chosen country. Checkout opens only once shipping is known.
   function quoteTray() {
-    if (S.preview) {
-      var q = localQuote(), el = $('t-total');
-      if (el) el.innerHTML = '<span>Total' + (q.bulkPct ? ' · ' + q.bulkPct + '% off paper prints' : '') + ' · free shipping</span><span>' + money(q.amountTotal) + '</span>';
-      return;
-    }
-    ccs(trayBody({ quoteOnly:true })).then(function (q) {
-      var el = $('t-total'); if (!el) return;
-      if (q.error) { el.innerHTML = '<span style="color:var(--bad)">' + esc(q.error) + '</span>'; return; }
-      el.innerHTML = '<span>Total' + (q.bulkPct ? ' · ' + q.bulkPct + '% off paper prints' : '') + ' · free shipping</span><span>' + money(q.amountTotal) + '</span>';
-    }).catch(function () {});
+    var key = S.quoteKey = S.shipTo + JSON.stringify(S.tray), q = S.quotes[key], local = localQuote();
+    if (S.preview) return showTotals(local, 'added for their country');
+    if (!S.shipTo) return showTotals(local, 'choose a country');
+    if (q) return showTotals(q);
+    showTotals(local, '<span class="spin"></span>');
+    ccs(trayBody({ quoteOnly:true })).then(function (d) {
+      if (!d.error && typeof d.shippingCents === 'number') S.quotes[key] = d;
+      if (key === S.quoteKey) showTotals(S.quotes[key] || local, null, d.error || 'Shipping couldn’t be worked out just now.');
+    }).catch(function () { if (key === S.quoteKey) showTotals(local, null, 'Connection problem.'); });
+  }
+  function showTotals(q, ship, problem) {
+    var el = $('t-total'); if (!el) return;
+    var known = typeof q.shippingCents === 'number';
+    var line = function (cls, a, b) { return '<div class="total' + cls + '"><span>' + a + '</span><span>' + b + '</span></div>'; };
+    el.innerHTML = line(' sub', 'Prints' + (q.bulkPct ? ' · ' + q.bulkPct + '% off paper prints' : ''), money(q.subtotal)) +
+      (known ? line(' sub', 'Shipping', money(q.shippingCents)) + line('', 'Total', money(q.amountTotal))
+        : problem ? '<p class="hint" style="color:var(--bad)">' + esc(problem) + ' <button class="pill" id="t-again">Try again</button></p>'
+        : line(' sub', 'Shipping', ship));
+    if ($('t-again')) $('t-again').onclick = quoteTray;
+    if ($('t-go')) $('t-go').disabled = !known && !S.preview;
   }
   function printCheckout(btn) {
     if (S.preview) { closeSheet(); return previewOff('Payments'); }
@@ -790,6 +831,8 @@
   });
 
   loadTray();
+  try { S.shipTo = localStorage.getItem('ss_ship_dest') || ''; } catch (e) {}
+  if (COUNTRIES.indexOf(S.shipTo) < 0) S.shipTo = '';
   handleReturn().then(load);
 })();
 </script>

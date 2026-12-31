@@ -1,5 +1,5 @@
 -- SWITCH ON: posters move from Prodigi to Printify, and postcards and the 24x36 poster go on sale.
--- Only after Stuart says go, with create-checkout-session v41, stripe-webhook v35 and printify-shipping v1 live. Safe to run twice.
+-- Only after Stuart says go, with create-checkout-session v43, stripe-webhook v35 and printify-shipping v1 live. Safe to run twice.
 -- Numbers read from Printify on 2026-12-29 (satin poster 1697, postcards 1073 on paper coated on both sides, provider 99).
 -- Undo: 2026-12-30-printify-off.sql.
 begin;

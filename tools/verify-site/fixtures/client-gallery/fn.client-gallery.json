@@ -10,8 +10,8 @@
     {
       "id": "fx-1",
       "n": 1,
-      "w": 600,
-      "h": 400,
+      "w": 3600,
+      "h": 2400,
       "thumb": "https://photos.stuartsingleton.com/fixture-client-1.jpg",
       "large": "https://photos.stuartsingleton.com/fixture-client-1.jpg",
       "unlocked": true

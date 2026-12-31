@@ -93,7 +93,7 @@ async function load(name: string, from: string) {
   for (const [src, f] of files) await Deno.writeTextFile(`${dir}/${f}`, (await Deno.readTextFile(src)).replace(/^import "jsr:.*$/m, "").replace(/^import \{ createClient \}.*$/m, "const createClient = (globalThis as any).__client;").replace("Deno.serve(", "(globalThis as any).__serve("));
   (globalThis as any).__serve = (h: any) => fns[name] = h; await import(`file://${dir}/index.ts`);
 }
-await load("v40", "create-checkout-session.v40"); await load("checkout", "create-checkout-session.v41");
+await load("v40", "create-checkout-session.v40"); await load("checkout", "create-checkout-session.v43");
 await load("w34", "stripe-webhook.v34.ts"); await load("webhook", "stripe-webhook.v35.ts"); await load("shipping", "printify-shipping.v1.ts");
 const log = console.log, quiet = async <T>(f: () => Promise<T>) => { const [e, w] = [console.error, console.warn]; console.log = console.error = console.warn = () => {}; try { return await f(); } finally { console.log = log; console.error = e; console.warn = w; } };
 
