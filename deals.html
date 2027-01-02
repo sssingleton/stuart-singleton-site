@@ -73,7 +73,7 @@
   .sub { font-size:11px; font-weight:400; color:#777; letter-spacing:.14em; text-transform:uppercase; margin:0 0 14px; }
   .lead { max-width:560px; font-size:14px; font-weight:300; line-height:1.65; color:#9a9a9a; margin:0 0 48px; }
   .lead a { color:#ccc; text-decoration:none; border-bottom:1px solid #333; }
-  .group { margin-bottom:48px; }
+  .group { margin-bottom:48px; scroll-margin-top:24px; }
   .group-h { display:flex; align-items:baseline; gap:14px; font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#555; border-bottom:1px solid #161616; padding-bottom:10px; margin-bottom:6px; }
   .group-h span:last-child { color:#333; }
   .item { display:grid; grid-template-columns:28px 1fr auto; gap:0 18px; align-items:center; padding:20px 0; border-bottom:1px solid #111; text-decoration:none; color:inherit; }
@@ -118,6 +118,12 @@
   .copy:hover { border-color:#fff; color:#fff; }
   .copy.done { border-color:#4a4; color:#8c8; }
   @media (max-width:600px) { .code-row { grid-template-columns:1fr; gap:10px 0; } .code-row .num { display:none; } .code-box { align-items:flex-start; flex-direction:row; flex-wrap:wrap; } }
+  /* Same 44px tap area the gear page gives its section links. */
+  @media (hover:none), (max-width:600px) {
+    .jump { row-gap:28px; }
+    .jump a { position:relative; }
+    .jump a::after { content:''; position:absolute; left:-6px; right:-6px; top:50%; height:44px; transform:translateY(-50%); }
+  }
   .inv { flex-wrap:wrap; }
   .inv-email { font-family:var(--mono); font-size:12px; letter-spacing:.06em; color:#ddd; background:#0b0b0b; border:1px solid #2a2a2a; padding:8px 10px; width:220px; max-width:100%; }
   .inv-email:focus { outline:none; border-color:#666; }
@@ -139,6 +145,8 @@
   <p class="sub">Referral codes and links for the apps, cards and services I use</p>
   <p class="lead">Use one of these when you sign up and you get the new member offer. Each company shows exactly what you get. For the gear I use, see the <a href="/gear">gear page</a>.</p>
 
+  <nav class="jump" id="jump" aria-label="Sections"></nav>
+
   <div id="deals"></div>
 
   <p class="disclosure"><b>Disclosure:</b> These are my personal referral codes and links. When you use one, the company may give me a credit or reward too. Using one costs you nothing. Card offers depend on approval, and investing and crypto carry risk. Nothing here is financial advice.</p>
@@ -152,11 +160,14 @@
 import { DEALS } from '/deals-data.mjs';
 
 (function(){
-  var root = document.getElementById('deals'), n = 0, html = '';
+  var root = document.getElementById('deals'), n = 0, html = '', jump = '';
   DEALS.forEach(function(g){
     var items = g.items.filter(function(it){ return it.code || it.link || it.invite; });
     if (!items.length) return;
-    html += '<section class="group"><div class="group-h"><span>' + g.group + '</span><span>' + items.length + '</span></div>';
+    // Section links come from the group names, so a new group in deals-data.mjs gets one by itself.
+    var id = g.group.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    jump += '<a href="#' + id + '">' + g.group + '</a>';
+    html += '<section class="group" id="' + id + '"><div class="group-h"><span>' + g.group + '</span><span>' + items.length + '</span></div>';
     items.forEach(function(it){
       n++;
       html += '<div class="code-row" data-slug="' + it.slug + '">'
@@ -173,6 +184,10 @@ import { DEALS } from '/deals-data.mjs';
     html += '</section>';
   });
   root.innerHTML = html;
+  document.getElementById('jump').innerHTML = jump;
+  // The sections are drawn after the page loads, so a shared link like /deals#crypto needs a nudge.
+  var target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
   root.addEventListener('submit', function(e){
     var f = e.target.closest('form.inv'); if(!f) return;
     e.preventDefault();
